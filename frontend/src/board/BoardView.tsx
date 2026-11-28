@@ -77,6 +77,7 @@ function LiveBoard({ node, state, epoch, user }: { node: NodeDetail; state: stri
   const collab = useCollab(node.id, doc, user.id, true, epoch)
   const editable = node.access === 'EDIT' && collab.access !== 'VIEW' && !collab.problem && undo !== null
   const saveState = useSaveState(collab.provider)
+  const synced = useSynced(collab.provider)
   const [live, setLive] = useState<string | null>(null) // null until the canvas has shown the loaded board
   const [head, setHead] = useState<HTMLElement | null>(null)
   const [api, setApi] = useState<ExcalidrawImperativeAPI | null>(null)
@@ -112,7 +113,7 @@ function LiveBoard({ node, state, epoch, user }: { node: NodeDetail; state: stri
   const space = spaces.data?.find((x) => x.id === node.spaceId)
   const notice = collab.problem === 'too-many' ? TOO_MANY : collab.problem === 'too-large' ? TOO_LARGE_BOARD : collab.problem === 'gone' ? collab.message : null
   return (
-    <div data-bleed className={s.board} data-board data-ready={collab.provider ? 'true' : 'false'} data-live={live ?? undefined}>
+    <div data-bleed className={s.board} data-board data-ready={synced ? 'true' : 'false'} data-live={live ?? undefined}>
       <TopBar>
         <Breadcrumbs
           team={space?.teamId && space.teamName ? { id: space.teamId, name: space.teamName } : null}
@@ -157,6 +158,23 @@ function LiveBoard({ node, state, epoch, user }: { node: NodeDetail; state: stri
       {live === '' && <p className={s.hint}>{EMPTY_HINT}</p>}
     </div>
   )
+}
+
+/** True while this tab is in the live session: authenticated and caught up with the service (data-ready, for tests). */
+function useSynced(provider: HocuspocusProvider | null | undefined): boolean {
+  const [synced, setSynced] = useState(false)
+  useEffect(() => {
+    if (!provider) return
+    const update = () => setSynced(provider.isSynced)
+    update()
+    provider.on('synced', update) // fires only when it becomes true
+    provider.on('close', update) // the connection dropped: not synced until it syncs again
+    return () => {
+      provider.off('synced', update)
+      provider.off('close', update)
+    }
+  }, [provider])
+  return synced
 }
 
 /** Saved once the collaboration service has every change this tab made; offline while the session is down. */

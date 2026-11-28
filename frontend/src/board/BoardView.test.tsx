@@ -26,12 +26,16 @@ vi.mock('../api/nodes', () => ({
 }))
 vi.mock('../api/content', () => ({ getContent: async () => ({ format: 'YJS_BOARD_V1', state: '', revision: 0, contentEpoch: 0 }) }))
 vi.mock('../api/spaces', () => ({ getMe: async () => ({ id: 'u1', fullName: 'Ann', email: 'a@x.test' }), getMySpaces: async () => [] }))
+const collab = vi.hoisted(() => ({ provider: null as unknown }))
 vi.mock('../editor/collab', () => ({
   TOO_MANY: 'busy',
-  useCollab: () => ({ provider: null, access: 'VIEW', problem: null, message: null, nearLimit: false }),
+  useCollab: () => ({ provider: collab.provider, access: 'VIEW', problem: null, message: null, nearLimit: false }),
 }))
 
-afterEach(cleanup)
+afterEach(() => {
+  cleanup()
+  collab.provider = null
+})
 
 it('undoSurvivesStrictModeRemount', async () => { // dev runs effects twice: the history must still record
   render(
@@ -63,4 +67,32 @@ it('emptyHintWaitsForTheLoadedBoard', async () => { // no flash while a board wi
   expect(screen.queryByText(EMPTY_HINT)).toBeNull()
   act(() => canvas.onLive!(''))
   expect(screen.getByText(EMPTY_HINT)).toBeTruthy()
+})
+
+it('readyOnlyOnceSynced', async () => { // tests draw after data-ready: before the sync, the other tab can't see it yet
+  const on = new Map<string, () => void>()
+  const provider = {
+    isSynced: false,
+    hasUnsyncedChanges: false,
+    configuration: { websocketProvider: { status: 'connected' } },
+    on: (e: string, f: () => void) => on.set(e, f),
+    off: (e: string) => on.delete(e),
+  }
+  collab.provider = provider
+  const { container } = render(
+    <QueryClientProvider client={new QueryClient()}>
+      <MemoryRouter initialEntries={['/b/b1']}>
+        <Routes><Route path="/b/:nodeId" element={<BoardView />} /></Routes>
+      </MemoryRouter>
+    </QueryClientProvider>,
+  )
+  await screen.findByText('canvas')
+  const board = container.querySelector('[data-board]')!
+  expect(board.getAttribute('data-ready')).toBe('false')
+  provider.isSynced = true
+  act(() => on.get('synced')!())
+  expect(board.getAttribute('data-ready')).toBe('true')
+  provider.isSynced = false
+  act(() => on.get('close')!())
+  expect(board.getAttribute('data-ready')).toBe('false')
 })

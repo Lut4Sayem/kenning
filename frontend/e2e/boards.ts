@@ -25,7 +25,7 @@ export async function person(browser: Browser, name: string): Promise<Person> {
   return { context, page }
 }
 
-/** Ann makes a team board; Bea joins the team with `role`; both open it. */
+/** Ann makes a team board; Bea joins the team with `role`; both open it and are synced with the live session. */
 export async function teamBoard(browser: Browser, role: 'EDITOR' | 'VIEWER') {
   const ann = await person(browser, 'Ann Writer')
   const bea = await person(browser, 'Bea Second')
@@ -38,7 +38,8 @@ export async function teamBoard(browser: Browser, role: 'EDITOR' | 'VIEWER') {
   await call(ann, `/api/teams/${team.id}/join-requests/${request.id}/accept`, { role })
   for (const p of [ann, bea]) {
     await p.page.goto(`/app/b/${node.id}`)
-    await expect(board(p.page)).toHaveAttribute('data-ready', 'true')
+    await expect(board(p.page)).toHaveAttribute('data-live', '') // the canvas shows the loaded (empty) board
+    await expect(board(p.page)).toHaveAttribute('data-ready', 'true') // and this tab has joined the live session
   }
   return { ann, bea }
 }
