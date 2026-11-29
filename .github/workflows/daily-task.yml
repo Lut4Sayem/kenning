@@ -68,27 +68,28 @@ jobs:
           claude_args: |
             --model sonnet
             --max-turns 60
-          prompt: |
+                    prompt: |
             Repo Lut4Sayem/kenning, branch ${{ inputs.branch }} (already checked out).
-            Open ${{ inputs.plan }}. Find the FIRST unchecked task ("- [ ]"). Do only that task.
-            If every task is checked, or the plan's last "Run log" line says FAILED, stop and do nothing.
+            Open ${{ inputs.plan }}. Find the FIRST unchecked task ("- [ ]") that is NOT marked "(by hand)".
+            Do only that task. Tasks marked "(by hand)" are the owner's: never do them, never tick them.
+            If no such task is left, or the plan's last "Run log" line says FAILED, stop and do nothing.
+            The task line points to the real spec (a task in a Docs/plans file); read only that task there.
 
+            Rules (same as every prompt in this repo):
             Do NOT spawn subagents or agents of any kind; do everything yourself.
-            Read only the files and spec sections the task needs.
-            Build the whole task first, only typecheck the part you touched while building.
-            No screenshots, no browser, no Playwright.
-            Then run what CI runs once (backend ./mvnw verify if backend changed; frontend lint,
-            typecheck, tests, build; collab typecheck, build, tests if collab changed).
-            At most 2 fix rounds. If still red after that: do not commit the code, only add a line to the
-            plan's "Run log" section: "<date> <task> FAILED: <one-line reason>", commit just that, stop.
+            Read only the files and spec sections you need.
+            How to work: build the whole thing first, then check. While building, only run the typecheck
+            for the part you touched. No screenshots, no browser, no Playwright, no full test runs mid-way.
+            When everything is written, run what CI runs once (backend ./mvnw verify if backend changed;
+            frontend lint, typecheck, tests, build; collab typecheck, build, tests if collab changed),
+            fix everything red, rerun until green, then commit. No AI attribution in commits, code or PRs.
+            Unit tests are written with the code. No e2e unless the task says so.
+            Safety limit: at most 2 fix rounds. If still red after that: do not commit the code, only add a
+            line to the plan's "Run log": "<date> <task> FAILED: <one-line reason>", commit just that, stop.
 
-            When green: tick the task ("- [x]") in the plan, add a "Run log" line
-            "<date> <task> DONE: <what changed>, <test count>, needs attention: <anything unsure or 'none'>",
-            and commit everything with a normal message. No AI attribution in commits or code.
-            Do not push, merge or touch main.
-
-      - name: Push
-        run: git push origin HEAD:${{ inputs.branch }}
+            When green: tick the task ("- [x]") in the plan and add a "Run log" line:
+            "<date> <task> DONE: <what changed>, <test count>, needs attention: <anything unsure or 'none'>".
+            Commit everything with a normal message. Do not push, merge or touch main.
 
 # When it works by hand 2-3 times, add this under "on:" to run on weekdays at 9:00 Dhaka (03:00 UTC):
 #   schedule:
