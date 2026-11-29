@@ -1,7 +1,6 @@
 # .github/workflows/daily-task.yml
-# Bare-bones version: you start it by hand (Actions tab -> "Daily task" -> Run workflow).
-# It does ONE unchecked task from the week's plan on the week's branch, then pushes.
-# Later: add the schedule (see bottom), the Google Doc step, and ccusage.
+# Run by hand: Actions tab -> "Daily task" -> Run workflow.
+# Does ONE unchecked task (not marked "(by hand)") from the week's plan on the week's branch, then pushes.
 
 name: Daily task
 
@@ -16,21 +15,19 @@ on:
         required: true
         default: "Docs/plans/WEEK.md"
 
-# Only one run at a time, so two runs never fight over the same branch.
 concurrency:
   group: daily-task
   cancel-in-progress: false
 
 permissions:
-  contents: write   # push commits to the week branch
-  id-token: write   # needed by the Claude action
+  contents: write
+  id-token: write
 
 jobs:
   task:
-    # Only you can run it, and never from a fork.
     if: github.actor == 'Lut4Sayem' && github.repository == 'Lut4Sayem/kenning'
     runs-on: ubuntu-latest
-    timeout-minutes: 120   # safety net for a hung run, not a token brake
+    timeout-minutes: 120
 
     steps:
       - name: Check out the week branch
@@ -39,24 +36,24 @@ jobs:
           ref: ${{ inputs.branch }}
           fetch-depth: 0
 
-      # Copy the same setup steps your ci.yml uses (Java + Maven cache, Node + npm ci
-      # for frontend/ and collab/), so Claude can run the real checks here.
       - name: Set up Java
         uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: "17"
           cache: maven
+
       - name: Set up Node
         uses: actions/setup-node@v4
         with:
           node-version: "24"
+
       - name: Install dependencies
         run: |
           (cd frontend && npm ci)
           (cd collab && npm ci)
 
-      - name: Git identity (your name, no AI attribution)
+      - name: Git identity
         run: |
           git config user.name "Lut4Sayem"
           git config user.email "${{ github.actor_id }}+Lut4Sayem@users.noreply.github.com"
@@ -68,7 +65,7 @@ jobs:
           claude_args: |
             --model sonnet
             --max-turns 60
-                    prompt: |
+          prompt: |
             Repo Lut4Sayem/kenning, branch ${{ inputs.branch }} (already checked out).
             Open ${{ inputs.plan }}. Find the FIRST unchecked task ("- [ ]") that is NOT marked "(by hand)".
             Do only that task. Tasks marked "(by hand)" are the owner's: never do them, never tick them.
@@ -91,7 +88,5 @@ jobs:
             "<date> <task> DONE: <what changed>, <test count>, needs attention: <anything unsure or 'none'>".
             Commit everything with a normal message. Do not push, merge or touch main.
 
-# When it works by hand 2-3 times, add this under "on:" to run on weekdays at 9:00 Dhaka (03:00 UTC):
-#   schedule:
-#     - cron: "17 3 * * 1-5"
-# (Scheduled runs have no inputs, so then you'd read the branch and plan from a small file in main.)
+      - name: Push
+        run: git push origin HEAD:${{ inputs.branch }}
