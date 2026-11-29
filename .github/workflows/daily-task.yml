@@ -88,5 +88,5 @@ jobs:
             "<date> <task> DONE: <what changed>, <test count>, needs attention: <anything unsure or 'none'>".
             Commit everything with a normal message. Do not push, merge or touch main.
 
-      - name: Push
-        run: git push origin HEAD:${{ inputs.branch }}
+            - name: Push
+            run: git push "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" HEAD:${{ inputs.branch }}
