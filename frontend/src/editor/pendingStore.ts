@@ -9,6 +9,7 @@ export interface Pending {
   baseRevision: number
   epoch: number // content epoch the copy is based on; it may only be merged into the same epoch
   at: number // ms, last write (information only: a copy is never dropped for being old)
+  board?: true // a board's copy; untagged = a page copy, which must never be merged into a board (or the reverse)
 }
 export type Slots = Record<string, Pending>
 

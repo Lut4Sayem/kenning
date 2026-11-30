@@ -9,9 +9,10 @@ import { useEffect, useRef, useState } from 'react'
 import * as Y from 'yjs'
 import { ApiError } from '../api/client'
 import { getContent, saveRecovered } from '../api/content'
+import { EMPTY_BOARD_STATE } from '../board/format'
 import { fromBase64, toBase64 } from './base64'
 import { pendingFor, type Pending, type PendingStore, type Slots } from './pendingStore'
-import { EMPTY_PAGE_STATE } from './schema'
+import { EMPTY_PAGE_STATE } from './emptyPage'
 import { holdSlot, isHeld } from './slotLock'
 
 /** failed = the server refused for a reason a retry cannot fix; recovered = kept privately, reload the page. */
@@ -53,6 +54,8 @@ export interface Opened {
   text?: string
   /** Slots of earlier sessions merged into this copy: cleared once this session has stored its own. */
   adopt?: string[]
+  /** A board: its copies are tagged so they never mix with page copies. */
+  board?: boolean
 }
 
 const DEBOUNCE_MS = 1000
@@ -74,8 +77,9 @@ function docFrom(...states: string[]): Y.Doc {
  * Loads a page. With edit access, unsaved copies that earlier sessions of this user left on the device
  * come first (spec 5.3 rule 4): same epoch = merged in and saved, older epoch = kept privately.
  */
-export async function openContent(nodeId: string, canEdit: boolean, userId: string): Promise<Opened> {
+export async function openContent(nodeId: string, canEdit: boolean, userId: string, board = false): Promise<Opened> {
   const store = pendingFor(userId, nodeId)
+  const empty = board ? EMPTY_BOARD_STATE : EMPTY_PAGE_STATE
   const [server, slots] = await Promise.all([
     // QA-53: unreachable (not refused) with edit access: the copy kept on this device may still open the page.
     getContent(nodeId).catch((e: unknown) => {
@@ -86,14 +90,19 @@ export async function openContent(nodeId: string, canEdit: boolean, userId: stri
   ])
   const slot = Math.random().toString(36).slice(2)
   const release = canEdit ? await holdSlot(lockName(store, slot)) : () => {}
-  const mine = { store, slot, release }
+  const mine = { store, slot, release, board }
 
   const orphans: { id: string; pending: Pending }[] = []
   for (const [id, pending] of Object.entries(slots)) {
     if (await isHeld(lockName(store, id))) continue // belongs to a tab that is still open: not ours to touch
+    // a page copy left on a board (from before the page editor refused boards): its data would corrupt the board
+    if (!!pending.board !== board) {
+      await store.clear(id)
+      continue
+    }
     // The server already holds every edit in this copy (it was stored before the tab could clear it). That is the
     // ONLY reason a copy is removed without being sent: however old it is, it is merged or kept privately below.
-    if (server && (pending.state === server.state || (pending.epoch === server.contentEpoch && storedAll(server.state, pending.state)))) {
+    if (server && (pending.state === server.state || (pending.epoch === server.contentEpoch && storedAll(server.state, pending.state, empty)))) {
       await store.clear(id)
       continue
     }
@@ -131,7 +140,7 @@ export async function openContent(nodeId: string, canEdit: boolean, userId: stri
     }
   }
 
-  const ydoc = docFrom(server.state || EMPTY_PAGE_STATE, ...orphans.map((o) => o.pending.state))
+  const ydoc = docFrom(server.state || empty, ...orphans.map((o) => o.pending.state))
   const current = { ...mine, ydoc, revision: server.revision, epoch: server.contentEpoch, recover: false }
   if (!orphans.length) return { ...current, state: 'saved' }
 
@@ -140,9 +149,9 @@ export async function openContent(nodeId: string, canEdit: boolean, userId: stri
 }
 
 /** The server state holds every insert and deletion of the copy. A copy that cannot be read is not "held". */
-function storedAll(serverState: string, copy: string): boolean {
+function storedAll(serverState: string, copy: string, empty: string): boolean {
   try {
-    return covers(Y.snapshot(docFrom(serverState || EMPTY_PAGE_STATE)), needOf(docFrom(copy)))
+    return covers(Y.snapshot(docFrom(serverState || empty)), needOf(docFrom(copy)))
   } catch {
     return false
   }
@@ -333,7 +342,7 @@ export class Autosave {
   // shortcut: writes the whole encoded page on every change; store incremental Yjs updates instead if
   // typing on very large pages becomes slow.
   private storePending(): Promise<boolean> {
-    const copy = { ...this.snapshot(), baseRevision: this.opened.revision, epoch: this.opened.epoch, at: Date.now() }
+    const copy: Pending = { ...this.snapshot(), baseRevision: this.opened.revision, epoch: this.opened.epoch, at: Date.now(), ...(this.opened.board && { board: true as const }) }
     return (this.writing = this.opened.store.put(this.opened.slot, copy).then((ok) => {
       if (ok !== this.local) {
         this.local = ok

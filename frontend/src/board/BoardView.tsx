@@ -2,20 +2,18 @@
 import type { ExcalidrawImperativeAPI } from '@excalidraw/excalidraw/types'
 import type { HocuspocusProvider } from '@hocuspocus/provider'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { lazy, Suspense, useEffect, useMemo, useState } from 'react'
+import { lazy, Suspense, useEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { Navigate, useParams } from 'react-router-dom'
-import * as Y from 'yjs'
 import { ApiError } from '../api/client'
-import { getContent } from '../api/content'
 import { getNode, type NodeDetail } from '../api/nodes'
 import { getMe, getMySpaces } from '../api/spaces'
 import { nodePath } from '../app/nodePath'
 import { TopBar } from '../app/ShellSlots'
-import { fromBase64 } from '../editor/base64'
+import { openContent, RECOVERED_NOTICE, useAutosave, type Opened } from '../editor/autosave'
 import { TOO_MANY, useCollab } from '../editor/collab'
-import type { SaveState } from '../editor/autosave'
-import SaveIndicator, { ReadOnlyTag } from '../editor/SaveIndicator'
+import SaveIndicator, { ReadOnlyTag, SaveNotice } from '../editor/SaveIndicator'
+import { useEndSessionOnLeave } from '../editor/session'
 import { userColor } from '../editor/userColor'
 import Breadcrumbs from '../page/Breadcrumbs'
 import PageMenu from '../page/PageMenu'
@@ -27,7 +25,8 @@ import { ScreenSkeleton } from '../ui/States'
 import { createUndo, type BoardUndo } from './binding/undo'
 import FollowChip from './FollowChip'
 import { useFollow } from './follow'
-import { EMPTY_BOARD_STATE } from './format'
+import { extractBoardText } from './extractBoardText'
+import { ELEMENTS } from './format'
 import s from './Board.module.css'
 
 const BoardCanvas = lazy(() => import('./BoardCanvas'))
@@ -38,34 +37,74 @@ const TOO_LARGE_BOARD = 'This board is full. Continue in a new board.' // WB 7.9
 export default function BoardView() {
   const { nodeId = '' } = useParams()
   const node = useQuery({ queryKey: ['node', nodeId], queryFn: () => getNode(nodeId), retry: false })
-  const content = useQuery({ queryKey: ['board-content', nodeId], queryFn: () => getContent(nodeId), retry: false, staleTime: Infinity })
   const me = useQuery({ queryKey: ['me'], queryFn: getMe })
 
-  const failed = node.error ?? content.error
-  if (failed) {
-    const code = failed instanceof ApiError ? failed.status : 0
-    return (
-      <div className={ps.state}>
-        <p role="alert">{code === 403 ? "You don't have access to this board." : code === 404 || code === 410 ? 'This board was deleted.' : 'Could not load this board.'}</p>
-      </div>
-    )
-  }
-  if (!node.data || !content.data || !me.data) return <ScreenSkeleton label="Loading board" />
+  if (node.error) return <Failed error={node.error} />
+  if (!node.data || !me.data) return <ScreenSkeleton label="Loading board" />
   if (node.data.type !== 'BOARD') return <Navigate to={nodePath(node.data.id, node.data.type)} replace />
-  return <LiveBoard key={`${nodeId}:${content.data.contentEpoch}`} node={node.data} state={content.data.state} epoch={content.data.contentEpoch}
-    user={{ id: me.data.id, name: me.data.fullName || me.data.email.split('@')[0] }} />
+  return <BoardContent key={nodeId} node={node.data} user={{ id: me.data.id, name: me.data.fullName || me.data.email.split('@')[0] }} />
 }
 
-function LiveBoard({ node, state, epoch, user }: { node: NodeDetail; state: string; epoch: number; user: { id: string; name: string } }) {
+function Failed({ error }: { error: unknown }) {
+  const code = error instanceof ApiError ? error.status : 0
+  return (
+    <div className={ps.state}>
+      <p role="alert">{code === 403 ? "You don't have access to this board." : code === 404 || code === 410 ? 'This board was deleted.' : 'Could not load this board.'}</p>
+    </div>
+  )
+}
+
+/** Opens the board together with copies this user left on the device: same epoch merged in, older kept privately (as pages). */
+function BoardContent({ node, user }: { node: NodeDetail; user: { id: string; name: string } }) {
+  const canEdit = node.access === 'EDIT'
+  const [opened, setOpened] = useState<Opened>()
+  const [failed, setFailed] = useState<{ error: unknown }>()
+  const [reloads, setReloads] = useState(0)
+  const [notice, setNotice] = useState('')
+  useEffect(() => {
+    let live = true
+    setOpened(undefined)
+    setFailed(undefined)
+    openContent(node.id, canEdit, user.id, true).then(
+      (o) => (live ? setOpened(o) : o.release()), // nobody will use it: its slot must not look alive
+      (error: unknown) => live && setFailed({ error }),
+    )
+    return () => {
+      live = false
+    }
+  }, [node.id, canEdit, user.id, reloads])
+  useEffect(() => {
+    // offline with no copy on this device: try again once the connection is back
+    if (!failed) return
+    const retry = () => setReloads((r) => r + 1)
+    window.addEventListener('online', retry)
+    return () => window.removeEventListener('online', retry)
+  }, [failed])
+
+  if (failed) return <Failed error={failed.error} />
+  if (!opened) return <ScreenSkeleton label="Loading board" />
+  return (
+    <LiveBoard key={opened.slot} node={node} opened={opened} user={user} notice={notice} onDismiss={() => setNotice('')}
+      onReload={() => setReloads((r) => r + 1)}
+      onRecovered={() => {
+        setNotice(RECOVERED_NOTICE)
+        setReloads((r) => r + 1)
+      }} />
+  )
+}
+
+function LiveBoard({ node, opened, user, notice: saveNotice, onDismiss, onReload, onRecovered }: {
+  node: NodeDetail
+  opened: Opened
+  user: { id: string; name: string }
+  notice: string
+  onDismiss: () => void
+  onReload: () => void
+  onRecovered: () => void
+}) {
   const qc = useQueryClient()
   const spaces = useQuery({ queryKey: ['spaces'], queryFn: getMySpaces })
-  // Every copy of a board starts from the same root (D6), then the stored state.
-  const doc = useMemo(() => {
-    const d = new Y.Doc()
-    Y.applyUpdate(d, fromBase64(EMPTY_BOARD_STATE))
-    if (state) Y.applyUpdate(d, fromBase64(state))
-    return d
-  }, [state])
+  const doc = opened.ydoc
   // Made in an effect, not a memo: React's dev double mount would otherwise leave a destroyed history in use.
   const [undo, setUndo] = useState<BoardUndo | null>(null)
   useEffect(() => {
@@ -74,9 +113,13 @@ function LiveBoard({ node, state, epoch, user }: { node: NodeDetail; state: stri
     return () => u.destroy()
   }, [doc])
 
-  const collab = useCollab(node.id, doc, user.id, true, epoch)
-  const editable = node.access === 'EDIT' && collab.access !== 'VIEW' && !collab.problem && undo !== null
-  const saveState = useSaveState(collab.provider)
+  const canEdit = node.access === 'EDIT'
+  // a copy from before a restore never joins the live board: it is kept privately, then the board reloads
+  const collab = useCollab(node.id, doc, user.id, !opened.recover, opened.epoch)
+  const editable = canEdit && collab.access !== 'VIEW' && !collab.problem && undo !== null
+  useEndSessionOnLeave(node.id, canEdit)
+  const save = useAutosave(node.id, opened, () => extractBoardText([...doc.getMap(ELEMENTS).values()]), canEdit, collab.provider)
+  const unsaved = save.state !== 'saved' && save.state !== 'recovered'
   const synced = useSynced(collab.provider)
   const [live, setLive] = useState<string | null>(null) // null until the canvas has shown the loaded board
   const [head, setHead] = useState<HTMLElement | null>(null)
@@ -105,10 +148,16 @@ function LiveBoard({ node, state, epoch, user }: { node: NodeDetail; state: stri
     collab.provider?.awareness?.setLocalStateField('user', { id: user.id, name: user.name, color: userColor(user.id) })
   }, [collab.provider, user.id, user.name])
   useEffect(() => {
-    // restored since it was opened: load it again; gone: the node query says why
-    if (collab.problem === 'restored') void qc.invalidateQueries({ queryKey: ['board-content', node.id] })
+    // restored since it was opened (D6): unconfirmed edits become a private version first ('recovered'), else reload now
+    if (collab.problem === 'restored' && save.restored()) onReload()
+    // gone: the node query says why
     if (collab.problem === 'gone') void qc.invalidateQueries({ queryKey: ['node', node.id] })
-  }, [collab.problem, node.id, qc])
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [collab.problem])
+  useEffect(() => {
+    if (save.state === 'recovered') onRecovered()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [save.state])
 
   const space = spaces.data?.find((x) => x.id === node.spaceId)
   const notice = collab.problem === 'too-many' ? TOO_MANY : collab.problem === 'too-large' ? TOO_LARGE_BOARD : collab.problem === 'gone' ? collab.message : null
@@ -131,10 +180,10 @@ function LiveBoard({ node, state, epoch, user }: { node: NodeDetail; state: stri
               <button type="button" className={ps.iconBtn} aria-label="Redo" title="Redo (Ctrl+Shift+Z)" onClick={() => undo?.redo()}><Icon name="redo" /></button>
             </>
           )}
-          {node.access === 'EDIT' && <PageMenu node={node} unsaved={saveState !== 'saved'} label="Board actions" />}
+          {node.access === 'EDIT' && <PageMenu node={node} unsaved={unsaved} label="Board actions" />}
         </span>
       </TopBar>
-      {head && editable && createPortal(<SaveIndicator state={saveState} local={false} />, head)}
+      {head && (editable || save.state === 'failed') && createPortal(<SaveIndicator state={save.state} local={save.local} />, head)}
       {head && awareness && createPortal(
         <Presence awareness={awareness} selfId={user.id} where="board" menu={(p, close) => (
           <>
@@ -148,6 +197,8 @@ function LiveBoard({ node, state, epoch, user }: { node: NodeDetail; state: stri
         head,
       )}
       {notice && <p role="alert" className={s.notice}>{notice}</p>}
+      {saveNotice && <SaveNotice onDismiss={onDismiss}>{saveNotice}</SaveNotice>}
+      {save.state === 'failed' && save.message && <SaveNotice>{save.message}</SaveNotice>}
       {undo && (
         <Suspense fallback={<ScreenSkeleton label="Loading board" />}>
           <BoardCanvas doc={doc} editable={editable} name={node.title || 'Untitled'} undo={undo} onLive={setLive} awareness={awareness} onApi={setApi}>
@@ -175,28 +226,4 @@ function useSynced(provider: HocuspocusProvider | null | undefined): boolean {
     }
   }, [provider])
   return synced
-}
-
-/** Saved once the collaboration service has every change this tab made; offline while the session is down. */
-function useSaveState(provider: HocuspocusProvider | null | undefined): SaveState {
-  const [state, setState] = useState<SaveState>('saved')
-  useEffect(() => {
-    if (!provider) return
-    let connected = provider.configuration.websocketProvider.status === 'connected'
-    const update = () => setState(!connected ? 'offline' : provider.hasUnsyncedChanges ? 'saving' : 'saved')
-    update()
-    const onStatus = ({ status }: { status: string }) => {
-      connected = status === 'connected'
-      update()
-    }
-    provider.on('status', onStatus)
-    provider.on('unsyncedChanges', update)
-    provider.on('synced', update)
-    return () => {
-      provider.off('status', onStatus)
-      provider.off('unsyncedChanges', update)
-      provider.off('synced', update)
-    }
-  }, [provider])
-  return state
 }

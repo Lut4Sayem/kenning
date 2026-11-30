@@ -8,7 +8,8 @@ import { covers, needOf } from './autosave'
 import { fromBase64 } from './base64'
 import { confirmDialog } from '../ui/ConfirmDialog'
 import { clearPendingOf, pendingFor, pendingPages, type PendingStore } from './pendingStore'
-import { EMPTY_PAGE_STATE } from './schema'
+import { EMPTY_PAGE_STATE } from './emptyPage'
+import { EMPTY_BOARD_STATE } from '../board/format'
 import { pushDoc } from './pushCopy'
 import { isHeld } from './slotLock'
 
@@ -19,23 +20,18 @@ const PURGED = 'Page not found'
 async function sendPage(nodeId: string, store: PendingStore, skipLive: boolean): Promise<boolean> {
   try {
     const server = await getContent(nodeId)
-    if (server.format === 'YJS_BOARD_V1') {
-      // A page copy for a board (saved before the page editor refused boards): page data would corrupt the board.
-      // shortcut: every local copy is a page copy until boards keep offline copies (plan Task 5.1); tag copies with
-      // their format then.
-      for (const slot of Object.keys(await store.all())) {
-        if (!(await isHeld(`${store.key}.${slot}`))) await store.clear(slot)
-      }
-      return true
-    }
+    const board = server.format === 'YJS_BOARD_V1'
     const stored = new Y.Doc()
-    Y.applyUpdate(stored, fromBase64(server.state || EMPTY_PAGE_STATE))
+    Y.applyUpdate(stored, fromBase64(server.state || (board ? EMPTY_BOARD_STATE : EMPTY_PAGE_STATE)))
     const doc = new Y.Doc()
     Y.applyUpdate(doc, Y.encodeStateAsUpdate(stored))
     const sameEpoch: string[] = []
     for (const [slot, copy] of Object.entries(await store.all())) {
       if (skipLive && (await isHeld(`${store.key}.${slot}`))) continue // an open editor sends its own copy
-      if (copy.state === server.state) {
+      if (!!copy.board !== board) {
+        // a page copy for a board (saved before the page editor refused boards): page data would corrupt the board
+        if (!(await isHeld(`${store.key}.${slot}`))) await store.clear(slot)
+      } else if (copy.state === server.state) {
         await store.clear(slot) // the server already has exactly this
       } else if (copy.epoch !== server.contentEpoch) {
         // From before a restore: never merged, kept as a private version (D6 epoch rule).
