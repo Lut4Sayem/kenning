@@ -1,0 +1,42 @@
+{
+  "manifestVersion": 3,
+  "name": "Kenning Dark (NFT style)",
+  "namespace": "KenningDark",
+  "files": [
+    "components/Button/README.md",
+    "components/Card/README.md",
+    "components/Field/README.md",
+    "components/SidebarTree/README.md",
+    "components/Status/README.md",
+    "tokens.css"
+  ],
+  "libraries": [],
+  "components": [
+    {
+      "name": "Button",
+      "group": "Actions",
+      "summary": "Pill buttons for every action; the label is a verb plus object."
+    },
+    {
+      "name": "Card",
+      "group": "Data display",
+      "summary": "A notification or list card: avatar, the page name, who did what and when, then the content."
+    },
+    {
+      "name": "Field",
+      "group": "Forms",
+      "summary": "Text input with a label above."
+    },
+    {
+      "name": "SidebarTree",
+      "group": "Navigation",
+      "summary": "The workspace tree: text and indentation only (18px per level), no lines, icons or colour dots."
+    },
+    {
+      "name": "Status",
+      "group": "Data display",
+      "summary": "Page status: Draft (hollow dot), In review (half dot), Published (solid blue)."
+    }
+  ],
+  "assetGroups": []
+}

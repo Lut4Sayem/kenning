@@ -1,0 +1,81 @@
+/* Kenning Light (MEDICO style) — generated from tokens.json */
+:root, [data-theme="light"] {
+  --primary: #5a81fa; /* Primary fills: main buttons, the active rail item, toggles, checkboxes. White text on it is 3.6:1, which only passes for large or bold 18px+ labels; small labels should sit on secondary instead. */
+  --secondary: #2c3d8f; /* Links, selected tree rows, dark chips, the bulk-selection bar. White text on it is 10:1. */
+  --ink: #1f1f1f; /* Main text and headings on surface and card. */
+  --ink-muted: #6a6e83; /* Secondary text, captions, timestamps. 5:1 on card. */
+  --ink-faint: #a8b1ce; /* Placeholders, disabled text and dividers in diagrams only. Fails 4.5:1: never body text. */
+  --surface: #f2f5ff; /* Page background, input fields, canvas grid. */
+  --card: #fefefe; /* Sidebar, cards, dialogs. */
+  --tint: #cddeff; /* Selection, hover and the soft primary wash behind chips. */
+  --line: #2c3d8f14; /* Hairline borders and row dividers (secondary at 8%). */
+  --danger: #d12f3c; /* Errors and destructive actions. 5:1 on card. */
+  --sticky-yellow: #ffd66b; /* Canvas only: sticky notes and node accents. Never in app chrome. */
+  --sticky-mint: #9eebc4; /* Canvas only. */
+  --sticky-cyan: #7fe0f0; /* Canvas only. */
+  --sticky-pink: #ffb3d1; /* Canvas only. */
+  --sticky-peach: #ffb894; /* Canvas only: also the collaborator cursor colour. */
+  --shadow-card: 0 24px 60px -24px rgba(44,61,143,0.18); /* The app window and floating panels; cards rely on borders. */
+}
+:root {
+  --space-1: 4px; /* Icon-to-label gaps. */
+  --space-2: 8px; /* Chip and button groups. */
+  --space-3: 12px; /* Card grids. */
+  --space-4: 16px; /* Card padding. */
+  --space-6: 24px; /* Page gutters. */
+  --space-8: 32px; /* Between page sections. */
+  --radius-sm: 10px; /* Tree rows, kbd, small chips. */
+  --radius-md: 14px; /* Inputs, list cards. */
+  --radius-lg: 18px; /* Cards and panels. */
+  --radius-xl: 22px; /* App window and dialogs. */
+  --radius-pill: 999px; /* Buttons, chips, search pill. */
+  --font-sans: "Poppins", system-ui, sans-serif;
+  --text-display: 600 32px/1.08 var(--font-sans);
+  --text-title: 600 26px/1.15 var(--font-sans);
+  --text-section: 600 16px/1.3 var(--font-sans);
+  --text-body: 400 14px/1.45 var(--font-sans);
+  --text-label: 700 14px/1.3 var(--font-sans);
+  --text-caption: 600 12px/1.35 var(--font-sans);
+}
+.display {
+  font-family: var(--font-sans);
+  font-size: 32px;
+  line-height: 1.08;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+}
+.title {
+  font-family: var(--font-sans);
+  font-size: 26px;
+  line-height: 1.15;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+.section {
+  font-family: var(--font-sans);
+  font-size: 16px;
+  line-height: 1.3;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+.body {
+  font-family: var(--font-sans);
+  font-size: 14px;
+  line-height: 1.45;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+.label {
+  font-family: var(--font-sans);
+  font-size: 14px;
+  line-height: 1.3;
+  font-weight: 700;
+  letter-spacing: 0;
+}
+.caption {
+  font-family: var(--font-sans);
+  font-size: 12px;
+  line-height: 1.35;
+  font-weight: 600;
+  letter-spacing: 0;
+}

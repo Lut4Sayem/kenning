@@ -1,0 +1,85 @@
+/* Kenning Dark (NFT style) — generated from tokens.json */
+:root, [data-theme="dark"] {
+  --primary: #039cf5; /* Primary fills: main buttons, active rail item, toggles. White text on it is 2.9:1, so small labels are hard to read; use primary-strong for small buttons. */
+  --primary-strong: #1828a9; /* Hover state of primary buttons and small buttons that need readable white text (9:1). */
+  --link: #91c8ee; /* Links, focus rings, selected tree text. 8:1 on card. */
+  --gray-1000: #131516; /* Outer wall behind the app window. */
+  --surface: #1b1e22; /* App window background. */
+  --panel: #1f2227; /* Sidebar and inspector panels. */
+  --card: #262a30; /* Cards, list containers, inputs. */
+  --raised: #2e333b; /* Menus, dialogs, floating toolbars. */
+  --gray-700: #4a5568; /* Avatars, borders on controls, disabled buttons. */
+  --gray-600: #718096; /* Icons and diagram strokes. Not for text. */
+  --gray-500: #a0aec0; /* Secondary text and captions. 6:1 on card. */
+  --gray-300: #e2e8f0; /* Body text. */
+  --gray-100: #f5f7fa; /* Headings and primary text. */
+  --success: #00ac4f; /* Success states, never text on card below 18px. */
+  --error: #f13636; /* Errors and destructive actions. */
+  --warning: #ffbf0f; /* Warnings. */
+  --sticky-yellow: #ffd66b; /* Canvas only: sticky notes and node accents. */
+  --sticky-mint: #9eebc4; /* Canvas only. */
+  --sticky-cyan: #7fe0f0; /* Canvas only. */
+  --sticky-pink: #ffb3d1; /* Canvas only. */
+  --shadow-float: 0 18px 40px -16px rgba(0,0,0,0.8); /* Floating toolbars, menus and dialogs. */
+}
+:root {
+  --space-1: 4px; /* Icon-to-label gaps. */
+  --space-2: 8px; /* Chip and button groups. */
+  --space-3: 12px; /* Card grids. */
+  --space-4: 16px; /* Card padding. */
+  --space-6: 24px; /* Page gutters. */
+  --space-8: 32px; /* Between page sections. */
+  --radius-sm: 8px; /* Inputs, tree rows, kbd. */
+  --radius-md: 10px; /* Cards and list containers. */
+  --radius-lg: 14px; /* App window and dialogs. */
+  --radius-pill: 999px; /* Buttons, chips, search pill. */
+  --font-sans: "Inter", system-ui, sans-serif;
+  --text-large: 700 48px/56px var(--font-sans);
+  --text-medium: 700 34px/40px var(--font-sans);
+  --text-regular: 600 22px/26px var(--font-sans);
+  --text-small: 600 17px/20px var(--font-sans);
+  --text-body: 400 15px/22px var(--font-sans);
+  --text-caption: 500 13px/20px var(--font-sans);
+}
+.large {
+  font-family: var(--font-sans);
+  font-size: 48px;
+  line-height: 56px;
+  font-weight: 700;
+  letter-spacing: -0.5px;
+}
+.medium {
+  font-family: var(--font-sans);
+  font-size: 34px;
+  line-height: 40px;
+  font-weight: 700;
+  letter-spacing: -0.5px;
+}
+.regular {
+  font-family: var(--font-sans);
+  font-size: 22px;
+  line-height: 26px;
+  font-weight: 600;
+  letter-spacing: -0.1px;
+}
+.small {
+  font-family: var(--font-sans);
+  font-size: 17px;
+  line-height: 20px;
+  font-weight: 600;
+  letter-spacing: -0.1px;
+}
+.body {
+  font-family: var(--font-sans);
+  font-size: 15px;
+  line-height: 22px;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+.caption {
+  font-family: var(--font-sans);
+  font-size: 13px;
+  line-height: 20px;
+  font-weight: 500;
+  letter-spacing: 0;
+}
