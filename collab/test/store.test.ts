@@ -227,6 +227,33 @@ describe('boards', () => {
     await until(() => elements(c.doc).get('a')?.index !== elements(c.doc).get('b')?.index)
   })
 
+  it('boardLoadGivesOldStubsPoints', async () => {
+    // built like a real stored board: full elements, slimmed by the server (before points were kept), stored
+    const old = Date.now() - 48 * 3_600_000
+    const stored = new Y.Doc()
+    Y.applyUpdate(stored, Buffer.from(EMPTY_BOARD_STATE, 'base64'))
+    elements(stored).set('pen', el('pen', { type: 'freedraw', isDeleted: true, updated: old, points: [[0, 0], [5, 5]], pressures: [0.5, 0.5] }))
+    elements(stored).set('arr', el('arr', { type: 'arrow', isDeleted: true, updated: old, index: 'a1', points: [[0, 0], [9, 9]] }))
+    stored.transact(() => {
+      for (const id of ['pen', 'arr']) {
+        const { points: _p, pressures: _r, ...rest } = elements(stored).get(id)!
+        elements(stored).set(id, Object.fromEntries(Object.entries(rest).filter(([k]) => ['id', 'type', 'version', 'versionNonce', 'isDeleted', 'index', 'updated'].includes(k))))
+      }
+    }, SERVER)
+    const spring = fakeSpring({ ...BOARD, state: Y.encodeStateAsUpdate(stored) })
+    const port = await start(spring)
+    const c = await join(port)
+    expect(elements(c.doc).get('pen')!.points).toEqual([])
+    expect(elements(c.doc).get('arr')!.points).toEqual([])
+    // the repair is stored too, and never counts as a user delete
+    await until(() => spring.stores.length === 1)
+    expect(spring.stores[0].body.largeDelete).toBeUndefined()
+    const saved = new Y.Doc()
+    Y.applyUpdate(saved, Buffer.from(spring.stores[0].body.state, 'base64'))
+    expect(elements(saved).get('pen')!.points).toEqual([])
+    expect(elements(saved).get('arr')!.points).toEqual([])
+  })
+
   it('boardStoreUsesBoardExtractor', async () => {
     const spring = fakeSpring(BOARD)
     const port = await start(spring)

@@ -334,10 +334,16 @@ export function createServer(config: Config, spring: SpringApi, opts: Partial<Op
       prefetched.delete(documentName)
       const board = loaded.format === 'YJS_BOARD_V1'
       Y.applyUpdate(document, loaded.state ?? Buffer.from(board ? EMPTY_BOARD_STATE : EMPTY_PAGE_STATE, 'base64'), 'spring')
+      const before = Y.encodeStateVector(document)
       if (board) guardBoard(document, documentName)
+      // the guard's load-time fixes (old stubs given points, bad elements removed) change no hook's "changed" flag:
+      // store them now, or every browser keeps opening Spring's unfixed copy
+      const fixed = Buffer.compare(before, Y.encodeStateVector(document)) !== 0
       const deletes = board ? trackLargeDeletes(document) : null
       const bytes = Y.encodeStateAsUpdate(document).length
-      metas.set(documentName, { format: loaded.format, revision: loaded.revision, epoch: loaded.epoch, authors: new Set(), dropped: false, changed: false, bytes, chain: Promise.resolve(), tooLarge: false, settled: false, near: bytes >= o.maxStateBytes * 0.9, snap: null, deletes, largeDelete: false })
+      const meta: Meta = { format: loaded.format, revision: loaded.revision, epoch: loaded.epoch, authors: new Set(), dropped: false, changed: fixed, bytes, chain: Promise.resolve(), tooLarge: false, settled: false, near: bytes >= o.maxStateBytes * 0.9, snap: null, deletes, largeDelete: false }
+      metas.set(documentName, meta)
+      if (fixed) void serial(document, meta)
     },
 
     async onChange({ documentName, document, context, update }) {
