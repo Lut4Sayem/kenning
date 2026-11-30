@@ -31,7 +31,8 @@ final class VersionRules {
     static Action decide(NodeVersion latest, NodeVersion next, Instant now) {
         if (latest == null) return Action.INSERT;
         if (latest.getContentHash().equals(next.getContentHash())) return Action.SKIP;
-        if (latest.getKind() != VersionKind.AUTO) return Action.INSERT;
+        // a named AUTO (named later, or "Before a large delete") is a snapshot someone relies on: never overwritten
+        if (latest.getKind() != VersionKind.AUTO || latest.getName() != null) return Action.INSERT;
         if (!sameSingleAuthor(latest, next)) return Action.INSERT;
         // measured from creation: merging moves updatedAt, so measuring from it would let one version grow forever
         if (Duration.between(latest.getCreatedAt().toInstant(), now).compareTo(MERGE_WINDOW) >= 0) return Action.INSERT;

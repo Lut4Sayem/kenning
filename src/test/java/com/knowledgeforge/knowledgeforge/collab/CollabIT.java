@@ -4,6 +4,9 @@ import com.knowledgeforge.knowledgeforge.node.Node;
 import com.knowledgeforge.knowledgeforge.node.NodeDTO;
 import com.knowledgeforge.knowledgeforge.nodecontent.NodeContent;
 import com.knowledgeforge.knowledgeforge.nodecontent.NodeContentService;
+import com.knowledgeforge.knowledgeforge.nodeversion.NodeVersion;
+import com.knowledgeforge.knowledgeforge.nodeversion.NodeVersionService;
+import com.knowledgeforge.knowledgeforge.nodeversion.VersionKind;
 import com.knowledgeforge.knowledgeforge.support.NodeIntegrationTest;
 import com.knowledgeforge.knowledgeforge.user.User;
 import org.bson.Document;
@@ -21,6 +24,7 @@ import org.springframework.web.server.ResponseStatusException;
 
 import java.nio.charset.StandardCharsets;
 import java.util.Base64;
+import java.util.Date;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -140,5 +144,48 @@ class CollabIT extends NodeIntegrationTest {
         assertEquals(other.getId(), mongo.findById(p.id(), Node.class).getUpdatedBy().getUserId());
         // a stale revision is still a plain 409, not EPOCH
         assertThrows(RuntimeException.class, () -> contents.storeFromCollab(p.id(), new StoreRequest(0L, 0, b64("s"), "", List.of())));
+    }
+
+    private List<NodeVersion> largeDeleteVersions(String nodeId) {
+        return mongo.find(Query.query(Criteria.where("nodeId").is(nodeId).and("name").is(NodeVersionService.BEFORE_LARGE_DELETE)), NodeVersion.class);
+    }
+
+    private StoreRequest largeDelete(long base, String state) {
+        return new StoreRequest(base, 0, b64(state), state, List.of(admin.getId()), true);
+    }
+
+    @Test
+    void largeDeleteSavesVersionFirst() {
+        NodeDTO p = createPage("Board");
+        contents.storeFromCollab(p.id(), new StoreRequest(0L, 0, b64("full"), "full", List.of(admin.getId())));
+        assertEquals(2, contents.storeFromCollab(p.id(), largeDelete(1, "empty")).revision());
+        List<NodeVersion> vs = largeDeleteVersions(p.id());
+        assertEquals(1, vs.size());
+        NodeVersion v = vs.get(0);
+        assertEquals(VersionKind.AUTO, v.getKind());
+        assertEquals("full", new String(v.getState(), StandardCharsets.UTF_8)); // the state before the delete
+        assertEquals("full", v.getText());
+        assertEquals(List.of(admin.getId()), v.getAuthors().stream().map(a -> a.getUserId()).toList());
+        assertEquals("empty", mongo.findById(p.id(), NodeContent.class).getText()); // then the delete is stored
+    }
+
+    @Test
+    void largeDeleteVersionRateLimited() {
+        NodeDTO p = createPage("Board");
+        contents.storeFromCollab(p.id(), new StoreRequest(0L, 0, b64("a"), "a", List.of(admin.getId())));
+        // a stale store is refused and snapshots nothing: its retry does
+        assertThrows(RuntimeException.class, () -> contents.storeFromCollab(p.id(), largeDelete(0, "x")));
+        assertEquals(0, largeDeleteVersions(p.id()).size());
+        contents.storeFromCollab(p.id(), largeDelete(1, "b"));
+        contents.storeFromCollab(p.id(), new StoreRequest(2L, 0, b64("c"), "c", List.of(admin.getId())));
+        contents.storeFromCollab(p.id(), largeDelete(3, "d")); // within 10 minutes: no second version
+        assertEquals(1, largeDeleteVersions(p.id()).size());
+
+        mongo.updateMulti(Query.query(Criteria.where("nodeId").is(p.id())),
+                new Update().set("createdAt", new Date(System.currentTimeMillis() - 11 * 60_000)), NodeVersion.class);
+        contents.storeFromCollab(p.id(), largeDelete(4, "e"));
+        List<NodeVersion> vs = largeDeleteVersions(p.id());
+        assertEquals(2, vs.size());
+        assertTrue(vs.stream().anyMatch(v -> v.getText().equals("d")));
     }
 }

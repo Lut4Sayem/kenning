@@ -6,6 +6,7 @@ import type { Config } from './config.js'
 import { extractBoardText } from './board/extractBoardText.js'
 import { EMPTY_BOARD_STATE } from './board/format.js'
 import { guardBoard } from './board/guard.js'
+import { liveCount, trackLargeDeletes, type LargeDeleteTracker } from './board/largeDelete.js'
 import { extractText } from './extractText.js'
 import { log } from './log.js'
 import { EpochError, RefusedError, RevisionError, TooLargeError, type Loaded, type SpringApi } from './spring.js'
@@ -41,6 +42,10 @@ interface Meta {
   near: boolean
   /** Snapshot (base64) of the last store, sent with the final size-limit message. */
   snap: string | null
+  /** Boards only: user deletes since the last store (WB 7.3). */
+  deletes: LargeDeleteTracker | null
+  /** A large delete is in a store not yet confirmed: sent with every retry until one works. */
+  largeDelete: boolean
 }
 
 export interface Options {
@@ -225,13 +230,17 @@ export function createServer(config: Config, spring: SpringApi, opts: Partial<Op
       // what was stored, deletions included: a client clears its local copy only when this holds all of its edits
       const snap = b64(Y.encodeSnapshot(Y.snapshot(doc)))
       const state = Y.encodeStateAsUpdate(doc)
+      // counted up to this state; deletes made while it is being stored count toward the next store
+      if (meta.deletes?.isLarge()) meta.largeDelete = true
+      meta.deletes?.reset(liveCount(doc))
       try {
         // inside the try: a throw here must retry like a failed store, never reject meta.chain (that blocks every later store)
         const text = meta.format === 'YJS_BOARD_V1' ? extractBoardText(doc) : extractText(doc.getXmlFragment(FRAGMENT))
         if (state.length > o.maxStateBytes || text.length > MAX_TEXT) readOnlyForEveryone(doc, meta)
-        const body = { baseRevision: meta.revision, baseEpoch: meta.epoch, state: b64(state), text, authors }
+        const body = { baseRevision: meta.revision, baseEpoch: meta.epoch, state: b64(state), text, authors, ...(meta.largeDelete && { largeDelete: true }) }
         const { revision } = await spring.store(doc.name, body)
         meta.revision = revision
+        meta.largeDelete = false
         meta.bytes = state.length
         meta.snap = snap
         checkSize(doc, meta)
@@ -326,8 +335,9 @@ export function createServer(config: Config, spring: SpringApi, opts: Partial<Op
       const board = loaded.format === 'YJS_BOARD_V1'
       Y.applyUpdate(document, loaded.state ?? Buffer.from(board ? EMPTY_BOARD_STATE : EMPTY_PAGE_STATE, 'base64'), 'spring')
       if (board) guardBoard(document, documentName)
+      const deletes = board ? trackLargeDeletes(document) : null
       const bytes = Y.encodeStateAsUpdate(document).length
-      metas.set(documentName, { format: loaded.format, revision: loaded.revision, epoch: loaded.epoch, authors: new Set(), dropped: false, changed: false, bytes, chain: Promise.resolve(), tooLarge: false, settled: false, near: bytes >= o.maxStateBytes * 0.9, snap: null })
+      metas.set(documentName, { format: loaded.format, revision: loaded.revision, epoch: loaded.epoch, authors: new Set(), dropped: false, changed: false, bytes, chain: Promise.resolve(), tooLarge: false, settled: false, near: bytes >= o.maxStateBytes * 0.9, snap: null, deletes, largeDelete: false })
     },
 
     async onChange({ documentName, document, context, update }) {
