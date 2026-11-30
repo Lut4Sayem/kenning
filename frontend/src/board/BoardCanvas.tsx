@@ -187,7 +187,7 @@ export default function BoardCanvas({ doc, editable, name, undo, onLive, awarene
     if (!canWrite.current) return
     pushing.current = true
     try {
-      pushLocal(doc, latest.current, known.current, { editingId: now.current.editingId, drawingFreedraw: now.current.freedraw })
+      pushLocal(doc, latest.current, known.current, { editingId: now.current.editingId, drawingFreedraw: now.current.freedraw, zoom: api.current?.getAppState?.().zoom.value })
     } finally {
       pushing.current = false
     }

@@ -3,6 +3,7 @@
 import * as Y from 'yjs'
 import { ELEMENTS } from '../format'
 import { LOCAL } from './undo'
+import { simplifyStroke } from '../simplify'
 
 export { LOCAL }
 /** Origin of write-backs: this user's own value going out again, not a new change, so not an undo step. */
@@ -25,6 +26,13 @@ const elements = (doc: Y.Doc) => doc.getMap<El>(ELEMENTS)
 export const loses = (a: El, b: El) =>
   a.version < b.version || (a.version === b.version && a.versionNonce > b.versionNonce)
 
+/** A finished pen stroke with its extra points dropped (half a screen pixel of tolerance). */
+function simplified(e: El, zoom: number): El {
+  if (!Array.isArray(e.points) || !Array.isArray(e.pressures)) return e
+  const { points, pressures } = simplifyStroke(e.points as [number, number][], e.pressures as number[], 0.5 / zoom)
+  return { ...e, points, pressures }
+}
+
 /**
  * Sends every element whose version is above what this client last wrote or saw (`known`, updated here), in one
  * transaction. A freehand stroke still being drawn is held back: it goes out once, when the pen lifts.
@@ -33,7 +41,7 @@ export function pushLocal(
   doc: Y.Doc,
   local: readonly El[],
   known: Map<string, number>,
-  opts: { editingId: string | null; drawingFreedraw: boolean },
+  opts: { editingId: string | null; drawingFreedraw: boolean; zoom?: number },
 ): string[] {
   const out = local.filter(
     (e) =>
@@ -43,7 +51,7 @@ export function pushLocal(
   if (out.length === 0) return []
   doc.transact(() => {
     for (const e of out) {
-      elements(doc).set(e.id, e)
+      elements(doc).set(e.id, e.type === 'freedraw' ? simplified(e, opts.zoom ?? 1) : e)
       known.set(e.id, e.version)
     }
   }, LOCAL)
