@@ -5,6 +5,7 @@ import { defineConfig } from '@playwright/test'
 // the collab service below is started for you (CI starts it in the workflow instead).
 export default defineConfig({
   testDir: './e2e',
+  grepInvert: process.env.PERF ? undefined : /@perf/, // the perf check is run on purpose: npm run e2e:perf
   forbidOnly: !!process.env.CI,
   reporter: process.env.CI ? [['line'], ['html', { open: 'never' }]] : 'line',
   use: { baseURL: process.env.E2E_BASE_URL ?? 'http://localhost:8080', trace: 'retain-on-failure' },
