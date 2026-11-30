@@ -6,6 +6,7 @@ import com.knowledgeforge.knowledgeforge.collab.StoreRequest;
 import com.knowledgeforge.knowledgeforge.common.UserRef;
 import com.knowledgeforge.knowledgeforge.node.Node;
 import com.knowledgeforge.knowledgeforge.node.NodeStatus;
+import com.knowledgeforge.knowledgeforge.nodeversion.NodeVersionService;
 import com.knowledgeforge.knowledgeforge.user.User;
 import com.mongodb.client.model.FindOneAndUpdateOptions;
 import com.mongodb.client.model.ReturnDocument;
@@ -37,8 +38,10 @@ public class NodeContentService {
     private final NodeContentRepository contents;
     private final NodeAccessService access;
     private final MongoTemplate mongo;
+    private final NodeVersionService versions;
 
-    public NodeContentService(NodeContentRepository contents, NodeAccessService access, MongoTemplate mongo) {
+    public NodeContentService(NodeContentRepository contents, NodeAccessService access, MongoTemplate mongo, NodeVersionService versions) {
+        this.versions = versions;
         this.contents = contents;
         this.access = access;
         this.mongo = mongo;
@@ -80,6 +83,8 @@ public class NodeContentService {
             User last = mongo.findById(authors.get(authors.size() - 1), User.class);
             if (last != null) by = new UserRef(last.getId(), last.getDisplayName(), last.getProfilePicture());
         }
+        // the state before the delete, while it is still the stored one
+        if (Boolean.TRUE.equals(req.largeDelete())) versions.saveBeforeLargeDelete(nodeId, req.baseRevision(), req.baseEpoch());
         return write(node, req.baseRevision(), req.baseEpoch(), state, text, authors, by);
     }
 

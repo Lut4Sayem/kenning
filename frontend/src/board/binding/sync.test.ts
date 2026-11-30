@@ -25,6 +25,14 @@ const docWithId = (clientID: number) => {
 const idle = { editingId: null, drawingFreedraw: false }
 
 describe('pushLocal', () => {
+  it('finishedStrokeIsSimplifiedOnSend', () => {
+    const doc = new Y.Doc()
+    const points = Array.from({ length: 50 }, (_, i) => [i, 0])
+    const stroke = el('f', 1, 5, { type: 'freedraw', points, pressures: points.map(() => 0.5) })
+    pushLocal(doc, [stroke], new Map(), idle)
+    expect((elements(doc).get('f')!.points as unknown[]).length).toBe(2)
+  })
+
   it('localEditSetsMap', () => {
     const doc = new Y.Doc()
     const origins: unknown[] = []

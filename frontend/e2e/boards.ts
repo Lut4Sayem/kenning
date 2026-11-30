@@ -1,7 +1,8 @@
+import { realNetwork } from './network'
 import { expect, type APIRequestContext, type Browser, type BrowserContext, type Page } from '@playwright/test'
 
 // Two real users on one team board, for the board specs. Needs the app on E2E_BASE_URL and the collaboration service.
-export interface Person { context: BrowserContext; page: Page }
+export interface Person { context: BrowserContext; page: Page; net: Awaited<ReturnType<typeof realNetwork>> }
 
 export const board = (page: Page) => page.locator('[data-board]')
 /** The board's live (non-deleted) element types, sorted: the canvas itself has no DOM to read. */
@@ -17,15 +18,16 @@ export async function post(request: APIRequestContext, context: BrowserContext, 
 
 export async function person(browser: Browser, name: string): Promise<Person> {
   const context = await browser.newContext()
+  const net = await realNetwork(context) // lets a spec cut the live connection for real
   const page = await context.newPage()
   const email = `board-${Date.now()}-${Math.random().toString(36).slice(2, 8)}@example.test`
   expect((await page.request.post('/api/auth/register', { data: { fullName: name, email, password: 'password123' } })).ok()).toBeTruthy()
   expect((await page.request.post('/api/auth/login', { data: { email, password: 'password123' } })).ok()).toBeTruthy()
   await page.goto('/app') // sets the CSRF cookie
-  return { context, page }
+  return { context, page, net }
 }
 
-/** Ann makes a team board; Bea joins the team with `role`; both open it. */
+/** Ann makes a team board; Bea joins the team with `role`; both open it and are synced with the live session. */
 export async function teamBoard(browser: Browser, role: 'EDITOR' | 'VIEWER') {
   const ann = await person(browser, 'Ann Writer')
   const bea = await person(browser, 'Bea Second')
@@ -38,9 +40,27 @@ export async function teamBoard(browser: Browser, role: 'EDITOR' | 'VIEWER') {
   await call(ann, `/api/teams/${team.id}/join-requests/${request.id}/accept`, { role })
   for (const p of [ann, bea]) {
     await p.page.goto(`/app/b/${node.id}`)
-    await expect(board(p.page)).toHaveAttribute('data-ready', 'true')
+    await expect(board(p.page)).toHaveAttribute('data-live', '') // the canvas shows the loaded (empty) board
+    await expect(board(p.page)).toHaveAttribute('data-ready', 'true') // and this tab has joined the live session
   }
-  return { ann, bea }
+  return { ann, bea, node, call }
+}
+
+/** How many live elements the board shows (the canvas has no DOM, so data-live is the readout). */
+export const liveCount = async (page: Page) => ((await board(page).getAttribute('data-live')) ?? '').split(',').filter(Boolean).length
+
+/** Pastes `n` small rectangles and ellipses in one go, as Excalidraw clipboard JSON (missing fields are filled in). */
+export async function paste(page: Page, n: number) {
+  await page.locator('.excalidraw canvas.interactive').click({ position: { x: 5, y: 5 } }) // focus the canvas: it handles the paste
+  await page.evaluate((count) => {
+    const els = Array.from({ length: count }, (_, i) => ({
+      type: i % 2 ? 'ellipse' : 'rectangle',
+      x: (i % 50) * 60, y: Math.floor(i / 50) * 60, width: 40, height: 40,
+    }))
+    const data = new DataTransfer()
+    data.setData('text/plain', JSON.stringify({ type: 'excalidraw/clipboard', elements: els, files: {} }))
+    document.dispatchEvent(new ClipboardEvent('paste', { clipboardData: data, bubbles: true, cancelable: true }))
+  }, n)
 }
 
 export type Tool = 'Rectangle' | 'Ellipse' | 'Pen'

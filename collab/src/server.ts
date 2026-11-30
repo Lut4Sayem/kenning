@@ -6,6 +6,7 @@ import type { Config } from './config.js'
 import { extractBoardText } from './board/extractBoardText.js'
 import { EMPTY_BOARD_STATE } from './board/format.js'
 import { guardBoard } from './board/guard.js'
+import { liveCount, trackLargeDeletes, type LargeDeleteTracker } from './board/largeDelete.js'
 import { extractText } from './extractText.js'
 import { log } from './log.js'
 import { EpochError, RefusedError, RevisionError, TooLargeError, type Loaded, type SpringApi } from './spring.js'
@@ -41,6 +42,10 @@ interface Meta {
   near: boolean
   /** Snapshot (base64) of the last store, sent with the final size-limit message. */
   snap: string | null
+  /** Boards only: user deletes since the last store (WB 7.3). */
+  deletes: LargeDeleteTracker | null
+  /** A large delete is in a store not yet confirmed: sent with every retry until one works. */
+  largeDelete: boolean
 }
 
 export interface Options {
@@ -118,7 +123,7 @@ export function createServer(config: Config, spring: SpringApi, opts: Partial<Op
   const prefetched = new Map<string, Promise<Loaded>>()
   const socketsOf = new Map<string, Set<string>>() // userId -> socket ids
   const buckets = new Map<string, { tokens: number; at: number }>() // socket id -> rate limit
-  const summoned = new Map<string, number>() // socket id -> when it last brought everyone
+  const summoned = new Map<string, number>() // "<socket id> <type>" -> when it last sent that relayed message
   // When Spring last said access changed, per page ("n:id") and per user ("u:id"). A ticket issued before that
   // (they live 60 s) must not open a socket: the client fetches a fresh one, which tells the truth.
   const revoked = new Map<string, number>()
@@ -225,13 +230,17 @@ export function createServer(config: Config, spring: SpringApi, opts: Partial<Op
       // what was stored, deletions included: a client clears its local copy only when this holds all of its edits
       const snap = b64(Y.encodeSnapshot(Y.snapshot(doc)))
       const state = Y.encodeStateAsUpdate(doc)
+      // counted up to this state; deletes made while it is being stored count toward the next store
+      if (meta.deletes?.isLarge()) meta.largeDelete = true
+      meta.deletes?.reset(liveCount(doc))
       try {
         // inside the try: a throw here must retry like a failed store, never reject meta.chain (that blocks every later store)
         const text = meta.format === 'YJS_BOARD_V1' ? extractBoardText(doc) : extractText(doc.getXmlFragment(FRAGMENT))
         if (state.length > o.maxStateBytes || text.length > MAX_TEXT) readOnlyForEveryone(doc, meta)
-        const body = { baseRevision: meta.revision, baseEpoch: meta.epoch, state: b64(state), text, authors }
+        const body = { baseRevision: meta.revision, baseEpoch: meta.epoch, state: b64(state), text, authors, ...(meta.largeDelete && { largeDelete: true }) }
         const { revision } = await spring.store(doc.name, body)
         meta.revision = revision
+        meta.largeDelete = false
         meta.bytes = state.length
         meta.snap = snap
         checkSize(doc, meta)
@@ -326,8 +335,9 @@ export function createServer(config: Config, spring: SpringApi, opts: Partial<Op
       const board = loaded.format === 'YJS_BOARD_V1'
       Y.applyUpdate(document, loaded.state ?? Buffer.from(board ? EMPTY_BOARD_STATE : EMPTY_PAGE_STATE, 'base64'), 'spring')
       if (board) guardBoard(document, documentName)
+      const deletes = board ? trackLargeDeletes(document) : null
       const bytes = Y.encodeStateAsUpdate(document).length
-      metas.set(documentName, { format: loaded.format, revision: loaded.revision, epoch: loaded.epoch, authors: new Set(), dropped: false, changed: false, bytes, chain: Promise.resolve(), tooLarge: false, settled: false, near: bytes >= o.maxStateBytes * 0.9, snap: null })
+      metas.set(documentName, { format: loaded.format, revision: loaded.revision, epoch: loaded.epoch, authors: new Set(), dropped: false, changed: false, bytes, chain: Promise.resolve(), tooLarge: false, settled: false, near: bytes >= o.maxStateBytes * 0.9, snap: null, deletes, largeDelete: false })
     },
 
     async onChange({ documentName, document, context, update }) {
@@ -368,7 +378,8 @@ export function createServer(config: Config, spring: SpringApi, opts: Partial<Op
       mine?.delete(socketId)
       if (mine?.size === 0) socketsOf.delete(context.userId)
       buckets.delete(socketId)
-      summoned.delete(socketId)
+      summoned.delete(`${socketId} summon`)
+      summoned.delete(`${socketId} continued`)
       log('disconnect', { nodeId: documentName, userId: context?.userId })
     },
 
@@ -393,20 +404,27 @@ export function createServer(config: Config, spring: SpringApi, opts: Partial<Op
       b.tokens -= 1
     },
 
-    // Clients may send one message: "bring everyone to me" (WB 7.6), from editors, once per 10 s. Anything else is dropped.
+    // Clients may send two messages, from editors, each at most once per 10 s per connection: "bring everyone to me" (WB 7.6)
+    // and "continued in a new board" (WB 7.9). Anything else is dropped.
     async onStateless({ connection, document, payload }) {
       const ctx = connection.context as Ctx | undefined
-      let msg: unknown
+      let msg: { type?: unknown; id?: unknown; title?: unknown }
       try {
         msg = JSON.parse(payload)
       } catch {
         return
       }
-      if ((msg as { type?: unknown })?.type !== 'summon' || ctx?.access !== 'EDIT') return
+      if (ctx?.access !== 'EDIT' || !msg) return
+      let out: string
+      if (msg.type === 'summon') out = JSON.stringify({ type: 'summon', userId: ctx.userId }) // the sender as authenticated, never as claimed
+      else if (msg.type === 'continued' && typeof msg.id === 'string' && /^[\w-]{1,64}$/.test(msg.id)
+        && typeof msg.title === 'string' && msg.title.length > 0 && msg.title.length <= 300)
+        out = JSON.stringify({ type: 'continued', id: msg.id, title: msg.title })
+      else return
+      const key = `${connection.socketId} ${msg.type}`
       const now = Date.now()
-      if (now - (summoned.get(connection.socketId) ?? -Infinity) < o.summonMs) return
-      summoned.set(connection.socketId, now)
-      const out = JSON.stringify({ type: 'summon', userId: ctx.userId }) // the sender as authenticated, never as claimed
+      if (now - (summoned.get(key) ?? -Infinity) < o.summonMs) return
+      summoned.set(key, now)
       for (const conn of document.getConnections()) if (conn !== connection) conn.sendStateless(out)
     },
 

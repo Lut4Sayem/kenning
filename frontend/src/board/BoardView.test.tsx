@@ -3,11 +3,13 @@ import { act, cleanup, render, screen, waitFor } from '@testing-library/react'
 import { StrictMode } from 'react'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { afterEach, expect, it, vi } from 'vitest'
-import type * as Y from 'yjs'
+import * as Y from 'yjs'
+import { toBase64, fromBase64 } from '../editor/base64'
+import type { Pending } from '../editor/pendingStore'
 import type { BoardUndo } from './binding/undo'
 import { LOCAL } from './binding/undo'
 import BoardView, { EMPTY_HINT } from './BoardView'
-import { ELEMENTS } from './format'
+import { ELEMENTS, EMPTY_BOARD_STATE } from './format'
 
 const canvas = vi.hoisted(() => ({ doc: null as Y.Doc | null, undo: null as BoardUndo | null, onLive: null as ((t: string) => void) | null }))
 vi.mock('./BoardCanvas', () => ({
@@ -18,20 +20,93 @@ vi.mock('./BoardCanvas', () => ({
     return <p>canvas</p>
   },
 }))
+const access = vi.hoisted(() => ({ value: 'VIEW' }))
 vi.mock('../api/nodes', () => ({
   getNode: async () => ({
     id: 'b1', spaceId: 's1', parentId: null, title: 'Plan', icon: null, tags: [], type: 'BOARD', publishState: 'PUBLISHED', locked: false,
-    lockedBy: null, status: 'ACTIVE', access: 'VIEW', canManage: false, breadcrumbs: [], createdBy: null, updatedBy: null, contentUpdatedAt: '',
+    lockedBy: null, status: 'ACTIVE', access: access.value, canManage: false, breadcrumbs: [], createdBy: null, updatedBy: null, contentUpdatedAt: '',
   }),
 }))
-vi.mock('../api/content', () => ({ getContent: async () => ({ format: 'YJS_BOARD_V1', state: '', revision: 0, contentEpoch: 0 }) }))
+const server = vi.hoisted(() => ({ state: '', epoch: 0, saveRecovered: vi.fn(async () => ({})) }))
+vi.mock('../api/content', () => ({
+  getContent: async () => ({ format: 'YJS_BOARD_V1', state: server.state, revision: 0, contentEpoch: server.epoch }),
+  saveRecovered: server.saveRecovered,
+}))
+vi.mock('../api/versions', () => ({ endSession: () => {} }))
 vi.mock('../api/spaces', () => ({ getMe: async () => ({ id: 'u1', fullName: 'Ann', email: 'a@x.test' }), getMySpaces: async () => [] }))
+const collab = vi.hoisted(() => ({ provider: null as unknown }))
 vi.mock('../editor/collab', () => ({
   TOO_MANY: 'busy',
-  useCollab: () => ({ provider: null, access: 'VIEW', problem: null, message: null, nearLimit: false }),
+  useCollab: () => ({ provider: collab.provider, access: access.value, problem: null, message: null, nearLimit: false }),
+}))
+// In-memory stand-in for IndexedDB.
+const idb = vi.hoisted(() => ({ slots: {} as Record<string, unknown> }))
+vi.mock('../editor/pendingStore', () => ({
+  pendingFor: () => ({
+    key: 'kf.pending.u1.b1',
+    put: async (slot: string, p: unknown) => {
+      idb.slots = { ...idb.slots, [slot]: p }
+      return true
+    },
+    all: async () => idb.slots,
+    clear: async (slot: string) => {
+      const rest = { ...idb.slots }
+      delete rest[slot]
+      idb.slots = rest
+    },
+    quarantine: async () => {},
+  }),
 }))
 
-afterEach(cleanup)
+afterEach(() => {
+  cleanup()
+  collab.provider = null
+  access.value = 'VIEW'
+  Object.assign(server, { state: '', epoch: 0 })
+  server.saveRecovered.mockClear()
+  idb.slots = {}
+})
+
+const renderBoard = () =>
+  render(
+    <QueryClientProvider client={new QueryClient()}>
+      <MemoryRouter initialEntries={['/b/b1']}>
+        <Routes><Route path="/b/:nodeId" element={<BoardView />} /></Routes>
+      </MemoryRouter>
+    </QueryClientProvider>,
+  )
+
+const textEl = (text: string) => ({ id: 't', type: 'text', text, version: 1, versionNonce: 1 })
+
+it('boardWritesLocalCopyOnUpdate', async () => { // RT 7.4: every local change is kept on the device, tagged as a board copy
+  access.value = 'EDIT'
+  renderBoard()
+  await screen.findByText('canvas')
+  await waitFor(() => expect(canvas.undo).not.toBeNull())
+  act(() => canvas.doc!.transact(() => canvas.doc!.getMap(ELEMENTS).set('t', textEl('hello')), LOCAL))
+  await waitFor(() => expect(Object.values(idb.slots)).toHaveLength(1))
+  const copy = Object.values(idb.slots)[0] as Pending
+  expect(copy).toMatchObject({ board: true, epoch: 0, text: 'hello' })
+  const kept = new Y.Doc()
+  Y.applyUpdate(kept, fromBase64(copy.state))
+  expect(kept.getMap(ELEMENTS).get('t')).toMatchObject({ text: 'hello' })
+})
+
+it('olderEpochCopyGoesToRecovered', async () => { // restored while offline (D6): the old copy becomes a private version, never merged
+  access.value = 'EDIT'
+  const old = new Y.Doc()
+  Y.applyUpdate(old, fromBase64(EMPTY_BOARD_STATE))
+  old.getMap(ELEMENTS).set('t', textEl('offline work'))
+  idb.slots = { old: { state: toBase64(Y.encodeStateAsUpdate(old)), text: 'offline work', baseRevision: 0, epoch: 0, at: 1, board: true } satisfies Pending }
+  server.epoch = 1
+  renderBoard()
+  await waitFor(() => expect(server.saveRecovered).toHaveBeenCalled(), { timeout: 3000 })
+  expect(server.saveRecovered.mock.calls[0]).toEqual(['b1', expect.objectContaining({ baseEpoch: 0, text: 'offline work' })])
+  expect(await screen.findByText(/kept as a private version/)).toBeTruthy()
+  // reloaded from the server state: the old shape is not in the board
+  await waitFor(() => expect(Object.keys(idb.slots)).toHaveLength(0))
+  await waitFor(() => expect(canvas.doc!.getMap(ELEMENTS).has('t')).toBe(false))
+})
 
 it('undoSurvivesStrictModeRemount', async () => { // dev runs effects twice: the history must still record
   render(
@@ -63,4 +138,32 @@ it('emptyHintWaitsForTheLoadedBoard', async () => { // no flash while a board wi
   expect(screen.queryByText(EMPTY_HINT)).toBeNull()
   act(() => canvas.onLive!(''))
   expect(screen.getByText(EMPTY_HINT)).toBeTruthy()
+})
+
+it('readyOnlyOnceSynced', async () => { // tests draw after data-ready: before the sync, the other tab can't see it yet
+  const on = new Map<string, () => void>()
+  const provider = {
+    isSynced: false,
+    hasUnsyncedChanges: false,
+    configuration: { websocketProvider: { status: 'connected' } },
+    on: (e: string, f: () => void) => on.set(e, f),
+    off: (e: string) => on.delete(e),
+  }
+  collab.provider = provider
+  const { container } = render(
+    <QueryClientProvider client={new QueryClient()}>
+      <MemoryRouter initialEntries={['/b/b1']}>
+        <Routes><Route path="/b/:nodeId" element={<BoardView />} /></Routes>
+      </MemoryRouter>
+    </QueryClientProvider>,
+  )
+  await screen.findByText('canvas')
+  const board = container.querySelector('[data-board]')!
+  expect(board.getAttribute('data-ready')).toBe('false')
+  provider.isSynced = true
+  act(() => on.get('synced')!())
+  expect(board.getAttribute('data-ready')).toBe('true')
+  provider.isSynced = false
+  act(() => on.get('close')!())
+  expect(board.getAttribute('data-ready')).toBe('false')
 })

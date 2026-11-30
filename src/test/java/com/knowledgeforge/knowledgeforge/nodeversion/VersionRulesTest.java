@@ -87,6 +87,14 @@ class VersionRulesTest {
     }
 
     @Test
+    void namedAutoNeverMerged() {
+        // "Before a large delete" (and an AUTO named later) must keep its state when the next session closes
+        NodeVersion latest = version(VersionKind.AUTO, "hello", "a", now().minusSeconds(60), "u1");
+        latest.setName("Before a large delete");
+        assertEquals(INSERT, VersionRules.decide(latest, version(VersionKind.AUTO, "hello!", "b", now(), "u1"), now()));
+    }
+
+    @Test
     void unchangedHashSkipped() {
         NodeVersion latest = version(VersionKind.NAMED, "hello", "same", now().minusSeconds(60), "u1");
         assertEquals(SKIP, VersionRules.decide(latest, version(VersionKind.AUTO, "hello", "same", now(), "u1"), now()));

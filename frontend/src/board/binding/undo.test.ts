@@ -110,6 +110,20 @@ describe('createUndo', () => {
       expect(map(a).get('x')?.x).toBe(0)
       expect(undo.canUndo()).toBe(false)
     })
+
+    it('slowDragIsOneUndoStep', () => { // a pause mid-drag (or a busy tab) must not split it
+      vi.useFakeTimers()
+      const { a, b, undo } = pair()
+      put(b, el('x', 1, 1, { x: 0 }))
+      undo.holdCapturing()
+      put(a, el('x', 2, 2, { x: 10 }))
+      vi.advanceTimersByTime(1000)
+      put(a, el('x', 3, 3, { x: 20 }))
+      undo.stopCapturing()
+      undo.undo()
+      expect(map(a).get('x')?.x).toBe(0)
+      expect(undo.canUndo()).toBe(false)
+    })
   })
 })
 

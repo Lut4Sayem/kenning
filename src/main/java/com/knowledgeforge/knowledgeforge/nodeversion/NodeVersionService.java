@@ -23,6 +23,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.time.Clock;
+import java.time.Duration;
 import java.time.Instant;
 import java.util.Base64;
 import java.util.Date;
@@ -39,6 +40,8 @@ public class NodeVersionService {
     private final UserRepository users;
     private final Clock clock;
     private final CollabClient collab;
+    public static final String BEFORE_LARGE_DELETE = "Before a large delete";
+    private static final Duration LARGE_DELETE_GAP = Duration.ofMinutes(10);
     /** Test hook: runs between closing the session and writing the restored state. */
     Runnable beforeRestoreWrite = () -> { };
 
@@ -105,6 +108,22 @@ public class NodeVersionService {
         NodeVersion v = versions.save(snapshot(c, kind, name, authors));
         finishSession(c);
         return v;
+    }
+
+    /**
+     * Whiteboard spec 7.3: the stored state as an AUTO version "Before a large delete", called by the collab store before
+     * it writes. At most one per node per 10 minutes. Runs without a signed-in user, so authors come from the session only.
+     * Only when the store is based on what is stored now: a stale one is refused anyway, and its retry snapshots then.
+     */
+    public void saveBeforeLargeDelete(String nodeId, long baseRevision, int baseEpoch) {
+        Date since = Date.from(clock.instant().minus(LARGE_DELETE_GAP));
+        if (mongo.exists(Query.query(Criteria.where("nodeId").is(nodeId).and("kind").is(VersionKind.AUTO)
+                .and("name").is(BEFORE_LARGE_DELETE).and("createdAt").gte(since)), NodeVersion.class)) return;
+        NodeContent c = content(nodeId);
+        if (c.getRevision() != baseRevision || c.getContentEpoch() != baseEpoch) return;
+        List<UserRef> authors = c.getEditSession() == null ? List.of() : authorsOf(c.getEditSession().getAuthors());
+        versions.save(snapshot(c, VersionKind.AUTO, BEFORE_LARGE_DELETE, authors));
+        finishSession(c);
     }
 
     /** Named version on request; when nothing changed since the latest AUTO version, that one gets the name instead. */

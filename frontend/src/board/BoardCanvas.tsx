@@ -187,7 +187,7 @@ export default function BoardCanvas({ doc, editable, name, undo, onLive, awarene
     if (!canWrite.current) return
     pushing.current = true
     try {
-      pushLocal(doc, latest.current, known.current, { editingId: now.current.editingId, drawingFreedraw: now.current.freedraw })
+      pushLocal(doc, latest.current, known.current, { editingId: now.current.editingId, drawingFreedraw: now.current.freedraw, zoom: api.current?.getAppState?.().zoom.value })
     } finally {
       pushing.current = false
     }
@@ -299,6 +299,7 @@ export default function BoardCanvas({ doc, editable, name, undo, onLive, awarene
             held.current.clear()
             if (waiting.length > 0) showDoc(waiting)
           } else {
+            if (now.current.gesture) undo.holdCapturing() // one step until the gesture ends, however slow
             throttle(push)
           }
         }}

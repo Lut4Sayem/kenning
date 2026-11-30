@@ -14,6 +14,8 @@ export interface StoreBody {
   state: string // base64
   text: string
   authors: string[]
+  /** Users deleted many board elements since the last store (WB 7.3): Spring keeps the stored state as a version first. */
+  largeDelete?: boolean
 }
 
 /** The page was restored since this doc was loaded: it must never be stored (D6). */

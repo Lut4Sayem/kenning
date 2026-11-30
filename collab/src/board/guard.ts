@@ -7,7 +7,7 @@ import { SERVER, fixIndexClashes, sanitizeChanged, slimTombstones } from './sani
 type El = { index?: unknown; isDeleted?: unknown } | null | undefined
 
 // our own fixes and Spring's merges are trusted; re-checking them would only loop
-const trusted = (origin: unknown) => origin === SERVER || origin === 'spring'
+export const trusted = (origin: unknown) => origin === SERVER || origin === 'spring'
 
 /** `meta` holds exactly {formatVersion: 1} (7.1). */
 function fixMeta(doc: Y.Doc) {

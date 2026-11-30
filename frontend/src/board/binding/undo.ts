@@ -12,6 +12,8 @@ export const LOCAL = 'local'
 export interface BoardUndo {
   undo(): void
   redo(): void
+  /** A pointer gesture or text edit is under way: its changes stay one step, however slow, until stopCapturing(). */
+  holdCapturing(): void
   /** Ends the current gesture: the next change starts a new undo step. */
   stopCapturing(): void
   canUndo(): boolean
@@ -44,6 +46,7 @@ export function createUndo(doc: Y.Doc): BoardUndo {
   const redoStack: Gesture[] = []
   const maxSeen = new Map<string, number>()
   let open = false // the top of undoStack still takes changes
+  let held = false // ...whatever the time between them (holdCapturing)
   let lastChange = 0
   let applying = false
 
@@ -56,7 +59,7 @@ export function createUndo(doc: Y.Doc): BoardUndo {
     e.keysChanged.forEach((id) => see(id, map.get(id)))
     if (e.transaction.origin !== LOCAL || applying) return
     const now = Date.now()
-    if (!open || now - lastChange >= CAPTURE_MS) undoStack.push(new Map())
+    if (!open || (!held && now - lastChange >= CAPTURE_MS)) undoStack.push(new Map())
     open = true
     lastChange = now
     redoStack.length = 0
@@ -80,6 +83,7 @@ export function createUndo(doc: Y.Doc): BoardUndo {
   /** Writes each entry's target where the element still holds what this user left there; returns what it wrote. */
   function apply(from: Gesture[], to: Gesture[], target: (e: Entry) => Value) {
     open = false
+    held = false
     while (from.length > 0) {
       const gesture = from.pop()!
       const done: Gesture = new Map()
@@ -106,8 +110,12 @@ export function createUndo(doc: Y.Doc): BoardUndo {
   return {
     undo: () => apply(undoStack, redoStack, (e) => e.before ?? { ...e.after, isDeleted: true }),
     redo: () => apply(redoStack, undoStack, (e) => e.after),
+    holdCapturing: () => {
+      held = true
+    },
     stopCapturing: () => {
       open = false
+      held = false
     },
     canUndo: () => undoStack.length > 0,
     canRedo: () => redoStack.length > 0,
