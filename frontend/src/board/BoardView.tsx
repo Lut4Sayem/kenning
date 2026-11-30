@@ -4,7 +4,7 @@ import type { HocuspocusProvider } from '@hocuspocus/provider'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { lazy, Suspense, useEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
-import { Navigate, useParams } from 'react-router-dom'
+import { Navigate, useNavigate, useParams } from 'react-router-dom'
 import { ApiError } from '../api/client'
 import { getNode, type NodeDetail } from '../api/nodes'
 import { getMe, getMySpaces } from '../api/spaces'
@@ -21,9 +21,12 @@ import Presence from '../page/Presence'
 import ps from '../page/Page.module.css'
 import pr from '../page/Presence.module.css'
 import Icon from '../ui/Icon'
+import { toast } from '../ui/Toast'
 import { ScreenSkeleton } from '../ui/States'
 import { createUndo, type BoardUndo } from './binding/undo'
+import { continueBoard } from './continueBoard'
 import FollowChip from './FollowChip'
+import SizeBar, { ContinuedChip } from './SizeBar'
 import { useFollow } from './follow'
 import { extractBoardText } from './extractBoardText'
 import { ELEMENTS } from './format'
@@ -32,7 +35,6 @@ import s from './Board.module.css'
 const BoardCanvas = lazy(() => import('./BoardCanvas'))
 
 export const EMPTY_HINT = 'Draw with the pen, add shapes, or paste Mermaid code.'
-const TOO_LARGE_BOARD = 'This board is full. Continue in a new board.' // WB 7.9 (the action comes with Task 5.2)
 
 export default function BoardView() {
   const { nodeId = '' } = useParams()
@@ -127,15 +129,31 @@ function LiveBoard({ node, opened, user, notice: saveNotice, onDismiss, onReload
   const awareness = collab.provider?.awareness
   const { following, follow, stop } = useFollow(api, awareness)
   const canSummon = node.access === 'EDIT' && collab.access !== 'VIEW'
+  const navigate = useNavigate()
+  const [continued, setContinued] = useState<{ id: string; title: string } | null>(null)
+  const [continuing, setContinuing] = useState(false)
+  const onContinue = async () => {
+    setContinuing(true)
+    try {
+      const next = await continueBoard(node)
+      collab.provider?.sendStateless(JSON.stringify({ type: 'continued', id: next.id, title: next.title }))
+      void qc.invalidateQueries({ queryKey: ['tree', node.spaceId] })
+      navigate(nodePath(next.id, 'BOARD'))
+    } catch {
+      toast("Couldn't create the new board. Try again.", 'error')
+      setContinuing(false)
+    }
+  }
 
   useEffect(() => {
-    // someone brought everyone to them (collab relays it only from editors, with the sender as authenticated)
+    // someone brought everyone to them, or continued the board in a new one (collab relays both only from editors)
     const p = collab.provider
     if (!p) return
     const onStateless = ({ payload }: { payload: string }) => {
       try {
-        const m = JSON.parse(payload) as { type?: string; userId?: unknown }
+        const m = JSON.parse(payload) as { type?: string; userId?: unknown; id?: unknown; title?: unknown }
         if (m.type === 'summon' && typeof m.userId === 'string' && m.userId !== user.id) follow(m.userId)
+        if (m.type === 'continued' && typeof m.id === 'string' && typeof m.title === 'string') setContinued({ id: m.id, title: m.title })
       } catch {
         // not ours
       }
@@ -160,7 +178,7 @@ function LiveBoard({ node, opened, user, notice: saveNotice, onDismiss, onReload
   }, [save.state])
 
   const space = spaces.data?.find((x) => x.id === node.spaceId)
-  const notice = collab.problem === 'too-many' ? TOO_MANY : collab.problem === 'too-large' ? TOO_LARGE_BOARD : collab.problem === 'gone' ? collab.message : null
+  const notice = collab.problem === 'too-many' ? TOO_MANY : collab.problem === 'gone' ? collab.message : null
   return (
     <div data-bleed className={s.board} data-board data-ready={synced ? 'true' : 'false'} data-live={live ?? undefined}>
       <TopBar>
@@ -197,12 +215,16 @@ function LiveBoard({ node, opened, user, notice: saveNotice, onDismiss, onReload
         head,
       )}
       {notice && <p role="alert" className={s.notice}>{notice}</p>}
+      {(collab.problem === 'too-large' || collab.nearLimit) && (
+        <SizeBar full={collab.problem === 'too-large'} onContinue={canEdit ? onContinue : undefined} busy={continuing} />
+      )}
       {saveNotice && <SaveNotice onDismiss={onDismiss}>{saveNotice}</SaveNotice>}
       {save.state === 'failed' && save.message && <SaveNotice>{save.message}</SaveNotice>}
       {undo && (
         <Suspense fallback={<ScreenSkeleton label="Loading board" />}>
           <BoardCanvas doc={doc} editable={editable} name={node.title || 'Untitled'} undo={undo} onLive={setLive} awareness={awareness} onApi={setApi}>
             {following && <FollowChip name={following.name} onStop={stop} />}
+            {continued && !following && <ContinuedChip id={continued.id} title={continued.title} onClose={() => setContinued(null)} />}
           </BoardCanvas>
         </Suspense>
       )}

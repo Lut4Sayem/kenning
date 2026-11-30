@@ -62,4 +62,20 @@ describe('stateless relay', () => {
     await settle()
     expect(b.messages.filter((m) => m.type !== 'summon')).toEqual([])
   })
+
+  it('continuedRelayed', async () => {
+    const [a, b, v] = [open('u1'), open('u2'), open('u3', 'VIEW')]
+    await Promise.all([a.synced, b.synced, v.synced])
+    const continued = (c: Client) => c.messages.filter((m) => m.type === 'continued')
+    a.provider.sendStateless(JSON.stringify({ type: 'summon' })) // its own limit: does not hold back "continued"
+    a.provider.sendStateless(JSON.stringify({ type: 'continued', id: 'n2', title: 'Plan (2)', extra: 'x' }))
+    a.provider.sendStateless(JSON.stringify({ type: 'continued', id: 'n3', title: 'Plan (3)' })) // rate limited
+    v.provider.sendStateless(JSON.stringify({ type: 'continued', id: 'n4', title: 'Viewer' })) // viewers cannot
+    b.provider.sendStateless(JSON.stringify({ type: 'continued', id: '../x', title: 'Bad id' }))
+    await until(() => continued(b).length === 1 && continued(v).length === 1)
+    await settle()
+    expect(continued(b)).toEqual([{ type: 'continued', id: 'n2', title: 'Plan (2)' }])
+    expect(continued(v)).toEqual([{ type: 'continued', id: 'n2', title: 'Plan (2)' }])
+    expect(continued(a)).toEqual([])
+  })
 })

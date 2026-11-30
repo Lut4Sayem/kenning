@@ -118,7 +118,7 @@ export function createServer(config: Config, spring: SpringApi, opts: Partial<Op
   const prefetched = new Map<string, Promise<Loaded>>()
   const socketsOf = new Map<string, Set<string>>() // userId -> socket ids
   const buckets = new Map<string, { tokens: number; at: number }>() // socket id -> rate limit
-  const summoned = new Map<string, number>() // socket id -> when it last brought everyone
+  const summoned = new Map<string, number>() // "<socket id> <type>" -> when it last sent that relayed message
   // When Spring last said access changed, per page ("n:id") and per user ("u:id"). A ticket issued before that
   // (they live 60 s) must not open a socket: the client fetches a fresh one, which tells the truth.
   const revoked = new Map<string, number>()
@@ -368,7 +368,8 @@ export function createServer(config: Config, spring: SpringApi, opts: Partial<Op
       mine?.delete(socketId)
       if (mine?.size === 0) socketsOf.delete(context.userId)
       buckets.delete(socketId)
-      summoned.delete(socketId)
+      summoned.delete(`${socketId} summon`)
+      summoned.delete(`${socketId} continued`)
       log('disconnect', { nodeId: documentName, userId: context?.userId })
     },
 
@@ -393,20 +394,27 @@ export function createServer(config: Config, spring: SpringApi, opts: Partial<Op
       b.tokens -= 1
     },
 
-    // Clients may send one message: "bring everyone to me" (WB 7.6), from editors, once per 10 s. Anything else is dropped.
+    // Clients may send two messages, from editors, each at most once per 10 s per connection: "bring everyone to me" (WB 7.6)
+    // and "continued in a new board" (WB 7.9). Anything else is dropped.
     async onStateless({ connection, document, payload }) {
       const ctx = connection.context as Ctx | undefined
-      let msg: unknown
+      let msg: { type?: unknown; id?: unknown; title?: unknown }
       try {
         msg = JSON.parse(payload)
       } catch {
         return
       }
-      if ((msg as { type?: unknown })?.type !== 'summon' || ctx?.access !== 'EDIT') return
+      if (ctx?.access !== 'EDIT' || !msg) return
+      let out: string
+      if (msg.type === 'summon') out = JSON.stringify({ type: 'summon', userId: ctx.userId }) // the sender as authenticated, never as claimed
+      else if (msg.type === 'continued' && typeof msg.id === 'string' && /^[\w-]{1,64}$/.test(msg.id)
+        && typeof msg.title === 'string' && msg.title.length > 0 && msg.title.length <= 300)
+        out = JSON.stringify({ type: 'continued', id: msg.id, title: msg.title })
+      else return
+      const key = `${connection.socketId} ${msg.type}`
       const now = Date.now()
-      if (now - (summoned.get(connection.socketId) ?? -Infinity) < o.summonMs) return
-      summoned.set(connection.socketId, now)
-      const out = JSON.stringify({ type: 'summon', userId: ctx.userId }) // the sender as authenticated, never as claimed
+      if (now - (summoned.get(key) ?? -Infinity) < o.summonMs) return
+      summoned.set(key, now)
       for (const conn of document.getConnections()) if (conn !== connection) conn.sendStateless(out)
     },
 
