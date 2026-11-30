@@ -215,6 +215,23 @@ describe('slimTombstones', () => {
   })
 })
 
+describe('slimTombstones keeps points', () => {
+  it('pointedStubsKeepEmptyPoints', () => {
+    const doc = newDoc()
+    const map = doc.getMap<El>(ELEMENTS)
+    const old = { isDeleted: true, updated: NOW - 25 * HOUR, points: [[0, 0], [5, 5]] }
+    for (const type of ['freedraw', 'arrow', 'line']) map.set(type, el(type, { ...old, type }))
+    map.set('box', el('box', { ...old, strokeColor: '#000' }))
+    // a stub slimmed before points were kept
+    map.set('legacy', Object.fromEntries(TOMBSTONE_KEEP.map((k) => [k, el('legacy', { ...old, type: 'arrow' })[k]])))
+
+    expect(slimTombstones(doc, NOW)).toBe(5)
+    for (const id of ['freedraw', 'arrow', 'line', 'legacy']) expect(map.get(id)!.points).toEqual([])
+    expect('points' in map.get('box')!).toBe(false)
+    expect(slimTombstones(doc, NOW)).toBe(0)
+  })
+})
+
 describe('fixIndexClashes', () => {
   it('indexClashFixedByServerOnly', () => {
     const doc = newDoc()

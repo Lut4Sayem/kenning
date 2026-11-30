@@ -67,10 +67,22 @@ const byIndex = (a: El, b: El) => {
   return a.id < b.id ? -1 : a.id > b.id ? 1 : 0
 }
 
+const POINTED = new Set(['line', 'arrow', 'freedraw'])
+const warned = new Set<string>()
+/** Excalidraw's restore throws on a line, arrow or pen stroke without points (old server tombstones had none). */
+function usable(e: El): boolean {
+  if (!POINTED.has(e.type) || Array.isArray(e.points)) return true
+  if (!warned.has(e.id)) {
+    warned.add(e.id)
+    console.warn('board: skipped an element without points', e.id)
+  }
+  return false
+}
+
 /** The scene to show: the map sorted by layer order, except the element this user is editing keeps its local copy. */
 export function sceneFromDoc(doc: Y.Doc, local: readonly El[], editingId: string | null): El[] {
   const mine = editingId === null ? undefined : local.find((e) => e.id === editingId)
-  return [...elements(doc).values()].map((e) => (mine && e.id === mine.id ? mine : e)).sort(byIndex)
+  return [...elements(doc).values()].filter(usable).map((e) => (mine && e.id === mine.id ? mine : e)).sort(byIndex)
 }
 
 /**

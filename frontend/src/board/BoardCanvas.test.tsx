@@ -131,3 +131,26 @@ it('stickyNoteIsAddedAndSelected', () => {
   expect(scene.elements).toMatchObject([{ type: 'rectangle', backgroundColor: '#ffec99', fillStyle: 'solid' }])
   expect(scene.appState).toEqual({ selectedElementIds: { note: true } })
 })
+
+// Old server tombstones of lines, arrows and pen strokes had no points; Excalidraw's restore reads points.length on them.
+it('remoteUpdateSkipsShapesWithoutPoints', () => {
+  const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+  const doc = new Y.Doc()
+  render(<BoardCanvas doc={doc} editable name="Plan" undo={createUndo(doc)} onLive={() => {}} />)
+  ex.restore.mockImplementation((els) => (els as El[]).filter((e) => !['line', 'arrow', 'freedraw'].includes(e.type) || (e.points as unknown[]).length >= 2))
+
+  const remote = new Y.Doc()
+  const stub = { isDeleted: true, index: 'a1', updated: 1 }
+  remote.getMap<El>(ELEMENTS).set('pen', { ...el(2, 0), ...stub, id: 'pen', type: 'freedraw' })
+  remote.getMap<El>(ELEMENTS).set('arrow', { ...el(2, 0), ...stub, id: 'arrow', type: 'arrow' })
+  remote.getMap<El>(ELEMENTS).set('x', el(1, 5))
+  remote.getMap<El>(ELEMENTS).set('oval', { ...el(1, 9), id: 'oval', type: 'ellipse', index: 'a2' })
+  Y.applyUpdate(doc, Y.encodeStateAsUpdate(remote), 'remote')
+  remote.getMap<El>(ELEMENTS).set('x', el(2, 6))
+  Y.applyUpdate(doc, Y.encodeStateAsUpdate(remote), 'remote')
+
+  const shown = (ex.updateScene.mock.calls.at(-1)![0] as { elements: El[] }).elements
+  expect(shown.map((e) => [e.id, e.x])).toEqual([['x', 6], ['oval', 9]])
+  expect(warn.mock.calls.map((c) => c[1]).sort()).toEqual(['arrow', 'pen']) // once per element, not per update
+  warn.mockRestore()
+})
