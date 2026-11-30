@@ -70,14 +70,25 @@ export function sanitizeChanged(doc: Y.Doc, changed: Map<string, unknown>): { id
   return done
 }
 
+// Excalidraw reads points.length on every line, arrow and pen stroke, deleted or not: their stubs keep an empty list
+const POINTED = new Set(['line', 'arrow', 'freedraw'])
+const slim = (e: El): El => ({
+  ...Object.fromEntries(TOMBSTONE_KEEP.filter((k) => k in e).map((k) => [k, e[k]])),
+  ...(POINTED.has(e.type as string) && { points: [] }),
+})
+
 export function slimTombstones(doc: Y.Doc, now: number): number {
   const map = doc.getMap<unknown>(ELEMENTS)
   const stubs: [string, El][] = []
   for (const [id, v] of map) {
     const e = v as El
     if (invalidReason(id, v) !== null || e.isDeleted !== true || typeof e.updated !== 'number') continue
-    if (now - e.updated <= TOMBSTONE_AGE_MS || Object.keys(e).every((k) => TOMBSTONE_KEEP.includes(k))) continue
-    stubs.push([id, Object.fromEntries(TOMBSTONE_KEEP.filter((k) => k in e).map((k) => [k, e[k]]))])
+    if (now - e.updated <= TOMBSTONE_AGE_MS) continue
+    const stub = slim(e)
+    // already slim; an older stub without points (sent before points were kept) gets them now
+    const slimmed = Object.keys(e).length === Object.keys(stub).length && Object.keys(stub).every((k) => k in e)
+    if (slimmed && (!('points' in stub) || (Array.isArray(e.points) && e.points.length === 0))) continue
+    stubs.push([id, stub])
   }
   if (stubs.length > 0) doc.transact(() => stubs.forEach(([id, stub]) => map.set(id, stub)), SERVER)
   return stubs.length
