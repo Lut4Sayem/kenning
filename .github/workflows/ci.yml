@@ -96,6 +96,8 @@ jobs:
           exit 1
       - name: Start the collaboration service
         working-directory: collab
+        env:
+          COLLAB_MAX_STATE_BYTES: "60000" # a small cap, so the size-limit specs fill a board with a few dozen shapes
         run: |
           npm ci && npm run build
           node dist/main.js > ../collab.log 2>&1 &

@@ -16,6 +16,6 @@ export default defineConfig({
         cwd: '../collab',
         url: 'http://localhost:1234/health',
         reuseExistingServer: true,
-        env: { COLLAB_SECRET: 'e2e-only-secret', APP_ORIGIN: 'http://localhost:8080' },
+        env: { COLLAB_SECRET: 'e2e-only-secret', APP_ORIGIN: 'http://localhost:8080', COLLAB_MAX_STATE_BYTES: '60000' },
       },
 })
