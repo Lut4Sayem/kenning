@@ -227,8 +227,8 @@ describe('boards', () => {
     await until(() => elements(c.doc).get('a')?.index !== elements(c.doc).get('b')?.index)
   })
 
-  it('boardLoadGivesOldStubsPoints', async () => {
-    // built like a real stored board: full elements, slimmed by the server (before points were kept), stored
+  // built like a real stored board: full elements, slimmed by the server (before points were kept), stored
+  function oldStubBoard() {
     const old = Date.now() - 48 * 3_600_000
     const stored = new Y.Doc()
     Y.applyUpdate(stored, Buffer.from(EMPTY_BOARD_STATE, 'base64'))
@@ -240,7 +240,11 @@ describe('boards', () => {
         elements(stored).set(id, Object.fromEntries(Object.entries(rest).filter(([k]) => ['id', 'type', 'version', 'versionNonce', 'isDeleted', 'index', 'updated'].includes(k))))
       }
     }, SERVER)
-    const spring = fakeSpring({ ...BOARD, state: Y.encodeStateAsUpdate(stored) })
+    return fakeSpring({ ...BOARD, state: Y.encodeStateAsUpdate(stored) })
+  }
+
+  it('boardLoadGivesOldStubsPoints', async () => {
+    const spring = oldStubBoard()
     const port = await start(spring)
     const c = await join(port)
     expect(elements(c.doc).get('pen')!.points).toEqual([])
@@ -252,6 +256,27 @@ describe('boards', () => {
     Y.applyUpdate(saved, Buffer.from(spring.stores[0].body.state, 'base64'))
     expect(elements(saved).get('pen')!.points).toEqual([])
     expect(elements(saved).get('arr')!.points).toEqual([])
+  })
+
+  it.each([
+    ['locked', () => new RefusedError('store refused: 403')],
+    ['failing', () => new Error('store failed: 500')],
+  ])('boardLoadRepairStoreOnceWhenSpringIs %s', async (_, error) => {
+    const spring = oldStubBoard()
+    spring.storeImpl = async () => {
+      throw error()
+    }
+    const port = await start(spring, { debounce: 50, maxDebounce: 200, backoff: [10] })
+    const c = await join(port)
+    expect(elements(c.doc).get('pen')!.points).toEqual([])
+    expect(elements(c.doc).get('arr')!.points).toEqual([])
+    await until(() => spring.stores.length === 1)
+    await new Promise((r) => setTimeout(r, 300))
+    // one try, no drop: the doc stays open with the repair and the client stays connected
+    expect(spring.stores).toHaveLength(1)
+    expect(server!.hocuspocus.documents.has('n1')).toBe(true)
+    expect(c.closes).toEqual([])
+    expect(c.messages.filter((m) => m.type === 'retrying')).toEqual([])
   })
 
   it('boardStoreUsesBoardExtractor', async () => {

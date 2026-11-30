@@ -219,10 +219,10 @@ export function createServer(config: Config, spring: SpringApi, opts: Partial<Op
     return [404, { message: 'Not found' }]
   }
 
-  const serial = (doc: Document, meta: Meta) => (meta.chain = meta.chain.then(() => store(doc, meta)))
+  const serial = (doc: Document, meta: Meta, once = false) => (meta.chain = meta.chain.then(() => store(doc, meta, once)))
 
   /** Stores until it works (doc stays loaded meanwhile), except when Spring says the page was restored. */
-  async function store(doc: Document, meta: Meta) {
+  async function store(doc: Document, meta: Meta, once = false) {
     for (let attempt = 0; !meta.dropped && meta.changed; attempt++) {
       meta.changed = false
       const authors = [...meta.authors]
@@ -250,6 +250,11 @@ export function createServer(config: Config, spring: SpringApi, opts: Partial<Op
       } catch (e) {
         authors.forEach((a) => meta.authors.add(a))
         meta.changed = true
+        if (once) {
+          // stays loaded with the fix in memory (clients get it live); a later normal store saves it if allowed then
+          log('store-repair-failed', { nodeId: doc.name, error: (e as Error).message })
+          return
+        }
         if (e instanceof RefusedError) {
           // deleted, locked, an author lost access: clients come back with a fresh ticket, which tells them why
           log('store-refused', { nodeId: doc.name, error: e.message })
@@ -343,7 +348,7 @@ export function createServer(config: Config, spring: SpringApi, opts: Partial<Op
       const bytes = Y.encodeStateAsUpdate(document).length
       const meta: Meta = { format: loaded.format, revision: loaded.revision, epoch: loaded.epoch, authors: new Set(), dropped: false, changed: fixed, bytes, chain: Promise.resolve(), tooLarge: false, settled: false, near: bytes >= o.maxStateBytes * 0.9, snap: null, deletes, largeDelete: false }
       metas.set(documentName, meta)
-      if (fixed) void serial(document, meta)
+      if (fixed) void serial(document, meta, true) // one try: refused or failed, the load still succeeds
     },
 
     async onChange({ documentName, document, context, update }) {
