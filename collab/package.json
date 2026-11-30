@@ -11,7 +11,8 @@
     "build": "tsc -p tsconfig.build.json",
     "start": "node dist/main.js",
     "typecheck": "tsc --noEmit",
-    "test": "vitest"
+    "test": "vitest",
+    "test-boards": "tsx --tsconfig scripts/tsconfig.json scripts/make-test-boards.ts"
   },
   "dependencies": {
     "@hocuspocus/server": "^4.9.0",
