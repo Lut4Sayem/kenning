@@ -117,4 +117,4 @@ cd frontend && npm run e2e      # Playwright, needs the app running
 
 ## Author
 
-**MD. LUTFUR RAHMAN**, BRAC University. Started as a CSE391 course project.
+**MD. LUTFUR RAHMAN** ([@Lut4Sayem](https://github.com/Lut4Sayem)), BRAC University. Started as a CSE391 course project.
