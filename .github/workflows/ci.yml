@@ -110,7 +110,7 @@ jobs:
       - name: Run browser tests
         working-directory: frontend
         run: npx playwright test
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         if: failure()
         with:
           name: playwright-report
