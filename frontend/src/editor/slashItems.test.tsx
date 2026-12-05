@@ -24,6 +24,17 @@ describe('slash items', () => {
       expect(it.subtext, `${t} has a description`).toBeTruthy()
     }
   })
+  it('boardSlashCreatesChildBoard', async () => {
+    const e = editor()
+    expect(getKfSlashItems(e).some((i) => i.key === 'board'), 'no /board without a page to hold it').toBe(false)
+    const createBoard = vi.fn().mockResolvedValue('665f1b2c3d4e5f6a7b8c9d0e')
+    const item = getKfSlashItems(e, createBoard).find((i) => i.key === 'board')!
+    expect(item.group).toBe('Others')
+    item.onItemClick()
+    expect(createBoard).toHaveBeenCalledOnce()
+    expect(e.document.some((b) => b.type === 'board'), 'the block is there while the board is made').toBe(true)
+    await vi.waitFor(() => expect(e.document.find((b) => b.type === 'board')?.props).toEqual({ boardId: '665f1b2c3d4e5f6a7b8c9d0e' }))
+  })
 })
 
 describe('slash menu', () => {

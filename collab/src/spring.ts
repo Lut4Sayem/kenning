@@ -16,6 +16,8 @@ export interface StoreBody {
   authors: string[]
   /** Users deleted many board elements since the last store (WB 7.3): Spring keeps the stored state as a version first. */
   largeDelete?: boolean
+  /** Pages only: ids of embedded boards (WB 6.3). Spring keeps those that are boards of the same space. */
+  embeds?: string[]
 }
 
 /** The page was restored since this doc was loaded: it must never be stored (D6). */

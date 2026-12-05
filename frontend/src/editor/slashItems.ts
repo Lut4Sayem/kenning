@@ -10,8 +10,11 @@ export type KfSlashItem = DefaultReactSuggestionItem & { key: string }
 const GROUPS = ['Basic blocks', 'Media', 'Others']
 const GROUP: Record<string, string> = { Headings: 'Basic blocks', Subheadings: 'Basic blocks', 'Basic blocks': 'Basic blocks', Media: 'Media' }
 
-/** BlockNote's default items (text, headings, lists, quote, divider, code, image, file, table, ...) + ours, sorted by group so the arrow keys follow what is drawn. */
-export function getKfSlashItems(editor: KfEditor): KfSlashItem[] {
+/**
+ * BlockNote's default items (text, headings, lists, quote, divider, code, image, file, table, ...) + ours, sorted by group so the arrow keys follow what is drawn.
+ * createBoard (pages only) makes a child board and resolves to its id; without it there is no /board.
+ */
+export function getKfSlashItems(editor: KfEditor, createBoard?: () => Promise<string>): KfSlashItem[] {
   const items: KfSlashItem[] = [
     ...(getDefaultReactSlashMenuItems(editor) as KfSlashItem[]),
     {
@@ -32,6 +35,26 @@ export function getKfSlashItems(editor: KfEditor): KfSlashItem[] {
       group: 'Others',
       onItemClick: () => insertOrUpdateBlockForSlashMenu(editor, { type: 'bookmark' }),
     },
+    ...(createBoard
+      ? [
+          {
+            key: 'board',
+            title: 'Board',
+            subtext: 'A new whiteboard inside this page',
+            icon: createElement(Icon, { name: 'presentation', size: 18 }),
+            aliases: ['board', 'whiteboard', 'canvas', 'draw', 'diagram'],
+            group: 'Others',
+            onItemClick: () => {
+              // the block goes in at once ("Creating board…"), so typing on while the board is made cannot move it
+              const block = insertOrUpdateBlockForSlashMenu(editor, { type: 'board' })
+              createBoard().then(
+                (boardId) => editor.updateBlock(block, { props: { boardId } }),
+                () => editor.removeBlocks([block]),
+              )
+            },
+          },
+        ]
+      : []),
   ]
   const group = (i: KfSlashItem) => GROUP[i.group ?? ''] ?? 'Others'
   return items.map((i) => ({ ...i, group: group(i) })).sort((a, b) => GROUPS.indexOf(a.group!) - GROUPS.indexOf(b.group!)) // Array.sort is stable

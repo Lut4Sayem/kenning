@@ -25,7 +25,12 @@ public class NodeContent {
         private List<String> tags = new ArrayList<>();
         private NodeStatus status = NodeStatus.ACTIVE;
         private PublishState publishState = PublishState.DRAFT;
+        /** Pages only: boards embedded in the page, with the board's current title, so search finds the page by it. */
+        private List<Embed> embeds = new ArrayList<>();
     }
+
+    /** id is the board's id as a string, stored as "id" (not mapped to _id). */
+    public record Embed(@Field("id") String id, String title) {}
 
     @Getter @Setter
     public static class EditSession {
@@ -50,4 +55,7 @@ public class NodeContent {
     private String contentHash = "";
     private Date updatedAt;
     private int schemaVersion = 1;
+    /** Boards only: sanitized SVG thumbnail, written only by PUT /preview, never part of state, versions or the 4 MB cap. */
+    private String preview;
+    private Date previewUpdatedAt;
 }

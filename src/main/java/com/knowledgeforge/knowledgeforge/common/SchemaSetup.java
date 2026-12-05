@@ -110,13 +110,17 @@ public class SchemaSetup implements ApplicationRunner {
                                 .append("properties", new Document("title", str(0, 200))
                                         .append("tags", arr(str(1, 40), 20))
                                         .append("status", en("ACTIVE", "ARCHIVED", "TRASHED"))
-                                        .append("publishState", en("DRAFT", "PUBLISHED"))))
+                                        .append("publishState", en("DRAFT", "PUBLISHED"))
+                                        .append("embeds", arr(new Document("bsonType", "object").append("required", java.util.List.of("id", "title"))
+                                                .append("properties", new Document("id", str(24, 24)).append("title", str(0, 200))), 200))))
                         .append("editSession", new Document("bsonType", java.util.List.of("null", "object"))
                                 .append("properties", new Document("startedAt", t("date")).append("lastEditAt", t("date"))
                                         .append("authors", arr(t(OID), 100))))
                         .append("contentHash", t("string"))
                         .append("updatedAt", t("date"))
-                        .append("schemaVersion", t("int", "long")));
+                        .append("schemaVersion", t("int", "long"))
+                        .append("preview", new Document("bsonType", "string").append("maxLength", 204_800))
+                        .append("previewUpdatedAt", t("date")));
         // jsonSchema cannot size a binData field, so the 4 MB cap is an $expr next to it.
         validator("node_contents", new Document("$jsonSchema", schema).append("$expr",
                 new Document("$lte", java.util.List.of(new Document("$binarySize", "$state"), MB4))));

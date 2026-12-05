@@ -6,7 +6,7 @@ import { lazy, Suspense, useEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { Navigate, useNavigate, useParams } from 'react-router-dom'
 import { ApiError } from '../api/client'
-import { getNode, type NodeDetail } from '../api/nodes'
+import { getNode, putPreview, type NodeDetail } from '../api/nodes'
 import { getMe, getMySpaces } from '../api/spaces'
 import { nodePath } from '../app/nodePath'
 import { TopBar } from '../app/ShellSlots'
@@ -30,6 +30,7 @@ import SizeBar, { ContinuedChip } from './SizeBar'
 import { useFollow } from './follow'
 import { extractBoardText } from './extractBoardText'
 import { ELEMENTS } from './format'
+import { createPreviewJob } from './preview'
 import s from './Board.module.css'
 
 const BoardCanvas = lazy(() => import('./BoardCanvas'))
@@ -162,6 +163,32 @@ function LiveBoard({ node, opened, user, notice: saveNotice, onDismiss, onReload
     return () => void p.off('stateless', onStateless)
   }, [collab.provider, follow, user.id])
 
+  // thumbnail for page embeds: only editors upload; on hide and on leaving, else at most once a minute
+  useEffect(() => {
+    if (!editable || !api) return
+    const job = createPreviewJob(
+      async (scale) => {
+        const { exportToSvg } = await import('@excalidraw/excalidraw')
+        const state = api.getAppState()
+        const svg = await exportToSvg(
+          api.getSceneElements(),
+          { exportBackground: true, viewBackgroundColor: state.viewBackgroundColor, exportScale: scale, exportWithDarkMode: false },
+          api.getFiles(),
+          { skipInliningFonts: scale < 1 ? true : undefined },
+        )
+        return new XMLSerializer().serializeToString(svg)
+      },
+      (svg) => putPreview(node.id, svg),
+    )
+    doc.getMap(ELEMENTS).observeDeep(job.changed)
+    const onHide = () => document.visibilityState === 'hidden' && void job.flush()
+    document.addEventListener('visibilitychange', onHide)
+    return () => {
+      doc.getMap(ELEMENTS).unobserveDeep(job.changed)
+      document.removeEventListener('visibilitychange', onHide)
+      void job.flush()
+    }
+  }, [editable, api, doc, node.id])
   useEffect(() => {
     collab.provider?.awareness?.setLocalStateField('user', { id: user.id, name: user.name, color: userColor(user.id) })
   }, [collab.provider, user.id, user.name])

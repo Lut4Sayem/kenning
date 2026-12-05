@@ -80,6 +80,14 @@
 @media (min-width: 640px) { .bn-editor a.kf-bookmark:hover strong { text-decoration: underline; text-underline-offset: 2px; } }
 .kf-bookmark-text span { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; }
 .kf-bookmark img { width: 96px; height: 64px; object-fit: cover; border-radius: 6px; }
+/* Board embed: fixed preview height so the page keeps its layout (and Back its scroll) while previews load */
+.kf-board-block { width: 100%; border: 1px solid var(--line); border-radius: var(--r-lg); background: var(--canvas); overflow: hidden; }
+.kf-board-preview { display: block; width: 100%; height: 240px; object-fit: contain; background: var(--surface-card); }
+.kf-board-bar { display: flex; gap: 12px; align-items: center; padding: 8px 12px; border-top: 1px solid var(--line); }
+.kf-board-title { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.kf-board-bar button { padding: 4px 12px; border: 1px solid var(--line); border-radius: var(--r-row); background: var(--canvas); color: inherit; font: inherit; cursor: pointer; }
+@media (min-width: 640px) { .kf-board-bar button:hover { background: var(--hover); } }
+.kf-board-note { padding: 12px; color: var(--ink-muted); }
 .kf-offer { margin: 8px 0; font-size: 14px; color: var(--ink-muted); }
 /* QA-46: a table wider than the column scrolls inside its own box, not the page */
 .bn-editor .bn-block-content[data-content-type='table'] { max-width: 100%; overflow-x: auto; }

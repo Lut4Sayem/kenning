@@ -52,7 +52,8 @@ export function useKfEditor(
   ) as KfEditor
 }
 
-export default function Editor({ editor, editable }: { editor: KfEditor; editable: boolean }) {
+/** createBoard: pages only, makes a child board for /board and resolves to its id. */
+export default function Editor({ editor, editable, createBoard }: { editor: KfEditor; editable: boolean; createBoard?: () => Promise<string> }) {
   // A lone http(s) link pasted into the page: remembered so "Create bookmark" can turn it into a card.
   const [offer, setOffer] = useState<{ url: string; blockId: string } | null>(null)
 
@@ -84,7 +85,7 @@ export default function Editor({ editor, editable }: { editor: KfEditor; editabl
       <BlockNoteView editor={editor} editable={editable} slashMenu={false} theme={kfTheme}>
         <SuggestionMenuController
           triggerCharacter="/"
-          getItems={async (query): Promise<DefaultReactSuggestionItem[]> => filterSuggestionItems(getKfSlashItems(editor), query)}
+          getItems={async (query): Promise<DefaultReactSuggestionItem[]> => filterSuggestionItems(getKfSlashItems(editor, createBoard), query)}
           suggestionMenuComponent={SlashMenu}
         />
       </BlockNoteView>

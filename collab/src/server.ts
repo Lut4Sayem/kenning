@@ -7,6 +7,7 @@ import { extractBoardText } from './board/extractBoardText.js'
 import { EMPTY_BOARD_STATE } from './board/format.js'
 import { guardBoard } from './board/guard.js'
 import { liveCount, trackLargeDeletes, type LargeDeleteTracker } from './board/largeDelete.js'
+import { boardIdsIn } from './embeds.js'
 import { extractText } from './extractText.js'
 import { log } from './log.js'
 import { EpochError, RefusedError, RevisionError, TooLargeError, type Loaded, type SpringApi } from './spring.js'
@@ -235,9 +236,14 @@ export function createServer(config: Config, spring: SpringApi, opts: Partial<Op
       meta.deletes?.reset(liveCount(doc))
       try {
         // inside the try: a throw here must retry like a failed store, never reject meta.chain (that blocks every later store)
-        const text = meta.format === 'YJS_BOARD_V1' ? extractBoardText(doc) : extractText(doc.getXmlFragment(FRAGMENT))
+        const board = meta.format === 'YJS_BOARD_V1'
+        const text = board ? extractBoardText(doc) : extractText(doc.getXmlFragment(FRAGMENT))
         if (state.length > o.maxStateBytes || text.length > MAX_TEXT) readOnlyForEveryone(doc, meta)
-        const body = { baseRevision: meta.revision, baseEpoch: meta.epoch, state: b64(state), text, authors, ...(meta.largeDelete && { largeDelete: true }) }
+        const body = {
+          baseRevision: meta.revision, baseEpoch: meta.epoch, state: b64(state), text, authors,
+          ...(meta.largeDelete && { largeDelete: true }),
+          ...(!board && { embeds: boardIdsIn(doc.getXmlFragment(FRAGMENT)) }),
+        }
         const { revision } = await spring.store(doc.name, body)
         meta.revision = revision
         meta.largeDelete = false
