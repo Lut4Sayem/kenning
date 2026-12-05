@@ -6,7 +6,7 @@ import { Navigate, useLocation, useParams } from 'react-router-dom'
 import { nodePath } from '../app/nodePath'
 import { dotColour } from '../ui/pageColour'
 import { ApiError } from '../api/client'
-import { getNode, getTrashed, publishNode, restoreBranch, unpublishNode, updateNode, type NodeDetail, type Trashed } from '../api/nodes'
+import { createNode, getNode, getTrashed, publishNode, restoreBranch, unpublishNode, updateNode, type NodeDetail, type Trashed } from '../api/nodes'
 import { getVersion, listVersions, restoreVersion } from '../api/versions'
 import { getMe, getMySpaces, type MySpace } from '../api/spaces'
 import { DetailsPanel, TopBar, useShellSlots } from '../app/ShellSlots'
@@ -19,6 +19,7 @@ import { userColor } from '../editor/userColor'
 import { extractText } from '../editor/extractText'
 import SaveIndicator, { ReadOnlyTag, SaveNotice } from '../editor/SaveIndicator'
 import { useEndSessionOnLeave } from '../editor/session'
+import type { PageReturnState } from '../editor/BoardBlock'
 import DiffView from '../history/DiffView'
 import HistoryPanel, { type Viewing } from '../history/HistoryPanel'
 import VersionBar from '../history/VersionBar'
@@ -563,6 +564,22 @@ function PageEditor({ node, user, opened, slots, onRecovered, onReload, onLost, 
   const editor = useKfEditor(opened.ydoc, me, editable, files, collab.provider)
   useEndSessionOnLeave(node.id, canEdit)
   const save = useAutosave(node.id, opened, () => extractText(editor.document), canEdit || lost, collab.provider)
+  const createBoard = useCallback(async () => {
+    try {
+      const board = await createNode(node.spaceId, { parentId: node.id, type: 'BOARD' })
+      void qc.invalidateQueries({ queryKey: ['tree', node.spaceId] })
+      return board.id
+    } catch (e) {
+      toast(e instanceof Error ? e.message : 'Could not create the board.', 'error')
+      throw e
+    }
+  }, [node.id, node.spaceId, qc])
+  // back from a board opened in this page: the same spot (board blocks have a fixed height, so the layout is already final)
+  const scrollTop = (useLocation().state as PageReturnState | null)?.scrollTop
+  useEffect(() => {
+    const main = document.getElementById('main')
+    if (scrollTop && main) main.scrollTop = scrollTop
+  }, [scrollTop])
   const live = collab.problem === 'too-large' ? TOO_LARGE : collab.problem === 'too-many' ? TOO_MANY : collab.problem === 'gone' ? collab.message ?? undefined : collab.nearLimit ? NEAR_LIMIT : undefined
   const own = save.message === LOST_NOTICE || KEPT_NOTICES.has(save.message ?? '') // complete sentences
   const saveProblem = save.state === 'failed' ? (own ? save.message : `Not saved: ${save.message}`)
@@ -650,7 +667,7 @@ function PageEditor({ node, user, opened, slots, onRecovered, onReload, onLost, 
       {live && !KEPT_NOTICES.has(save.message ?? '') && slots.banners && createPortal(<SaveNotice>{live}</SaveNotice>, slots.banners)}
       {saveProblem && slots.banners && createPortal(<SaveNotice>{saveProblem}</SaveNotice>, slots.banners)}
       {!canEdit && node.status !== 'ARCHIVED' && <p className={s.note}>{node.locked ? 'This page is locked.' : 'You can read this page but not edit it.'}</p>}
-      <Editor editor={editor} editable={editable} />
+      <Editor editor={editor} editable={editable} createBoard={editable ? createBoard : undefined} />
     </>
   )
 }
