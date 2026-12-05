@@ -27,12 +27,14 @@ import java.security.MessageDigest;
 import java.util.Arrays;
 import java.util.Base64;
 import java.util.Date;
+import java.util.HashMap;
 import java.util.HexFormat;
 import java.util.List;
+import java.util.Map;
 
 @Service
 public class NodeContentService {
-    static final int MAX_STATE = 4 * 1024 * 1024, MAX_TEXT = 1_000_000, MAX_AUTHORS = 100, MAX_PREVIEW = 200 * 1024;
+    static final int MAX_STATE = 4 * 1024 * 1024, MAX_TEXT = 1_000_000, MAX_AUTHORS = 100, MAX_PREVIEW = 200 * 1024, MAX_EMBEDS = 200;
     // longest base64 text a 4 MB state can have, so we refuse before decoding
     private static final int MAX_STATE_BASE64 = (MAX_STATE + 2) / 3 * 4;
 
@@ -86,16 +88,34 @@ public class NodeContentService {
         }
         // the state before the delete, while it is still the stored one
         if (Boolean.TRUE.equals(req.largeDelete())) versions.saveBeforeLargeDelete(nodeId, req.baseRevision(), req.baseEpoch());
-        return write(node, req.baseRevision(), req.baseEpoch(), state, text, authors, by);
+        return write(node, req.baseRevision(), req.baseEpoch(), state, text, authors, by, embeds(node, req.embeds()));
+    }
+
+    /**
+     * Ids from page content are user data: keep only ACTIVE boards of the page's own space, in the given order, each
+     * once, with the board's current title. null (a board, or an older collab) keeps what is stored.
+     */
+    private List<Document> embeds(Node page, List<String> ids) {
+        if (ids == null || page.getType() != NodeType.PAGE) return null;
+        List<ObjectId> wanted = ids.stream().filter(ObjectId::isValid).distinct().limit(MAX_EMBEDS).map(ObjectId::new).toList();
+        if (wanted.isEmpty()) return List.of();
+        Query q = Query.query(Criteria.where("_id").in(wanted).and("spaceId").is(new ObjectId(page.getSpaceId()))
+                .and("type").is(NodeType.BOARD).and("status").is(NodeStatus.ACTIVE));
+        q.fields().include("title");
+        Map<String, String> titles = new HashMap<>();
+        mongo.find(q, Node.class).forEach(b -> titles.put(b.getId(), b.getTitle()));
+        return wanted.stream().map(ObjectId::toHexString).filter(titles::containsKey)
+                .map(id -> new Document("id", id).append("title", titles.get(id))).toList();
     }
 
     /** One atomic findAndModify on {_id, revision[, contentEpoch]}: a store from an old revision or epoch matches nothing. */
-    private SavedDTO write(Node node, long baseRevision, Integer baseEpoch, byte[] state, String text, List<ObjectId> authors, UserRef by) {
+    private SavedDTO write(Node node, long baseRevision, Integer baseEpoch, byte[] state, String text, List<ObjectId> authors, UserRef by, List<Document> embeds) {
         String nodeId = node.getId();
         Date now = new Date();
         // $literal everywhere: in a pipeline a string starting with "$" would be read as a field path
         Document search = new Document("title", lit(node.getTitle())).append("tags", lit(node.getTags()))
-                .append("status", lit(node.getStatus().name())).append("publishState", lit(node.getPublishState().name()));
+                .append("status", lit(node.getStatus().name())).append("publishState", lit(node.getPublishState().name()))
+                .append("embeds", embeds == null ? new Document("$ifNull", List.of("$search.embeds", List.of())) : lit(embeds));
         // shortcut: at 100 authors the union may drop the newest, upgrade when versions need exact attribution
         Document session = new Document("startedAt", new Document("$ifNull", List.of("$editSession.startedAt", now)))
                 .append("lastEditAt", now)

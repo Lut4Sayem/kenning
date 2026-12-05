@@ -108,9 +108,11 @@ public class SearchService {
             Document title = new Document("text", new Document("query", query).append("path", "search.title")
                     .append("fuzzy", fuzzy).append("score", new Document("boost", new Document("value", 3))));
             Document text = new Document("text", new Document("query", query).append("path", "text").append("fuzzy", fuzzy));
+            // titles of boards embedded in the page (WB 6.3): content, so a title-only user's hit never counts them
+            Document embeds = new Document("text", new Document("query", query).append("path", "search.embeds.title").append("fuzzy", fuzzy));
             compound.append("must", List.of(new Document("compound",
-                    new Document("should", List.of(title, text)).append("minimumShouldMatch", 1))));
-            stage.append("highlight", new Document("path", List.of("text", "search.title")));
+                    new Document("should", List.of(title, text, embeds)).append("minimumShouldMatch", 1))));
+            stage.append("highlight", new Document("path", List.of("text", "search.title", "search.embeds.title")));
         }
         stage.append("compound", compound);
 

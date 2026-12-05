@@ -25,7 +25,12 @@ public class NodeContent {
         private List<String> tags = new ArrayList<>();
         private NodeStatus status = NodeStatus.ACTIVE;
         private PublishState publishState = PublishState.DRAFT;
+        /** Pages only: boards embedded in the page, with the board's current title, so search finds the page by it. */
+        private List<Embed> embeds = new ArrayList<>();
     }
+
+    /** id is the board's id as a string, stored as "id" (not mapped to _id). */
+    public record Embed(@Field("id") String id, String title) {}
 
     @Getter @Setter
     public static class EditSession {

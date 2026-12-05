@@ -12,7 +12,8 @@
             "title": [ { "type": "string" }, { "type": "autocomplete" } ],
             "tags": { "type": "token" },
             "status": { "type": "token" },
-            "publishState": { "type": "token" }
+            "publishState": { "type": "token" },
+            "embeds": { "type": "document", "fields": { "title": [ { "type": "string" }, { "type": "autocomplete" } ] } }
           }
         }
       }
