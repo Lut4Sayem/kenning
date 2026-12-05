@@ -116,7 +116,9 @@ public class SchemaSetup implements ApplicationRunner {
                                         .append("authors", arr(t(OID), 100))))
                         .append("contentHash", t("string"))
                         .append("updatedAt", t("date"))
-                        .append("schemaVersion", t("int", "long")));
+                        .append("schemaVersion", t("int", "long"))
+                        .append("preview", new Document("bsonType", "string").append("maxLength", 204_800))
+                        .append("previewUpdatedAt", t("date")));
         // jsonSchema cannot size a binData field, so the 4 MB cap is an $expr next to it.
         validator("node_contents", new Document("$jsonSchema", schema).append("$expr",
                 new Document("$lte", java.util.List.of(new Document("$binarySize", "$state"), MB4))));

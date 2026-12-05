@@ -50,4 +50,7 @@ public class NodeContent {
     private String contentHash = "";
     private Date updatedAt;
     private int schemaVersion = 1;
+    /** Boards only: sanitized SVG thumbnail, written only by PUT /preview, never part of state, versions or the 4 MB cap. */
+    private String preview;
+    private Date previewUpdatedAt;
 }

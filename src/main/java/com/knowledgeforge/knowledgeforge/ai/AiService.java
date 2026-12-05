@@ -105,7 +105,7 @@ public class AiService {
             return new SummaryResponse(cached.getSummary(), true, cached.isTrimmed(), cached.getCreatedAt());
         }
 
-        String content = contents.findById(nodeId).map(NodeContent::getText).orElse("");
+        String content = contents.findWithoutPreview(nodeId).map(NodeContent::getText).orElse("");
         content = content == null ? "" : content.trim();
         if (content.isEmpty()) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Nothing to summarize yet");
