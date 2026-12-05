@@ -574,14 +574,14 @@ function PageEditor({ node, user, opened, slots, onRecovered, onReload, onLost, 
       throw e
     }
   }, [node.id, node.spaceId, qc])
-  // back from a board opened in this page: the same spot. The text arrives from the live session after mount, so keep trying as it
-  // fills in, and stop once we are there or the reader scrolls (board blocks have a fixed height, so the layout does not move after).
+  // back from a board opened in this page: the same spot. The text arrives from the live session after mount, so keep putting it back as it
+  // fills in (an early layout can shrink again), until the reader scrolls or types (board blocks have a fixed height, so the layout does not move after).
   const scrollTop = (useLocation().state as PageReturnState | null)?.scrollTop
   useEffect(() => {
     const main = document.getElementById('main')
     if (!scrollTop || !main) return
     const stop = () => { watch.disconnect(); for (const e of ['wheel', 'touchstart', 'keydown', 'pointerdown']) main.removeEventListener(e, stop) }
-    const restore = () => { main.scrollTop = scrollTop; if (Math.abs(main.scrollTop - scrollTop) < 1) stop() }
+    const restore = () => { main.scrollTop = scrollTop }
     const watch = new MutationObserver(restore)
     watch.observe(main, { childList: true, subtree: true })
     for (const e of ['wheel', 'touchstart', 'keydown', 'pointerdown']) main.addEventListener(e, stop, { passive: true })

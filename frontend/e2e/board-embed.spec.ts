@@ -30,6 +30,9 @@ test('/board makes a child board that previews, opens and returns to the same sp
   expect(scripts.filter((u) => chunk.test(u))).toEqual([]) // nothing of Excalidraw on the page with the board block
 
   // open it, draw, and come back with the page where we left it
+  await block.getByRole('button', { name: 'Open' }).scrollIntoViewIfNeeded()
+  const left = await page.locator('#main').evaluate((el) => el.scrollTop)
+  expect(left).toBeGreaterThan(0) // the page is scrolled when we leave it
   await block.getByRole('button', { name: 'Open' }).click()
   await expect(page).toHaveURL(/\/app\/b\//)
   await expect(board(page)).toHaveAttribute('data-ready', 'true')
