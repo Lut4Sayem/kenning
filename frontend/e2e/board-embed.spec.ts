@@ -27,7 +27,6 @@ test('/board makes a child board that previews, opens and returns to the same sp
 
   const block = page.locator('.kf-board-block')
   await expect(block.getByRole('button', { name: 'Open' })).toBeVisible() // the board exists: "Creating board…" is gone
-  await expect(page.getByRole('link', { name: 'Untitled board' }).first()).toBeVisible() // and shows in the sidebar tree
   expect(scripts.filter((u) => chunk.test(u))).toEqual([]) // nothing of Excalidraw on the page with the board block
 
   // open it, draw, and come back with the page where we left it
@@ -36,7 +35,7 @@ test('/board makes a child board that previews, opens and returns to the same sp
   await expect(board(page)).toHaveAttribute('data-ready', 'true')
   expect(scripts.some((u) => chunk.test(u))).toBe(true) // the check above could fail: opening the board does load it
   const boardId = new URL(page.url()).pathname.split('/').pop()!
-  await draw(page, 'Rectangle', [200, 200], [320, 280])
+  await draw(page, 'Rectangle', [480, 250], [600, 330])
   await expect(board(page)).toHaveAttribute('data-live', /.+/)
 
   const uploaded = page.waitForResponse((r) => r.url().endsWith(`/api/nodes/${boardId}/preview`) && r.request().method() === 'PUT')

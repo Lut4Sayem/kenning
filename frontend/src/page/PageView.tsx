@@ -574,11 +574,19 @@ function PageEditor({ node, user, opened, slots, onRecovered, onReload, onLost, 
       throw e
     }
   }, [node.id, node.spaceId, qc])
-  // back from a board opened in this page: the same spot (board blocks have a fixed height, so the layout is already final)
+  // back from a board opened in this page: the same spot. The text arrives from the live session after mount, so keep trying as it
+  // fills in, and stop once we are there or the reader scrolls (board blocks have a fixed height, so the layout does not move after).
   const scrollTop = (useLocation().state as PageReturnState | null)?.scrollTop
   useEffect(() => {
     const main = document.getElementById('main')
-    if (scrollTop && main) main.scrollTop = scrollTop
+    if (!scrollTop || !main) return
+    const stop = () => { watch.disconnect(); for (const e of ['wheel', 'touchstart', 'keydown', 'pointerdown']) main.removeEventListener(e, stop) }
+    const restore = () => { main.scrollTop = scrollTop; if (Math.abs(main.scrollTop - scrollTop) < 1) stop() }
+    const watch = new MutationObserver(restore)
+    watch.observe(main, { childList: true, subtree: true })
+    for (const e of ['wheel', 'touchstart', 'keydown', 'pointerdown']) main.addEventListener(e, stop, { passive: true })
+    restore()
+    return stop
   }, [scrollTop])
   const live = collab.problem === 'too-large' ? TOO_LARGE : collab.problem === 'too-many' ? TOO_MANY : collab.problem === 'gone' ? collab.message ?? undefined : collab.nearLimit ? NEAR_LIMIT : undefined
   const own = save.message === LOST_NOTICE || KEPT_NOTICES.has(save.message ?? '') // complete sentences
