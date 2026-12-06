@@ -61,8 +61,9 @@ public class NodeVersionService {
     public void closeDueSessions() {
         Instant now = clock.instant();
         // 30 s of quiet is the least any rule needs, so this narrows the scan (index editSession_lastEditAt)
-        List<NodeContent> due = mongo.find(Query.query(Criteria.where("editSession.lastEditAt")
-                .lte(Date.from(now.minus(VersionRules.PAUSE)))), NodeContent.class);
+        Query dueQuery = Query.query(Criteria.where("editSession.lastEditAt").lte(Date.from(now.minus(VersionRules.PAUSE))));
+        dueQuery.fields().exclude("preview");
+        List<NodeContent> due = mongo.find(dueQuery, NodeContent.class);
         for (NodeContent c : due) {
             NodeContent.EditSession s = c.getEditSession();
             if (s == null || !VersionRules.shouldClose(s.getStartedAt().toInstant(), s.getLastEditAt().toInstant(), now)) continue;
@@ -163,6 +164,8 @@ public class NodeVersionService {
                             .append("revision", c.getRevision()),
                     new Document("$set", new Document("state", new Binary(v.getState())).append("text", v.getText())
                             .append("contentHash", v.getContentHash()).append("updatedAt", now))
+                            // the old picture no longer matches; the next editor's preview job draws a new one
+                            .append("$unset", new Document("preview", "").append("previewUpdatedAt", ""))
                             .append("$inc", new Document("revision", 1L).append("contentEpoch", 1))).getMatchedCount();
             if (matched == 1) break;
             if (attempt == 2) throw new ResponseStatusException(HttpStatus.CONFLICT, "The page keeps changing, try again");
@@ -227,7 +230,9 @@ public class NodeVersionService {
     // ---------- helpers ----------
 
     private NodeContent content(String nodeId) {
-        NodeContent c = mongo.findById(nodeId, NodeContent.class);
+        Query q = Query.query(Criteria.where("_id").is(nodeId));
+        q.fields().exclude("preview");
+        NodeContent c = mongo.findOne(q, NodeContent.class);
         if (c == null) throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Page content not found");
         return c;
     }

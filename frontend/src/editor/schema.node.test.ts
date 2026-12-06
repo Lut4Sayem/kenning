@@ -93,6 +93,7 @@ describe('kfSchema in Node', () => {
           { type: 'status', props: { label: 'In progress', color: 'blue' } },
         ],
       },
+      { type: 'board', props: { boardId: '665f1b2c3d4e5f6a7b8c9d0e' } },
       { type: 'bookmark', props: { url: 'https://example.com/a', title: 'Example', description: 'A page', imageUrl: 'https://example.com/a.png' } },
     ]
     // Through a first Y.Doc so the custom blocks get their defaults and ids filled in like the parsed ones.
@@ -115,6 +116,8 @@ describe('kfSchema in Node', () => {
       type: 'bookmark',
       props: { url: 'https://example.com/a', title: 'Example', description: 'A page', imageUrl: 'https://example.com/a.png' },
     })
+    expect(back.at(-2)).toMatchObject({ type: 'board', props: { boardId: '665f1b2c3d4e5f6a7b8c9d0e' } })
+    expect(Object.keys(back.at(-2)!.props)).toEqual(['boardId']) // never a stored title: it would go stale on rename
     expect(extractText(back)).toContain('State: In progress')
   })
 })

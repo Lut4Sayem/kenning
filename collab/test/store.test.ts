@@ -75,6 +75,16 @@ describe('storing', () => {
     expect(spring.stores[0].body).toMatchObject({ baseRevision: 3, baseEpoch: 2, text: 'hello', authors: ['u1'] })
   })
 
+  it('embedsSentWithStore', async () => {
+    const page = pages.find((p) => p.name === 'board-blocks')! // blocks for b1, b2, b1
+    const spring = fakeSpring({ state: Buffer.from(page.state, 'base64') })
+    const port = await start(spring)
+    const c = await join(port)
+    typeIn(c.doc, 'edit ')
+    await until(() => spring.stores.length === 1)
+    expect(spring.stores[0].body.embeds).toEqual(['b1', 'b2'])
+  })
+
   it('viewerIsNotAnAuthor', async () => {
     const spring = fakeSpring()
     const port = await start(spring)
@@ -286,6 +296,7 @@ describe('boards', () => {
     elements(c.doc).set('t1', el('t1', { type: 'text', text: 'hello board' }))
     await until(() => spring.stores.length === 1)
     expect(spring.stores[0].body.text).toBe('hello board')
+    expect(spring.stores[0].body.embeds).toBeUndefined()
   })
 
   it('boardSanitizesClientUpdate', async () => {

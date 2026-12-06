@@ -52,7 +52,7 @@ public class CollabTicketService {
         User me = access.currentUser();
         // resolve applies the page's state: a locked page is VIEW even for its editors
         String level = access.resolve(me.getId(), node) == Access.EDIT ? "EDIT" : "VIEW";
-        int epoch = contents.findById(nodeId).map(NodeContent::getContentEpoch).orElse(0);
+        int epoch = contents.findWithoutPreview(nodeId).map(NodeContent::getContentEpoch).orElse(0);
         long now = clock.millis();
         // iat: collab refuses a ticket issued before it was told this page's or user's access changed
         Document payload = new Document("nodeId", nodeId).append("userId", me.getId()).append("name", me.getDisplayName())

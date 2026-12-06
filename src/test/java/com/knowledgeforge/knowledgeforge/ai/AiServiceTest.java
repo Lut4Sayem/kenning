@@ -74,7 +74,7 @@ class AiServiceTest {
         content.setId(NODE_ID);
         content.setText("Some real content");
         when(access.requireView(NODE_ID)).thenReturn(node);
-        when(contents.findById(NODE_ID)).thenAnswer(i -> Optional.of(content));
+        when(contents.findWithoutPreview(NODE_ID)).thenAnswer(i -> Optional.of(content));
 
         when(summaries.findByNodeId(NODE_ID)).thenReturn(Optional.empty());
         when(answers.findBySpaceIdAndQuestionKey(anyString(), anyString())).thenReturn(Optional.empty());
@@ -229,7 +229,7 @@ class AiServiceTest {
 
     @Test
     void pageWithNoStoredContentIs400() {
-        when(contents.findById(NODE_ID)).thenReturn(Optional.empty());
+        when(contents.findWithoutPreview(NODE_ID)).thenReturn(Optional.empty());
         assertEquals("Nothing to summarize yet", summarizeFails().getReason());
         verifyNoInteractions(client);
     }

@@ -173,6 +173,18 @@ class NodeServiceIT extends IntegrationTest {
         assertEquals(List.of(page.id()), nodes.findById(b.id()).orElseThrow().getAncestors());
     }
 
+    // what the editor's /board item sends: a board under the page, in the page's space
+    @Test
+    void slashBoardCreatesChildOfPage() {
+        NodeDTO page = create(null, "Page");
+        NodeDTO b = nodeService.create(space.getId(), new CreateNodeRequest(page.id(), "Untitled board", null, NodeType.BOARD));
+        assertEquals(NodeType.BOARD, b.type());
+        assertEquals(page.id(), b.parentId());
+        assertEquals(page.spaceId(), b.spaceId());
+        var content = mongo.findById(b.id(), com.knowledgeforge.knowledgeforge.nodecontent.NodeContent.class);
+        assertEquals(com.knowledgeforge.knowledgeforge.nodecontent.ContentFormat.YJS_BOARD_V1, content.getFormat());
+    }
+
     @Test
     void createAlsoCreatesEmptyContent() {
         NodeDTO a = create(null, "A");

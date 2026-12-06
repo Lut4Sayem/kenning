@@ -13,6 +13,7 @@ import com.knowledgeforge.knowledgeforge.space.SpaceRepository;
 import com.knowledgeforge.knowledgeforge.team.TeamMember;
 import com.knowledgeforge.knowledgeforge.team.TeamMemberRepository;
 import com.knowledgeforge.knowledgeforge.user.User;
+import com.mongodb.client.model.UpdateOptions;
 import org.bson.Document;
 import org.bson.types.ObjectId;
 import org.springframework.data.mongodb.core.MongoTemplate;
@@ -153,6 +154,7 @@ public class NodeService {
     public NodeDTO update(String id, UpdateNodeRequest req) {
         Node node = access.requireEdit(id);
         User user = access.currentUser();
+        String oldTitle = node.getTitle();
         if (req.title() != null) node.setTitle(title(req.title()));
         if (req.icon() != null) {
             String icon = req.icon().trim();
@@ -168,17 +170,23 @@ public class NodeService {
         node.setUpdatedAt(new Date());
         node = nodes.save(node);
         syncSearchFields(node);
+        if (node.getType() == NodeType.BOARD && !node.getTitle().equals(oldTitle)) renameEmbeds(node);
         return toDto(node, user);
+    }
+
+    /** Pages that embed this board carry its title for search: update it there, without touching their content or revision. */
+    private void renameEmbeds(Node board) {
+        mongo.getCollection("node_contents").updateMany(new Document("search.embeds.id", board.getId()),
+                new Document("$set", new Document("search.embeds.$[e].title", board.getTitle())),
+                new UpdateOptions().arrayFilters(List.of(new Document("e.id", board.getId()))));
     }
 
     /** Keeps the copy of title/tags/status/publishState in node_contents.search current (call after any of them change). */
     public void syncSearchFields(Node node) {
-        NodeContent.Search s = new NodeContent.Search();
-        s.setTitle(node.getTitle());
-        s.setTags(node.getTags());
-        s.setStatus(node.getStatus());
-        s.setPublishState(node.getPublishState());
-        mongo.updateFirst(Query.query(Criteria.where("id").is(node.getId())), new Update().set("search", s), NodeContent.class);
+        // field by field: search.embeds is kept by content stores and must survive this
+        Update u = new Update().set("search.title", node.getTitle()).set("search.tags", node.getTags())
+                .set("search.status", node.getStatus()).set("search.publishState", node.getPublishState());
+        mongo.updateFirst(Query.query(Criteria.where("id").is(node.getId())), u, NodeContent.class);
     }
 
     public NodeDTO move(String id, MoveNodeRequest req) {

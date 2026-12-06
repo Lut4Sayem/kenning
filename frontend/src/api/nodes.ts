@@ -129,3 +129,7 @@ export const getTeamTrash = (teamId: string) => api<SpaceBranches[]>(`/api/teams
 export const getTeamArchived = (teamId: string) => api<SpaceBranches[]>(`/api/teams/${teamId}/archived`)
 export const restoreBranch = (rootId: string) => post<{ movedToTop: boolean }>(`/api/trash/${rootId}/restore`)
 export const deleteForever = (rootId: string) => api<null>(`/api/trash/${rootId}`, { method: 'DELETE' })
+
+/** Board thumbnail (SVG text). Only editors may send it. */
+export const putPreview = (id: string, svg: string) =>
+  api<void>(`/api/nodes/${id}/preview`, { method: 'PUT', body: svg, headers: { 'Content-Type': 'image/svg+xml' } })
