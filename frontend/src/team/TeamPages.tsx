@@ -98,10 +98,10 @@ export default function TeamPages() {
       <table className={s.table}>
         <thead>
           <tr className={s.cols}>
-            <th scope="col"><Icon name="file" />Title{sort === 'title' && <Icon name="chevron-down" />}</th>
-            <th scope="col" className={s.cStatus}><Icon name="circle" />Status</th>
-            <th scope="col" className={s.cEditor}><Icon name="user" />Last edited by</th>
-            <th scope="col" className={s.cTime}><Icon name="clock" />Edited{sort === 'updated' && <Icon name="chevron-down" />}</th>
+            <th scope="col">Title{sort === 'title' && <Icon name="chevron-down" />}</th>
+            <th scope="col" className={s.cStatus}>Status</th>
+            <th scope="col" className={s.cEditor}>Last edited by</th>
+            <th scope="col" className={s.cTime}>Edited{sort === 'updated' && <Icon name="chevron-down" />}</th>
             <th scope="col" className={s.cEnd}><span className="sr-only">Actions</span></th>
           </tr>
         </thead>
@@ -159,7 +159,6 @@ function GroupBody({ space, items, canEdit }: { space: { id: string; name: strin
           <button type="button" className={s.chev} aria-expanded={open} aria-label={`${open ? 'Collapse' : 'Expand'} ${space.name}`} onClick={toggle}>
             <Icon name="chevron-right" className={open ? s.chevOpen : ''} />
           </button>
-          <span className={s.dot} aria-hidden="true" />
           <span className={s.gname}>{space.name}</span><span className={s.gcount}>{items.length}</span>
           {canEdit && <button type="button" className={s.gplus} aria-label={`New page in ${space.name}`} title="New page" onClick={() => void create(null)}><Icon name="plus" /></button>}
         </td>
@@ -175,12 +174,12 @@ function PageRowT({ p }: { p: TeamPageItem }) {
     <tr className={s.row}>
       <td className={s.cTitle}>
         <Link to={nodePath(p.id, p.type)} className={s.titleLink}>
-          <span className={s.dot} style={{ background: dotColour(p.color) }} aria-hidden="true" />
+          <span className={s.kind} style={p.color ? { color: dotColour(p.color) } : undefined} aria-hidden="true"><Icon name={p.type === 'BOARD' ? 'presentation' : 'file'} size={18} /></span>
           <span className={s.title} title={p.title || 'Untitled'}>{p.title || 'Untitled'}</span>
           {p.parentTitle && <span className={s.parent}>in {p.parentTitle}</span>}
         </Link>
       </td>
-      <td className={s.cStatus}><span className={`${s.circle} ${published ? s.pub : ''}`} aria-hidden="true" />{published ? 'Published' : 'Draft'}</td>
+      <td className={s.cStatus}><span className={`${s.status} ${published ? s.pub : ''}`}>{published ? 'Published' : 'Draft'}</span></td>
       <td className={s.cEditor}>{p.lastEditorName && <><Avatar name={p.lastEditorName} /><span className={s.ename}>{p.lastEditorName}</span></>}</td>
       <td className={s.cTime}><Time iso={p.updatedAt} /></td>
       <td className={s.cEnd} />

@@ -17,6 +17,9 @@
 .more { font: var(--type-label-md); letter-spacing: var(--ls-label-md); color: var(--link); text-decoration: none; }
 @media (min-width: 640px) { .more:hover { text-decoration: underline; text-underline-offset: 2px; } }
 button.more { padding: 0; border: 0; background: none; cursor: pointer; }
+.moreRow { margin: var(--space-4) 0 0; }
+/* Tag page heading: the tag in a chip (Stitch 19) */
+.tagChip { align-self: flex-start; display: inline-flex; align-items: center; gap: var(--space-1); margin: 0; padding: var(--space-1) var(--space-2); border-radius: var(--r-row); background: var(--current); color: var(--link); font: var(--type-headline-sm); letter-spacing: var(--ls-headline-sm); overflow-wrap: anywhere; }
 .retry { margin: 0; font: var(--type-body-md); color: var(--error-text); }
 .retry button { font: inherit; color: var(--link); background: none; border: 0; padding: 0; text-decoration: underline; text-underline-offset: 2px; cursor: pointer; }
 

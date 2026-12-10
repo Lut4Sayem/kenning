@@ -26,6 +26,7 @@ const GLYPHS = {
   copy: 'content_copy',
   layers: 'layers',
   check: 'check',
+  'check-circle': 'check_circle',
   circle: 'radio_button_unchecked',
   tag: 'tag',
   history: 'history',

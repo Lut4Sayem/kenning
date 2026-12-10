@@ -128,7 +128,7 @@ export default function TrashPage() {
     const where = [b.spaceName, ...b.path.map((p) => p.title || 'Untitled')].join(' / ')
     return (
       <li key={b.id} className={`${s.item} ${soon ? s.urgent : ''}`}>
-        <span className={`${s.tile} ${soon ? s.tileUrgent : ''}`} aria-hidden="true"><Icon name="doc-lines" /></span>
+        <span className={`${s.tile} ${soon ? s.tileUrgent : ''}`} aria-hidden="true"><Icon name="doc-lines" size={18} /></span>
         <span className={s.main}>
           <span className={s.name}>
             <span className={s.title} title={b.title || 'Untitled'}>{b.title || 'Untitled'}</span>
@@ -154,7 +154,7 @@ export default function TrashPage() {
           )}
           {tab === 'trash' && b.canPurge && (
             <button type="button" className={s.purge} aria-label="Delete forever" title="Delete forever" onClick={() => forever.mutate(b)} disabled={forever.isPending}>
-              <Icon name="trash" />
+              <Icon name="trash" size={18} />
             </button>
           )}
         </span>
@@ -168,7 +168,7 @@ export default function TrashPage() {
         <nav className={s.crumbs} aria-label="Breadcrumb">
           {space?.teamId && <><Link to={`/teams/${space.teamId}`}>{space.teamName}</Link><span aria-hidden="true">/</span></>}
           {space && <><Link to={`/s/${space.id}`}>{space.name}</Link><span aria-hidden="true">/</span></>}
-          <span className={s.here} aria-current="page"><Icon name="trash" size={14} />Trash</span>
+          <span className={s.here} aria-current="page">Trash</span>
         </nav>
       </TopBar>}
 
@@ -187,7 +187,7 @@ export default function TrashPage() {
           { value: 'archived', label: 'Archived', count: archived.data && rows(archived.data).length },
         ]} />
         <label className={s.filter}>
-          <Icon name="search" size={14} />
+          <Icon name="search" size={18} />
           <span className="sr-only">Filter by title</span>
           <input type="search" placeholder="Filter by title" value={filter} maxLength={100} onChange={(e) => { setFilter(e.target.value); setShown(PAGE) }} />
         </label>
