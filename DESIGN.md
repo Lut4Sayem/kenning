@@ -179,19 +179,19 @@ Borders for structure (1px `--line`: rows, cards, inputs, the top bar, the sideb
 - **Inputs:** 40px, white, 1px border `#8f8b84` (3.4:1 on white; lighter greys fail the 3:1 rule), radius 12, label above (13/500 `--ink-label`). Focus: black border + 3px `--ring` glow.
 - **List row:** 38px, bottom line `--line-soft`, lead (dot or icon) · title 500 · location muted · status pill · avatar · time (tabular, right).
 - **Card (recently visited, spaces):** white with a 1px `--line` edge, radius 8, padding 14, min height 92, icon/dot top, title 600, meta row at the bottom (location left, time right). The edge turns `--ink-muted` on hover.
-- **Tabs:** no underline tabs. Use the team sub-navigation pills (section 4) or the segmented control.
+- **Tabs:** in panels, Stitch underline tabs (`Segmented tabs`: equal columns, `label-md`, 2px `--link` underline on the active one). Elsewhere the team sub-navigation or the segmented control.
 - **Pills:** 11–12px 600, radius 999. Draft, Published, roles, count.
 - **Tags:** 12px 600, radius 5 (`--r-tag`), tint pair.
 - **Avatar:** circle 24px (lists) / 22px (sidebar), initials 11px 700 on a tint, white 2px ring when stacked.
-- **Callout:** `--callout` background, radius 12, padding 16, icon + text.
+- **Quote:** Stitch blockquote: 2px `--link` rule on the left, 16px indent, italic `body-md` in `--ink-label`. (Kenning has no callout block.)
 - **Draft state:** shown in the page's properties block (Draft pill + one sentence + "Compare"), never as a full-width bar.
-- **Icons:** one line icon set, 16px, stroke 1.4–1.5, `currentColor`. Never emoji for UI icons.
-- **Icon tile:** a line glyph (`currentColor`) centred in a rounded square with a tint background: 20px/radius 6 in group headers, 36px/radius 10 in result and trash rows, 40px/radius 8 as the page icon above the title (glyph in the page colour on a 14% mix of it, X-3).
-- **Properties block (page view):** two-column grid (label column 120px, muted, with a 14px icon; value column ink). Rows 32px. Draft = soft yellow pill with a dot; tags with "+ Add"; last edited = avatar, name, time.
+- **Icons:** Material Symbols Outlined through `ui/Icon.tsx` (16px default, 18px in nav and the top bar, 14px for row actions). Never emoji.
+- **Page icon tile:** 44px (40 on phones), radius 8, the page colour solid with a white symbol; in dark a 22% tint with the colour as the symbol.
+- **Properties block (page view):** bordered box on `--ground`, radius 4, padding 16, three columns (Status, Tags, Last edited), Space Mono uppercase labels over values; on phones one row per property, label left, value right. Status pill mono `label-sm`, full radius (Published = emerald container). Tags: mono-sm chips, radius 2, 1px `--line`.
 - **Segmented control:** pill track `--surface-card-hover`, active segment white + level-1 shadow, counts in an 11px badge. Used for Trash/Archived, result types, Inbox filters, panel tabs.
 - **View bar (list screens):** view tabs as small pills on the left, active filters as yellow chips with ×, Filter and Display icon buttons on the right.
 - **Group header row:** 36px, `--surface-card`, collapse chevron, colour dot, name, count, `+` on the right.
-- **Comment:** white bubble (radius 14) on the ground-coloured panel; avatar, name, time, text. Composer pinned at the bottom with a round black send button.
+- **Comment:** bordered `--surface-card` card (radius 4, padding 8): 20px avatar, `label-md` name, mono-sm time, `body-sm` text. Composer: bordered input row, focus border `--link`, a 32px primary send button.
 - **Presence banner (soft lock):** rounded `--surface-card` box under the top bar, aligned to the reading column; avatar with a green live dot, one short sentence, "Open read-only" (white) and "Edit anyway" (quiet text). No colour wash, no full-width line.
 - **Dialog:** white, radius 20, level 3, max 560px, Newsreader title, footer right-aligned (ghost Cancel, black primary). Consequences go in a soft yellow box with ticks and one red warning line.
 - **Empty states:** one line saying what goes here + one action. Never "Nothing here".
@@ -205,7 +205,7 @@ Borders for structure (1px `--line`: rows, cards, inputs, the top bar, the sideb
 - **Team overview:** slim team tabs, then title, one-line description, facts row (members stack + count, spaces and page count, your role, last update). Spaces (cards) and Recently updated (8 rows + "View all N pages"). Members and Activity go in the right panel.
 - **Team pages list:** view bar (All pages · Drafts · Published · Edited by me), icon column headers (Title, Status, Last edited by, Edited), rows 40px grouped by space with group header rows, status as a small circle (filled = published), `…` on hover, footer line "N pages · grouped by space · sorted by last edited", 25 per page.
 - **Team members:** member rows (avatar, name, email, role pill that opens a menu, remove ×); beside them a yellow Join requests box (Accept / Decline) and a grey Invite link box (read-only field + Copy).
-- **Page view:** breadcrumbs, 740px column, page icon tile, `title-page`, properties block, blocks. Right panel tabs: Comments · Files · Summary.
+- **Page view:** main area `--page-bg` (white / dark background), 740px column, page icon tile, title `display-lg` (28px on phones), properties block, blocks (body-lg; H1 34, H2 24, H3 18 in Space Grotesk). Code blocks are dark in both themes with a mono header strip. Version history (Stitch 10): bordered version cards, the selected one outlined in `--link` on `--current`; deletions on the error container, struck through.
 - **Editing:** "Saving…" with a yellow dot in the top bar; hovered block gets a soft background with `+` and drag handle on its left; `/` opens the block menu (Basic blocks · Media · Others, each item an icon tile + name + one-line description + shortcut; selected item soft yellow).
 - **Someone else is editing:** presence banner (section 6) and a "Read-only" tag in the top bar; Publish hidden.
 - **Ctrl+K palette:** dialog 680px wide, 110px from the top, over a dimmed screen (`rgb(28 27 23 / .32)`). Search field 56px, a scope row (All · Pages · Content · Actions with counts; Tab switches), then groups separated by a line, each with an icon-tile header and count: Pages (dot, title, location chip), Found inside pages (two lines: matching text, "in <page>"), Actions (grey tiles). Selected row soft yellow with "Open ↵". Footer with key hints.

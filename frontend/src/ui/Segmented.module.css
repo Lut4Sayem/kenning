@@ -7,3 +7,8 @@
 .onPage { display: inline-flex; background: var(--surface-card-hover); }
 .onPage .seg { flex: none; gap: 6px; padding: 0 14px; font-size: 13.5px; }
 .onPage .count { padding: 0 6px; border-radius: var(--r-pill); background: var(--hover); color: var(--ink); line-height: 16px; }
+/* Underline tabs (Stitch right panel): equal columns on the card surface, the active one underlined in --link */
+.tabs { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 0; padding: 0; border-radius: 0; border-bottom: 1px solid var(--line); background: var(--surface-card); }
+.tabs .seg { height: auto; padding: var(--space-2) var(--space-1); margin-bottom: -1px; border-bottom: 2px solid transparent; border-radius: 0; font: var(--type-label-md); letter-spacing: var(--ls-label-md); color: var(--ink-label); }
+.tabs .seg[aria-selected='true'] { background: none; box-shadow: none; border-bottom-color: var(--link); color: var(--link); }
+.tabs .count { font: var(--type-mono-sm); color: inherit; }

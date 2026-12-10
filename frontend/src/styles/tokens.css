@@ -50,6 +50,8 @@
   /* Collaborator colours (Stitch cursor-*): white label text passes 4.5:1 on each */
   --cursor-amber: #b45309; --cursor-rose: #e11d48; --cursor-violet: #7c3aed; --cursor-cyan: #0e7490;
   --cursor-emerald: #047857; --cursor-cobalt: #1d2de1;
+  /* Code blocks: dark in both themes (Stitch dark-surface roles) */
+  --code-bg: #0f1514; --code-head: #1b2120; --code-ink: #dee4e2; --code-label: #c5c5d9; --code-line: #363d3b;
   --on-color: #ffffff;
   --emerald: #00a878; /* emerald-accent: presence rings, never text */
   --cursor-a: var(--cursor-rose); --cursor-b: var(--cursor-violet);
@@ -106,6 +108,7 @@
   --strike: rgb(23 29 28 / 0.35);
   --scrim: rgb(15 21 20 / 0.5);           /* dark-surface/50 */
   --topbar-bg: #ffffff;                    /* container-lowest */
+  --page-bg: #ffffff;                      /* page view main area (container-lowest) */
   --shadow-drawer: 0 25px 50px -12px rgb(0 0 0 / 0.25);
   --focus-glow: rgb(0 17 183 / 0.2);
 
@@ -177,6 +180,7 @@
   --strike: rgb(222 228 226 / 0.35);
   --scrim: rgb(15 21 20 / 0.5);
   --topbar-bg: #171d1c;                    /* container-low */
+  --page-bg: #0f1514;                      /* background */
   --shadow-drawer: 0 25px 50px -12px rgb(0 0 0 / 0.5);
   --focus-glow: rgb(189 194 255 / 0.25);
 

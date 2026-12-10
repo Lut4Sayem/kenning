@@ -14,7 +14,7 @@ import s from './History.module.css'
 
 /**
  * A version (`state`) as the page looks, read-only, with what changed since `previousState`: words added (tint
- * background + underline in the author's colour) and removed (struck through, rose), whole blocks added, removed or changed.
+ * background + underline in the author's colour) and removed (struck through on the error colours), whole blocks added, removed or changed.
  */
 export default function DiffView({ state, previousState, authors }: { state: string; previousState: string; authors: VersionAuthor[] }) {
   const tint = authorTint(authors)

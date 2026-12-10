@@ -53,10 +53,10 @@ export function Comments({ nodeId }: { nodeId: string }) {
             return (
               <li key={c.id} className={s.bubble}>
                 <div className={s.who}>
-                  <Avatar name={name} me={mine} />
+                  <Avatar name={name} me={mine} size={20} />
                   <strong className={s.name}>{name}</strong>
                   <Time className={s.time} iso={c.createdAt} />
-                  {mine && <button type="button" className={s.iconBtn} aria-label="Delete comment" onClick={() => void remove(c.id)}><Icon name="trash" /></button>}
+                  {mine && <button type="button" className={s.iconBtn} aria-label="Delete comment" onClick={() => void remove(c.id)}><Icon name="trash" size={14} /></button>}
                 </div>
                 <p className={s.text}>{c.content}</p>
               </li>

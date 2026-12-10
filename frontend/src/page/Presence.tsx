@@ -53,7 +53,7 @@ export default function Presence({ awareness, selfId, menu, where = 'page' }: {
   const more = list.length - MAX
   const face = (p: Person) => (
     <>
-      <Avatar name={p.name} color={p.color} className={s.ring} />
+      <Avatar name={p.name} color={p.color} size={28} className={s.ring} />
       {p.viewer && <span className={s.eye}><Icon name="eye" size={10} /></span>}
     </>
   )

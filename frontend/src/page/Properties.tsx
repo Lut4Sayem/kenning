@@ -1,6 +1,5 @@
 import type { NodeDetail } from '../api/nodes'
 import Avatar from '../ui/Avatar'
-import Icon from '../ui/Icon'
 import Time from '../ui/timeAgo'
 import s from './Page.module.css'
 import TagEditor from './TagEditor'
@@ -17,21 +16,27 @@ export default function Properties({ node, canEdit, changes, canCompare, onCompa
   const draft = node.publishState === 'DRAFT'
   return (
     <div className={s.props}>
-      <div className={s.k}><Icon name="circle" size={14} />Status</div>
-      <div className={s.v}>
-        <span className={`${s.pill} ${draft ? s.draft : s.published}`}>{draft ? 'Draft' : 'Published'}</span>
-        {draft && <span className={s.hint}>{canEdit ? "Still a draft. Publish it when it’s final." : 'Still a draft.'}</span>}
-        {!draft && changes && canEdit && <span className={s.hint}>Edited since it was last published.</span>}
-        {changes && canCompare && <button type="button" className={s.link} onClick={onCompare}>Compare</button>}
+      <div className={s.prop}>
+        <span className={s.k}>Status</span>
+        <div className={s.v}>
+          <span className={`${s.pill} ${draft ? s.draft : s.published}`}>{draft ? 'Draft' : 'Published'}</span>
+          {draft && <span className={s.hint}>{canEdit ? "Still a draft. Publish it when it’s final." : 'Still a draft.'}</span>}
+          {!draft && changes && canEdit && <span className={s.hint}>Edited since it was last published.</span>}
+          {changes && canCompare && <button type="button" className={s.link} onClick={onCompare}>Compare</button>}
+        </div>
       </div>
 
-      <div className={s.k}><Icon name="tag" size={14} />Tags</div>
-      <div className={s.v}><TagEditor node={node} canEdit={canEdit} /></div>
+      <div className={s.prop}>
+        <span className={s.k}>Tags</span>
+        <div className={s.v}><TagEditor node={node} canEdit={canEdit} /></div>
+      </div>
 
-      <div className={s.k}><Icon name="clock" size={14} />Last edited</div>
-      <div className={s.v}>
-        {editor ? <><Avatar name={editor.name} /><span>{editor.name}</span></> : <span className={s.hint}>Unknown</span>}
-        <Time className={s.when} iso={node.contentUpdatedAt} />
+      <div className={s.prop}>
+        <span className={s.k}>Last edited</span>
+        <div className={s.v}>
+          {editor ? <><Avatar name={editor.name} size={20} /><span>{editor.name}</span></> : <span className={s.hint}>Unknown</span>}
+          <Time className={s.when} iso={node.contentUpdatedAt} />
+        </div>
       </div>
     </div>
   )

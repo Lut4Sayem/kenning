@@ -286,7 +286,7 @@ export default function PageView() {
           {n.access === 'VIEW' && n.status === 'ACTIVE' && !n.locked && <ReadOnlyTag label="View only" />}
           {n.access !== 'TITLE_ONLY' && (
             <button type="button" className={s.iconBtn} aria-label="Version history" title="Version history" aria-pressed={detailsOpen && panel === 'history'} onClick={toggleHistory}>
-              <Icon name="history" />
+              <Icon name="history" size={18} />
             </button>
           )}
           {n.canManage && n.status === 'ACTIVE' && (
@@ -299,7 +299,7 @@ export default function PageView() {
           <PageMenu node={n} personal={space?.ownerType === 'USER'} unsaved={saveState !== 'saved' && saveState !== 'recovered'} />
           {allowPanel && (
             <button type="button" className={s.iconBtn} aria-label="Details" title="Details" aria-pressed={detailsOpen && panel === 'details'} onClick={toggleDetails}>
-              <Icon name="panel-right" />
+              <Icon name="panel-right" size={18} />
             </button>
           )}
         </span>
@@ -311,7 +311,7 @@ export default function PageView() {
         {node.isError && <p role="alert" className={s.error}>{node.error.message}</p>}
         {publish.error && <p role="alert" className={s.error}>{publish.error.message}</p>}
         {compareError && <p role="alert" className={s.error}>{compareError}</p>}
-        <div className={s.iconTile} data-page-icon style={{ '--c': dotColour(node.data?.color) } as React.CSSProperties} aria-hidden="true"><Icon name="doc-lines" size={26} /></div>
+        <div className={s.iconTile} data-page-icon style={{ '--c': dotColour(node.data?.color) } as React.CSSProperties} aria-hidden="true"><Icon name="file" size={24} /></div>
         <h1 className="sr-only">{title || 'Untitled'}</h1>
         <textarea
           ref={titleBox}
@@ -387,7 +387,7 @@ function TrashButton({ node, blocked }: { node: NodeDetail; blocked?: string }) 
   return (
     <button type="button" className={`${s.iconBtn} ${s.wideOnly}`} aria-label="Move to trash" title={blocked ?? 'Move to trash'} disabled={!!blocked}
       onClick={() => void trash().catch((e: unknown) => toast(e instanceof Error ? e.message : 'Could not move the page to the trash.', 'error'))}>
-      <Icon name="trash" />
+      <Icon name="trash" size={18} />
     </button>
   )
 }
