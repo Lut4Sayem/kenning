@@ -23,6 +23,8 @@ import pr from '../page/Presence.module.css'
 import Icon from '../ui/Icon'
 import { toast } from '../ui/Toast'
 import { ScreenSkeleton } from '../ui/States'
+import { ASSET_PATH } from './assetPath'
+import { addBengaliToSvg, bengaliDataUrl, registerBengaliFallback } from './bangla'
 import { createUndo, type BoardUndo } from './binding/undo'
 import { continueBoard } from './continueBoard'
 import FollowChip from './FollowChip'
@@ -33,7 +35,8 @@ import { ELEMENTS } from './format'
 import { createPreviewJob } from './preview'
 import s from './Board.module.css'
 
-const BoardCanvas = lazy(() => import('./BoardCanvas'))
+// Bengali fonts load with the canvas: Excalidraw measures text once, at first render
+const BoardCanvas = lazy(() => Promise.all([import('./BoardCanvas'), registerBengaliFallback(ASSET_PATH)]).then(([m]) => m))
 
 export const EMPTY_HINT = 'Draw with the pen, add shapes, or paste Mermaid code.'
 
@@ -176,6 +179,8 @@ function LiveBoard({ node, opened, user, notice: saveNotice, onDismiss, onReload
           api.getFiles(),
           { skipInliningFonts: scale < 1 ? true : undefined },
         )
+        const font = scale === 1 ? await bengaliDataUrl(ASSET_PATH).catch(() => null) : null
+        if (font) addBengaliToSvg(svg, font)
         return new XMLSerializer().serializeToString(svg)
       },
       (svg) => putPreview(node.id, svg),

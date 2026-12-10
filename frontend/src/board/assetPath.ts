@@ -5,6 +5,5 @@ declare global {
   }
 }
 
-window.EXCALIDRAW_ASSET_PATH = import.meta.env.BASE_URL + 'excalidraw-assets/'
-
-export {}
+export const ASSET_PATH = import.meta.env.BASE_URL + 'excalidraw-assets/'
+window.EXCALIDRAW_ASSET_PATH = ASSET_PATH
