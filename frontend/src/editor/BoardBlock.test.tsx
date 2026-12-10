@@ -1,15 +1,15 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { cleanup, render, screen } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { ApiError } from '../api/client'
-import { getNode, type NodeDetail } from '../api/nodes'
+import { getNode, updateNode, type NodeDetail } from '../api/nodes'
 import { BoardCard } from './BoardBlock'
 
-vi.mock('../api/nodes', () => ({ getNode: vi.fn() }))
+vi.mock('../api/nodes', () => ({ getNode: vi.fn(), updateNode: vi.fn() }))
 afterEach(cleanup)
 
-const board = (title: string) => ({ id: 'b1', title, status: 'ACTIVE' }) as NodeDetail
+const board = (title: string, access: NodeDetail['access'] = 'VIEW') => ({ id: 'b1', spaceId: 's1', title, status: 'ACTIVE', access }) as NodeDetail
 
 function show() {
   const qc = new QueryClient()
@@ -53,5 +53,24 @@ describe('board block', () => {
     vi.mocked(getNode).mockRejectedValue(new ApiError(404, 'Not found'))
     show()
     expect(await screen.findByText('This board was deleted.')).toBeTruthy()
+  })
+
+  it('renamesBoardInPlace', async () => {
+    vi.mocked(getNode).mockResolvedValue(board('Plan', 'EDIT'))
+    vi.mocked(updateNode).mockResolvedValue(board('Sprint map', 'EDIT'))
+    show()
+    fireEvent.click(await screen.findByRole('button', { name: 'Plan' }))
+    const field = screen.getByRole('textbox', { name: 'Board name' })
+    fireEvent.change(field, { target: { value: '  Sprint map ' } })
+    fireEvent.keyDown(field, { key: 'Enter' })
+    expect(await screen.findByRole('button', { name: 'Sprint map' })).toBeTruthy()
+    expect(updateNode).toHaveBeenCalledWith('b1', { title: 'Sprint map' })
+  })
+
+  it('viewerCannotRename', async () => {
+    vi.mocked(getNode).mockResolvedValue(board('Plan'))
+    show()
+    await screen.findByText('Plan')
+    expect(screen.queryByRole('button', { name: 'Plan' })).toBeNull()
   })
 })
