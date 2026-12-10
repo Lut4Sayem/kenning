@@ -1,49 +1,53 @@
 /* The board fills the panel under the top bar; Excalidraw draws inside .canvas. */
 .board { position: relative; height: 100%; display: flex; flex-direction: column; }
 .pane { flex: 1; min-height: 0; display: flex; flex-direction: column; }
-/* Board-only dark theme (the site has none, DESIGN.md section 2): our controls follow Excalidraw's theme via the same role tokens. */
-.pane[data-theme='dark'] { --surface-card: #232329; --hover: #31303b; --ink: #e3e3e8; --ink-muted: #a8a5b3; --line: rgb(255 255 255 / 0.14); }
+/* The board follows the app theme; Excalidraw's own UI takes Kenning's cobalt through its documented primary-colour variables. */
+.pane :global(.excalidraw), .pane :global(.excalidraw.theme--dark) { --color-primary: var(--link); --color-primary-darker: var(--link); --color-primary-darkest: var(--link); --color-primary-light: var(--current); }
 .canvas { flex: 1; min-height: 0; position: relative; }
 /* Who is here is the top bar's avatar stack, not Excalidraw's own list. */
 .canvas :global(.excalidraw .UserList__wrapper), .canvas :global(.excalidraw .UserList) { display: none; }
 .canvas[data-laser] :global(canvas) { cursor: crosshair !important; } /* Excalidraw sets its cursor inline */
 .laser {
   position: absolute; left: 50%; bottom: var(--space-4); transform: translateX(-50%); z-index: 3; min-height: 36px; padding: 0 var(--space-4);
-  font: inherit; font-size: 13px; color: var(--ink); background: var(--surface-card); border: 1px solid var(--line); border-radius: 999px; cursor: pointer;
+  font: var(--type-label-md); letter-spacing: var(--ls-label-md); color: var(--ink); background: var(--ground); border: 1px solid var(--line); border-radius: var(--r-lg); box-shadow: var(--shadow-2); cursor: pointer;
 }
-.laser[aria-pressed='true'] { color: var(--surface-card); background: var(--ink); }
+.laser[aria-pressed='true'] { color: var(--on-primary); background: var(--primary); border-color: var(--primary); }
 /* Undo/redo go to the board's own history (top bar buttons and keys), so Excalidraw's own buttons are hidden. */
 .canvas :global(.excalidraw .undo-redo-buttons) { display: none; } /* beats Excalidraw's own rule, loaded later */
-.notice { margin: 0; padding: var(--space-2) var(--space-4); font-size: 13px; color: var(--ink); background: var(--surface-card); border-bottom: 1px solid var(--line); }
+.notice { margin: 0; padding: var(--space-2) var(--space-6); font: var(--type-body-sm); color: var(--ink); background: var(--ground); border-bottom: 1px solid var(--line); }
 /* Our own tool row (WB 7.5) sits above the canvas, in flow, so it can never cover Excalidraw's menu, Library button or style panel.
    Where the canvas is too narrow for it (data-compact) Excalidraw's own tool row is shown instead, and on phones its mobile one. */
 .pane:not([data-compact]) .canvas :global(.excalidraw .shapes-section) { display: none; }
 /* Undo/redo are the top bar's: hide the second set in Excalidraw's phone bottom bar. */
 .canvas :global(.excalidraw .App-bottom-bar button[aria-label='Undo']), .canvas :global(.excalidraw .App-bottom-bar button[aria-label='Redo']) { display: none; }
 .toolbar {
-  flex: none; display: flex; justify-content: center; align-items: center; gap: 2px; min-width: 0; padding: 4px var(--space-2);
-  color: var(--ink); background: var(--surface-card); border-bottom: 1px solid var(--line);
+  flex: none; display: flex; justify-content: center; align-items: center; gap: 4px; min-width: 0; padding: 6px var(--space-2);
+  color: var(--ink-label); background: var(--ground); border-bottom: 1px solid var(--line);
 }
+/* Stitch tool buttons: 36px, 4px radius; the chosen tool on the primary container */
 .toolbar button {
-  display: inline-flex; align-items: center; justify-content: center; min-width: 32px; min-height: 32px; padding: 0;
-  font: inherit; font-size: 13px; color: var(--ink); background: none; border: 0; border-radius: 6px; cursor: pointer;
+  display: inline-flex; align-items: center; justify-content: center; min-width: 36px; min-height: 36px; padding: 0;
+  font: var(--type-label-md); letter-spacing: var(--ls-label-md); color: var(--ink-label); background: none; border: 0; border-radius: var(--r-row); cursor: pointer;
+  transition: background-color var(--dur-fast) var(--ease-state), color var(--dur-fast) var(--ease-state);
 }
-.toolbar button:hover { background: var(--hover); }
-.toolbar button[aria-pressed='true'] { color: var(--surface-card); background: var(--ink); }
-.toolbar .styles { display: inline-flex; gap: 2px; margin: 0 var(--space-2); }
-.toolbar .styles button { padding: 0 var(--space-2); }
+.toolbar button:hover { background: var(--surface-high); color: var(--ink); }
+.toolbar button[aria-pressed='true'] { color: var(--on-primary); background: var(--primary); }
+/* Sketch / Precise: a small segmented control between hairlines */
+.toolbar .styles { display: inline-flex; gap: 2px; margin: 0 var(--space-2); padding: 2px; border: 1px solid var(--line); border-radius: var(--r-row); background: var(--surface-muted); }
+.toolbar .styles button { min-height: 30px; padding: 0 var(--space-2); border-radius: var(--r-sm); }
+.toolbar .styles button[aria-pressed='true'] { color: var(--ink); background: var(--surface-card); box-shadow: var(--shadow-1); }
 .hint {
   position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); margin: 0; max-width: calc(100% - 32px);
-  font-size: 14px; color: var(--ink-muted); text-align: center; pointer-events: none;
+  font: var(--type-body-md); color: var(--ink-label); text-align: center; pointer-events: none;
 }
 .follow {
   /* over the canvas, under Excalidraw's own top row (menu, tools, Library) and above its UI layer (z-index 4) so Stop is clickable;
      in flow it would resize the canvas, and a follower's zoom is fitted to the canvas size */
   position: absolute; left: 50%; top: 64px; transform: translateX(-50%); z-index: 5; margin: 0; padding: 4px 6px 4px var(--space-3); width: max-content; max-width: calc(100% - 16px);
-  font-size: 13px; color: var(--ink); background: var(--surface-card); border: 1px solid var(--line); border-radius: 999px;
+  font: var(--type-body-sm); color: var(--ink); background: var(--ground); border: 1px solid var(--line); border-radius: var(--r-pill); box-shadow: var(--shadow-2);
 }
-.follow button { min-height: 28px; padding: 0 var(--space-2); font: inherit; font-weight: 600; color: var(--ink); background: none; border: 0; border-radius: 999px; cursor: pointer; }
-.follow button:hover, .follow button:focus-visible { background: var(--hover); }
+.follow button { min-height: 28px; padding: 0 var(--space-2); font: var(--type-label-md); letter-spacing: var(--ls-label-md); color: var(--link); background: none; border: 0; border-radius: var(--r-pill); cursor: pointer; }
+.follow button:hover, .follow button:focus-visible { background: var(--surface-high); }
 /* Shape packs come bundled (libraries.ts): no browsing libraries.excalidraw.com, no publishing to it (WB anti-goal 7).
    Excalidraw 0.18.1 tags its Publish menu item with the "remove" test id. */
 .canvas :global(.excalidraw .library-menu-browse-button), .canvas :global(.excalidraw [data-testid='lib-dropdown--remove']) { display: none; }
@@ -51,27 +55,29 @@
    menu item shares the "toolbar-embeddable" test id with the embed tool, which boards forbid too. */
 .canvas :global(.excalidraw [data-testid='toolbar-embeddable']) { display: none; }
 .mermaid { max-width: 560px; }
-.code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 13px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.code { font: var(--type-mono-md); white-space: pre-wrap; overflow-wrap: anywhere; }
 .toolbar .text { padding: 0 var(--space-2); }
 .size { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); }
 .size button {
-  min-height: 32px; padding: 0 var(--space-3); font: inherit; font-size: 13px; font-weight: 600; color: var(--surface-card);
-  background: var(--ink); border: 0; border-radius: 6px; cursor: pointer;
+  min-height: 32px; padding: 0 var(--space-4); font: var(--type-label-md); letter-spacing: var(--ls-label-md); color: var(--on-primary);
+  background: var(--primary); border: 0; border-radius: var(--r-row); cursor: pointer;
 }
 .size button:disabled { opacity: 0.6; cursor: default; }
-.follow a { font-weight: 600; color: var(--ink); }
+.follow a { font-weight: 500; color: var(--link); }
 .penHint {
   position: absolute; left: 50%; bottom: var(--space-4); transform: translateX(-50%); z-index: 5; display: flex; align-items: center; gap: var(--space-2);
-  margin: 0; padding: 4px 6px 4px var(--space-3); width: max-content; max-width: calc(100% - 16px); font-size: 13px; color: var(--ink);
-  background: var(--surface-card); border: 1px solid var(--line); border-radius: 999px;
+  margin: 0; padding: 4px 6px 4px var(--space-3); width: max-content; max-width: calc(100% - 16px); font: var(--type-body-sm); color: var(--ink);
+  background: var(--ground); border: 1px solid var(--line); border-radius: var(--r-lg); box-shadow: var(--shadow-2);
 }
-.penHint button { min-height: 32px; padding: 0 var(--space-2); font: inherit; font-weight: 600; color: var(--ink); background: none; border: 0; border-radius: 999px; cursor: pointer; }
-.penHint button:hover, .penHint button:focus-visible { background: var(--hover); }
+.penHint button { min-height: 32px; padding: 0 var(--space-2); font: var(--type-label-md); letter-spacing: var(--ls-label-md); color: var(--link); background: none; border: 0; border-radius: var(--r-row); cursor: pointer; }
+.penHint button:hover, .penHint button:focus-visible { background: var(--surface-high); }
 /* the ⋯ that holds Undo/Redo on phones */
 .more { position: relative; }
-.moreList { position: absolute; right: 0; top: calc(100% + 4px); z-index: 20; display: flex; flex-direction: column; min-width: 140px; padding: 4px; background: var(--surface-card); border: 1px solid var(--line); border-radius: 8px; box-shadow: 0 4px 16px rgb(0 0 0 / 0.12); }
-.moreList button { min-height: 40px; padding: 0 var(--space-3); font: inherit; font-size: 14px; text-align: left; color: var(--ink); background: none; border: 0; border-radius: 6px; cursor: pointer; }
-.moreList button:hover, .moreList button:focus-visible { background: var(--hover); }
-.back { transform: scaleX(-1); }
+.moreList { position: absolute; right: 0; top: calc(100% + 4px); z-index: 20; display: flex; flex-direction: column; min-width: 140px; padding: var(--space-1); background: var(--surface-muted); border: 1px solid var(--line); border-radius: var(--r-lg); box-shadow: var(--shadow-3); }
+.moreList button { min-height: 40px; padding: 0 var(--space-2); font: var(--type-body-md); text-align: left; color: var(--ink); background: none; border: 0; border-radius: var(--r-row); cursor: pointer; }
+.moreList button:hover, .moreList button:focus-visible { background: var(--surface-high); }
+/* Back: a bordered 32px square (Stitch 5) */
+button.back { border: 1px solid var(--line); background: var(--surface-muted); color: var(--ink); }
+@media (min-width: 640px) { button.back:hover { border-color: var(--link); background: var(--surface-muted); } }
 /* A saved version drawn over the canvas (the canvas stays mounted underneath, so no work is lost) */
 .versionView { position: absolute; inset: 0; z-index: 6; display: flex; flex-direction: column; background: var(--surface-card); }

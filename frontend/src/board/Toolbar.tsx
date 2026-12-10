@@ -41,7 +41,7 @@ export default function Toolbar({ editable, compact, active, mode, onTool, onSti
         run()
         if (e.detail > 0) onMousePick()
       }}>
-      <Icon name={icon} />
+      <Icon name={icon} size={18} />
     </button>
   )
   return (

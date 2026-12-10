@@ -41,6 +41,7 @@ const GLYPHS = {
   'text-lines': 'notes',
   enter: 'keyboard_return',
   'arrow-right': 'arrow_forward',
+  'arrow-left': 'arrow_back',
   restore: 'restore',
   camera: 'photo_camera',
   'move-to': 'drive_file_move',
