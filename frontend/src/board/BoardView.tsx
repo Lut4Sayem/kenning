@@ -1,20 +1,23 @@
 // The board screen (`/app/b/:id`). Loaded lazily: only board routes pull in Excalidraw (BoardCanvas, lazier still).
 import type { ExcalidrawImperativeAPI } from '@excalidraw/excalidraw/types'
 import type { HocuspocusProvider } from '@hocuspocus/provider'
-import { useQuery, useQueryClient } from '@tanstack/react-query'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { lazy, Suspense, useEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { Navigate, useLocation, useNavigate, useParams } from 'react-router-dom'
 import { ApiError } from '../api/client'
 import { getNode, putPreview, type NodeDetail } from '../api/nodes'
 import { getMe, getMySpaces } from '../api/spaces'
+import { restoreVersion } from '../api/versions'
 import { nodePath } from '../app/nodePath'
-import { TopBar } from '../app/ShellSlots'
+import { DetailsPanel, TopBar, useShellSlots } from '../app/ShellSlots'
 import { openContent, RECOVERED_NOTICE, useAutosave, type Opened } from '../editor/autosave'
 import { TOO_MANY, useCollab } from '../editor/collab'
 import SaveIndicator, { ReadOnlyTag, SaveNotice } from '../editor/SaveIndicator'
 import { useEndSessionOnLeave } from '../editor/session'
 import { userColor } from '../editor/userColor'
+import HistoryPanel, { type Viewing } from '../history/HistoryPanel'
+import VersionBar from '../history/VersionBar'
 import Breadcrumbs from '../page/Breadcrumbs'
 import PageMenu from '../page/PageMenu'
 import Presence from '../page/Presence'
@@ -39,6 +42,8 @@ import s from './Board.module.css'
 
 // Bengali fonts load with the canvas: Excalidraw measures text once, at first render
 const BoardCanvas = lazy(() => Promise.all([import('./BoardCanvas'), registerBengaliFallback(ASSET_PATH)]).then(([m]) => m))
+
+const BoardVersionPreview = lazy(() => import('../history/BoardVersionPreview'))
 
 export const EMPTY_HINT = 'Draw with the pen, add shapes, or paste Mermaid code.'
 
@@ -137,6 +142,17 @@ function LiveBoard({ node, opened, user, notice: saveNotice, onDismiss, onReload
   const canSummon = node.access === 'EDIT' && collab.access !== 'VIEW'
   const navigate = useNavigate()
   const phone = useMedia('(max-width: 639.98px)')
+  const { detailsOpen, setDetailsOpen } = useShellSlots()
+  useEffect(() => () => setDetailsOpen(false), [setDetailsOpen])
+  const [viewing, setViewing] = useState<Viewing | null>(null)
+  const restore = useMutation({
+    mutationFn: (id: string) => restoreVersion(id),
+    onSuccess: async () => {
+      setViewing(null)
+      await qc.invalidateQueries({ queryKey: ['versions', node.id] })
+      onReload() // the board comes back from the restored state
+    },
+  })
   const location = useLocation()
   // Back goes where the board was opened from: history, so that page's saved scroll comes back with it
   const goBack = () => {
@@ -234,6 +250,8 @@ function LiveBoard({ node, opened, user, notice: saveNotice, onDismiss, onReload
         <span className={ps.actions}>
           <span ref={setHead} />
           {node.access === 'VIEW' && <ReadOnlyTag label="View only" />}
+          <button type="button" className={ps.iconBtn} aria-label="Version history" title="Version history" aria-pressed={detailsOpen}
+            onClick={() => { setViewing(null); setDetailsOpen(!detailsOpen) }}><Icon name="history" /></button>
           {editable && (phone
             ? <UndoMenu onUndo={() => undo?.undo()} onRedo={() => undo?.redo()} />
             : (
@@ -271,6 +289,19 @@ function LiveBoard({ node, opened, user, notice: saveNotice, onDismiss, onReload
             {continued && !following && <ContinuedChip id={continued.id} title={continued.title} onClose={() => setContinued(null)} />}
           </BoardCanvas>
         </Suspense>
+      )}
+      {viewing && (
+        <div className={s.versionView}>
+          <VersionBar viewing={viewing} onBack={() => setViewing(null)} />
+          <Suspense fallback={<ScreenSkeleton label="Loading version" />}><BoardVersionPreview state={viewing.state} /></Suspense>
+        </div>
+      )}
+      {detailsOpen && (
+        <DetailsPanel>
+          <HistoryPanel nodeId={node.id} canEdit={canEdit} board viewing={viewing} onView={setViewing} getCurrentState={() => ''}
+            restoring={restore.isPending} restoreError={restore.error?.message ?? ''} onRestore={(id) => restore.mutate(id)}
+            onClose={() => { setViewing(null); setDetailsOpen(false) }} />
+        </DetailsPanel>
       )}
       {api && editable && <PenHint api={api} />}
       {live === '' && <p className={s.hint}>{EMPTY_HINT}</p>}

@@ -35,7 +35,7 @@ function v(id: string, kind: VersionSummary['kind'], createdAt: string, extra: P
 
 const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } })
 
-function renderPanel(versions: VersionSummary[], canEdit: boolean, onView = vi.fn(), viewing: Viewing | null = null) {
+function renderPanel(versions: VersionSummary[], canEdit: boolean, onView = vi.fn(), viewing: Viewing | null = null, board = false) {
   const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } })
   const fetchMock = vi.fn(async (input: RequestInfo | URL) => {
     const u = String(input)
@@ -48,7 +48,7 @@ function renderPanel(versions: VersionSummary[], canEdit: boolean, onView = vi.f
   const wrap = ({ children }: { children: ReactNode }) => <QueryClientProvider client={qc}>{children}</QueryClientProvider>
   const onRestore = vi.fn()
   render(
-    <HistoryPanel nodeId="n1" canEdit={canEdit} viewing={viewing} onView={onView} getCurrentState={() => 'current state'} restoring={false} restoreError="" onRestore={onRestore} onClose={() => {}} now={NOW} />,
+    <HistoryPanel nodeId="n1" canEdit={canEdit} board={board} viewing={viewing} onView={onView} getCurrentState={() => 'current state'} restoring={false} restoreError="" onRestore={onRestore} onClose={() => {}} now={NOW} />,
     { wrapper: wrap },
   )
   return { onView, onRestore, fetchMock }
@@ -119,6 +119,16 @@ describe('history panel', () => {
     await userEvent.click(await screen.findByText('Before submission'))
     await waitFor(() => expect(onView).toHaveBeenCalled())
     expect(onView.mock.calls[0][0]).toMatchObject({ version: { id: 'n1' }, number: 2, previousNumber: 1, state: 'state of n1', previousState: 'state of a1', against: 'previous' })
+  })
+
+  it('boardHistoryHasNoCompare', async () => { // a board version is a picture: no compare button, no version before it fetched; restore stays
+    const { onView, fetchMock } = renderPanel(list, true, vi.fn(), viewing('a1'), true)
+    expect(screen.queryByRole('button', { name: 'Compare with current' })).toBeNull()
+    expect(screen.getByRole('button', { name: 'Restore this version' })).toBeTruthy()
+    await userEvent.click(await screen.findByText('Before submission'))
+    await waitFor(() => expect(onView).toHaveBeenCalled())
+    expect(onView.mock.calls[0][0]).toMatchObject({ version: { id: 'n1' }, state: 'state of n1', previousState: '', board: true })
+    expect(fetchMock.mock.calls.map((c) => String(c[0]))).not.toContain('/api/versions/a1')
   })
 
   it('restoreHiddenForViewers', async () => {

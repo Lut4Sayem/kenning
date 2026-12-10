@@ -73,3 +73,5 @@
 .moreList button { min-height: 40px; padding: 0 var(--space-3); font: inherit; font-size: 14px; text-align: left; color: var(--ink); background: none; border: 0; border-radius: 6px; cursor: pointer; }
 .moreList button:hover, .moreList button:focus-visible { background: var(--hover); }
 .back { transform: scaleX(-1); }
+/* A saved version drawn over the canvas (the canvas stays mounted underneath, so no work is lost) */
+.versionView { position: absolute; inset: 0; z-index: 6; display: flex; flex-direction: column; background: var(--surface-card); }

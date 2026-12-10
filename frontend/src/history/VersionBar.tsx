@@ -21,7 +21,7 @@ function what(v: Viewing['version']): string {
 
 /** The bar under the top bar while a version is on screen (DESIGN.md section 7). */
 export default function VersionBar({ viewing, onBack }: { viewing: Viewing; onBack: () => void }) {
-  const { version: v, number, previousNumber, against } = viewing
+  const { version: v, number, previousNumber, against, board } = viewing
   const by = v.authors.map((a) => a.name).join(', ')
   const name = <><strong>{number ? what(v) : 'the published version'}</strong> from {when(v.createdAt)}{by && <> by {by}</>}</>
   return (
@@ -33,7 +33,7 @@ export default function VersionBar({ viewing, onBack }: { viewing: Viewing; onBa
         ) : (
           <>
             Viewing {name}.{' '}
-            {previousNumber ? 'Highlights show what changed since the version before it.' : 'This is the first version: everything is new.'}
+            {!board && (previousNumber ? 'Highlights show what changed since the version before it.' : 'This is the first version: everything is new.')}
           </>
         )}
       </span>
