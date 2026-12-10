@@ -37,21 +37,21 @@
 .version { left: 3.5%; top: 45%; width: 250px; padding: 12px 14px; display: flex; align-items: center; gap: 10px; font-size: 12.5px; }
 
 .title { display: flex; align-items: center; gap: 8px; margin: 0 0 6px; font-family: var(--font-title); font-size: 17px; font-weight: 500; letter-spacing: -0.01em; }
-.dot { flex: none; width: 9px; height: 9px; border-radius: 3px; background: var(--page-green); }
+.dot { flex: none; width: 9px; height: 9px; border-radius: var(--r-sm); background: var(--page-green); }
 .meta { margin: 0 0 10px; color: var(--ink-muted); font-size: 12px; }
 .tags { display: flex; gap: 6px; }
 .tag { padding: 1px 9px; border-radius: var(--r-tag); font-size: 11.5px; font-weight: 600; background: var(--tint-sky-bg); color: var(--tint-sky-fg); }
 .tag + .tag { background: var(--tint-rose-bg); color: var(--tint-rose-fg); }
 .todo { display: flex; align-items: center; gap: 8px; margin: 5px 0 0; }
-.box { flex: none; display: grid; place-items: center; width: 14px; height: 14px; border: 1.5px solid var(--input-border); border-radius: 4px; }
+.box { flex: none; display: grid; place-items: center; width: 14px; height: 14px; border: 1.5px solid var(--input-border); border-radius: var(--r-row); }
 .done .box { background: var(--primary); border-color: var(--primary); color: var(--on-primary); }
 .done span:last-child { color: var(--ink-muted); text-decoration: line-through; }
-.todo:not(.done) svg { display: none; }
+.todo:not(.done) :global(.kf-icon) { display: none; }
 
 .row { display: flex; align-items: center; gap: 8px; margin: 6px 0 0; }
 .row span:nth-child(2) { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .row small { color: var(--ink-muted); font-size: 11.5px; font-variant-numeric: tabular-nums; }
-.ficon { flex: none; display: grid; place-items: end center; width: 22px; height: 26px; padding-bottom: 3px; border-radius: 4px; background: var(--tint-sky-bg); color: var(--tint-sky-fg); font-size: 9px; font-weight: 700; }
+.ficon { flex: none; display: grid; place-items: end center; width: 22px; height: 26px; padding-bottom: 3px; border-radius: var(--r-row); background: var(--tint-sky-bg); color: var(--tint-sky-fg); font-size: 9px; font-weight: 700; }
 .pdf { background: var(--tint-rose-bg); color: var(--tint-rose-fg); }
 .version > span:nth-child(2) { flex: 1; min-width: 0; line-height: 1.35; }
 .version b { font-weight: 600; }

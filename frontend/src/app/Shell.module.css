@@ -32,7 +32,7 @@
   transform: translateY(-200%);
 }
 .skip:focus { transform: none; }
-.scrim { position: fixed; inset: 0; z-index: 60; background: rgb(28 27 23 / 0.32); animation: fade var(--dur) var(--ease-out); }
+.scrim { position: fixed; inset: 0; z-index: 60; background: var(--scrim); animation: fade var(--dur) var(--ease-out); }
 .drawerClose { display: none; }
 .brand { flex: none; display: grid; place-items: center; width: 44px; height: 44px; margin-left: -10px; border-radius: var(--r-row); }
 

@@ -26,7 +26,7 @@
 .notice { margin-top: 20px; padding: var(--space-3) var(--space-4); border-radius: var(--r-lg); background: var(--published-bg); color: var(--published-ink); font-size: 14px; line-height: 1.5; }
 
 .after { display: flex; align-items: flex-start; gap: 10px; margin: 14px 0 0; font-size: 13px; line-height: 1.5; color: var(--ink-muted); }
-.after svg { flex: none; width: 15px; height: 15px; margin-top: 2px; }
+.after :global(.kf-icon) { flex: none; font-size: 15px; margin-top: 2px; }
 
 .home { align-self: flex-start; margin-top: var(--space-6); padding: var(--space-2) 0; font-size: 15px; font-weight: 500; color: var(--link); text-decoration: underline; text-underline-offset: 2px; }
 .problem { margin: 0; font-size: 15px; line-height: 1.5; color: var(--ink-muted); }

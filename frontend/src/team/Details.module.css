@@ -21,7 +21,7 @@ span.target { text-decoration: none; }
 .empty, .error { margin: 0; font-size: 13px; color: var(--ink-muted); }
 .error { color: var(--error-text); }
 .retry { font: inherit; background: none; border: 0; padding: 0; color: var(--link); text-decoration: underline; text-underline-offset: 2px; cursor: pointer; }
-.skel { display: block; border-radius: 8px; background: var(--surface-card-hover); animation: pulse 1.4s ease-in-out infinite; }
+.skel { display: block; border-radius: var(--r-lg); background: var(--surface-card-hover); animation: pulse 1.4s ease-in-out infinite; }
 .skelRow { height: 24px; margin-bottom: 10px; }
 .skelEvent { height: 38px; margin-bottom: 14px; }
 @keyframes pulse { 50% { opacity: 0.55; } }

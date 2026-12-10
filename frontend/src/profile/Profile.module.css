@@ -4,7 +4,7 @@
 .here { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 500; color: var(--ink); }
 
 .grid { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 24px; }
-.card { flex: 1 1 360px; min-width: 0; display: flex; flex-direction: column; gap: 16px; padding: 20px; border-radius: 16px; background: var(--surface-card); }
+.card { flex: 1 1 360px; min-width: 0; display: flex; flex-direction: column; gap: 16px; padding: 20px; border-radius: var(--r-dialog); background: var(--surface-card); }
 .cardTitle { font-size: 22px; line-height: 1.25; }
 
 .pictureRow { display: flex; align-items: center; gap: 18px; }

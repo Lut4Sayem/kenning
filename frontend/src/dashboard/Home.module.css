@@ -38,7 +38,7 @@ button.more { padding: 0; border: 0; background: none; font-family: inherit; cur
   font-size: 14px; color: inherit; text-decoration: none;
 }
 @media (min-width: 640px) { .row:hover { background: var(--surface-card); } }
-.rowDot { flex: none; width: 8px; height: 8px; margin: 0 3px; border-radius: 3px; background: var(--page-gray); }
+.rowDot { flex: none; width: 8px; height: 8px; margin: 0 3px; border-radius: var(--r-sm); background: var(--page-gray); }
 .rowTitle { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 500; color: var(--ink); }
 .rowLoc { flex: 0 1 auto; max-width: 45%; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; color: var(--ink-muted); }
 .pill { flex: none; padding: 1px 8px; border-radius: var(--r-pill); font-size: 11px; font-weight: 600; line-height: 1.4; background: var(--pill-bg); color: var(--pill-ink); }
@@ -51,7 +51,7 @@ button.more { padding: 0; border: 0; background: none; font-family: inherit; cur
 .crumbs { display: flex; align-items: center; min-width: 0; }
 .here { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 500; color: var(--ink); }
 .newPage {
-  margin-left: auto; display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 12px; border: 0; border-radius: 6px;
+  margin-left: auto; display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 12px; border: 0; border-radius: var(--r-row);
   background: var(--primary); color: var(--on-primary); font-size: 13px; font-weight: 500; cursor: pointer;
   transition: background-color 150ms var(--ease-out), scale 150ms var(--ease-out);
 }
@@ -61,7 +61,7 @@ button.more { padding: 0; border: 0; background: none; font-family: inherit; cur
 .notice { margin: 0; font-size: 13px; color: var(--error-text); }
 
 /* loading: blocks, no spinner */
-.skel { display: block; border-radius: 8px; background: var(--surface-card-hover); animation: pulse 1.4s ease-in-out infinite; }
+.skel { display: block; border-radius: var(--r-lg); background: var(--surface-card-hover); animation: pulse 1.4s ease-in-out infinite; }
 .skelCard { min-height: 118px; border-radius: var(--r-card); }
 .skelRow { height: 42px; border-radius: 0; border-bottom: 1px solid var(--line-soft); background: var(--surface-card); }
 @keyframes pulse { 50% { opacity: 0.55; } }
@@ -77,7 +77,7 @@ button.more { padding: 0; border: 0; background: none; font-family: inherit; cur
 .start { padding: 24px; border-radius: var(--r-card); background: var(--surface-card); }
 .startText { max-width: 60ch; margin: 6px 0 0; font-size: 14px; color: var(--ink-muted); text-wrap: pretty; }
 .startActions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
-.primaryBtn, .ghostBtn { display: inline-flex; align-items: center; gap: 6px; height: 34px; padding: 0 14px; border: 1px solid transparent; border-radius: 6px; font-size: 13.5px; font-weight: 500; cursor: pointer; transition: background-color 150ms var(--ease-out), scale 150ms var(--ease-out); }
+.primaryBtn, .ghostBtn { display: inline-flex; align-items: center; gap: 6px; height: 34px; padding: 0 14px; border: 1px solid transparent; border-radius: var(--r-row); font-size: 13.5px; font-weight: 500; cursor: pointer; transition: background-color 150ms var(--ease-out), scale 150ms var(--ease-out); }
 .primaryBtn { background: var(--primary); color: var(--on-primary); }
 @media (min-width: 640px) { .primaryBtn:hover { background: color-mix(in srgb, var(--primary), white 14%); } }
 .ghostBtn { background: var(--canvas); border-color: var(--line); color: var(--ink); }

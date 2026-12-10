@@ -1,7 +1,7 @@
 ---
 name: Kenning design system
-status: final 2026-11-15 (replaces the 2026-11-03 "Notion-warm" version). Every screen below has an approved mockup.
-references: Linear (structure), Miro (palette and warmth), Notion (per-page colour)
+status: 2026-12-10 Stitch redesign (replaces Ledger, 2026-11-17). Source screens in Docs/design/stitch_kenning_collaboration_workspace/.
+references: the Stitch export (look), Linear (structure), Notion (per-page colour)
 ---
 
 # Kenning Design System
@@ -9,126 +9,131 @@ references: Linear (structure), Miro (palette and warmth), Notion (per-page colo
 This file is the single source of truth for how Kenning looks and behaves.
 If code and this file disagree, this file wins. Change this file first, then the code.
 
-## 0. Decisions (2026-11-15)
+## 0. Decisions (2026-12-10, Stitch redesign)
+
+**Ledger is replaced (2026-12-10)** by the Stitch design: "mineral mist" light and "pine slate" dark surfaces, electric cobalt + vivid emerald accents.
+The source is the Stitch export in `Docs/design/stitch_kenning_collaboration_workspace/` (gitignored; one folder per screen, read only `code.html`, never the PNGs).
+Sections 4 and 6 to 8 still describe structure and behaviour; where they name an old colour, font or radius, the tokens below win.
 
 | Topic | Decision |
 |---|---|
-| Look | (2026-11-17, D0) **Ledger**: the page panel has a hairline edge instead of a shadow, radii 6–10px, 28px titles (32px page title), Outfit 600 section heads, quicker motion (90–140ms). Yellow only on drafts and the selection. |
-| Structure | Linear: left sidebar with fixed sections, a white page panel, an optional right details panel. Every feature has one obvious home. |
-| Palette | Warm grey ground, white page panel, near-black primary, one yellow accent. |
-| Body / UI font | **Outfit** 400/500/600/700 (Google Fonts). |
-| Title font | **Newsreader** 500 (Google Fonts, optical sizes): page titles, section headings, login heading. Never for buttons, labels or data. |
-| Code font | **Fragment Mono** 400: only in code blocks and inline code. |
-| Page tree | Indentation only. **No guide lines** (the 2026-11-09 wireframe idea is dropped). |
-| Page colour | Each page can carry one colour dot, picked by the user from the page palette (section 2). |
-| Page icons | **No emoji anywhere.** Until the custom vector icon set exists, a page icon is a line glyph in a soft tint tile (section 6). |
-| Auth screens | (2026-11-17, D0) One centred form card on a decorative stage: dot grid that fades out around the form, six app fragments joined to the card by thin curves, two named cursors, a Newsreader tagline above the form. Replaces the split screen with the product preview. |
-| Page view | Notion-style properties block under the title (Status, Tags, Last edited). No full-width draft bar. Comments, Files and Summary live in the right panel. |
-| List views | Linear-style: no big title, slim view tabs + filter/display icons, icon column headers, compact rows, grouped with header rows. |
-| Right panel | Details (members, activity, history) live in a right panel the user opens and closes from the top bar. Never stacked under the main content. |
-| Lists | Every list on an overview screen has a hard cap and a "View all" link (section 8). Nothing grows with team size. |
+| Look | Flat and precise: borders do the work (1px `--line`), almost no shadow, 4px radius on rows, buttons, inputs and cards. Match each Stitch screen exactly (fonts, colours, sizes, weights, tracking, spacing, radii, borders, icons, hover states). |
+| Themes | Light and dark, both first-class. `data-theme="light|dark"` on `<html>`; the choice is `localStorage["kf.theme"]` (`light`, `dark`, or unset = system) and is applied by an inline script in `index.html` before first paint. `ui/useTheme.ts` reads and sets it; BlockNote follows it via `editor/EditorScheme.tsx`. |
+| Palette | Light: mineral ground `#EFF5F3`, background `#F5FBF8`, white cards. Dark: `#171D1C` ground, `#0F1514` background, `#1B2120` cards. Cobalt primary, emerald secondary (section 2). |
+| Fonts | **Space Grotesk** 600/700: display, headlines, titles. **Ubuntu** 400/500/700: body and all UI. **Space Mono** 400: code, timestamps, counts, keys and small data. Nothing else. |
+| Icons | **Material Symbols Outlined** (the Stitch set), weight 400, fill 0 (fill 1 only where Stitch fills), through `ui/Icon.tsx`; the font loads only the glyphs listed in `index.html`. No emoji anywhere. |
+| Scope | Restyle what Kenning already has. A Stitch screen that shows a feature Kenning lacks (Inbox, ...) is skipped and listed, never faked. No fake data. |
+| Contrast | Every real text/background pair is at least 4.5:1 in both themes (axe runs in e2e). Keep Stitch values; change one only when it fails, and note it here. |
+| Hard-coding | Never hard-code a colour, font or radius in a component: use the tokens. Board content colours are the one exception. |
+| Structure | Left sidebar with fixed sections, main area with a top bar, optional right details panel. Every feature has one obvious home. |
+| Page tree | Indentation only, no guide lines. |
+| Page colour | Each page can carry one colour dot from the page palette (section 2). |
+| Lists | Every list on an overview screen has a hard cap and a "View all" link (section 8). |
 
-**Tokens changed by Ledger (2026-11-17)**, old → new: `--hover` #e4e3df → #e6e5e1 · `--line` .09 → .12 · `--line-soft` .06 → .08 ·
-`--pill-bg` #efeeea → #ffefb0 · `--pill-ink` #4a4843 → #5a4500 · `--r-row` 8 → 6 · `--r-lg` 12 → 8 · `--r-card` 14 → 8 · `--r-panel` 18 → 10 ·
-`--shadow-2` (panel shadow) → none · `--dur-fast` 120ms → 90ms · `--dur` 180ms → 140ms · `--ease-out` cubic-bezier(0.2, 0.8, 0.2, 1) → cubic-bezier(0.2, 0.9, 0.3, 1) ·
-`--panel-inset` 10 → 8 · `--topbar-height` 56 → 48 · `--sidebar-width` 264 → 248.
+**Stitch values changed for contrast (2026-12-10):** collaborator colours carry white name labels, so `cursor-amber` #D97706 → `#B45309`, `cursor-cyan` #0891B2 → `#0E7490`,
+emerald cursor #00A878 → `#047857`. Page dot colours (not from Stitch) were darkened in light to reach 4.5:1 on every surface.
+Known: dark `--ink-muted` on `--current` is 4.15:1; Stitch never puts muted text on the current row, so don't.
+
+**Screen → folder map** (`Docs/design/stitch_kenning_collaboration_workspace/`):
+
+| Screen | Folder | Screen | Folder |
+|---|---|---|---|
+| Landing page | `0._landing_page` | Trash | `11._trash_dark` |
+| Login | `1._login_register` | Profile / account | `12._profile_account_settings_light` |
+| Register | `1b._register` | Empty states | `13._empty_states_light` |
+| Home | `2._home` | Dialogs and menus | `14._dialogs_menus_dark` |
+| App shell + page view | `3_4._app_shell_page_view_desktop` | Mobile sidebar drawer | `15a._mobile_sidebar_drawer_390px` |
+| Page view, mobile | `4b._page_view_mobile_390px_dark` | Mobile home | `15b._mobile_home_390px_dark` |
+| Whiteboard | `5._whiteboard_dark` | Mobile whiteboard | `15c._mobile_whiteboard_390px_dark` |
+| Command palette | `6._search_command_palette` | Space home | `16._space_home_light` |
+| Team settings | `7._team_settings_dark` | Team pages table | `17._team_pages_table_dark` |
+| Inbox (not built: Kenning has no Inbox) | `8._inbox_light` | Join requests | `18._join_requests_light` |
+| Recent | `9._recent_dark` | Tag page | `19._tag_page_dark` |
+| Page history | `10._page_history_light` | Search results | `20._full_search_results_light` |
+| Join from invite | `21._join_team_from_invite_dark` | 404 | `22a._404_not_found_light` |
+| Loading skeleton | `22b._page_loading_skeleton_dark` | | |
 
 ## 1. Principles
 
 - **Calm first.** Opening the app shows only what *you* need next. Team-wide noise goes to Inbox, not Home.
 - **Bounded by design.** A screen must look the same with 4 members or 400. If a number can grow without limit, it does not go in a sentence or an unpaged list.
 - **One home per feature.** Same place, every screen: navigation left, page actions top right, details right.
-- **Content is the brightest thing.** The page panel is white; everything else sits on the warm grey ground.
+- **Content is the brightest thing.** Cards and the main area are the lightest surfaces in light, the darkest in dark; the sidebar sits on the ground.
 - **Separate with space and surface, not lines.** Use a gap, a background change or a soft shadow. A line is only for dividing rows in a list, tabs, and the top bar.
 - **One primary action per view.** Everything else is ghost, icon or link.
 
 ## 2. Colour tokens
 
-All colours go through these CSS variables. No raw colour values in components.
+All colours go through these CSS variables (`frontend/src/styles/tokens.css`). No raw colour values in components.
+Each token has a light and a dark value; the Stitch role it comes from is in brackets.
 
 ### Surfaces and ink
-| Token | Value | Use |
-|---|---|---|
-| `--ground` | `#efefec` | App background behind everything; both sidebars sit on it |
-| `--canvas` | `#ffffff` | The page panel, cards on it, inputs, dialogs |
-| `--surface-card` | `#f7f6f3` | Cards and tiles inside the white panel (recently visited, spaces) |
-| `--surface-card-hover` | `#f3f2ee` | Hover on those cards |
-| `--hover` | `#e6e5e1` | Hover on sidebar rows and ghost buttons |
-| `--ink` | `#1c1b17` | Headings, primary text |
-| `--ink-doc` | `#2f2d28` | Long reading text in pages |
-| `--ink-label` | `#3d3b36` | Form labels |
-| `--ink-muted` | `#66635c` | Meta text, counts, placeholders, icons (5.3:1 on ground) |
-| `--line` | `rgb(28 27 23 / .12)` | Input borders are NOT this (see inputs); the page panel edge, the top bar bottom, card edges, the search field |
-| `--line-soft` | `rgb(28 27 23 / .08)` | Row separators, tabs |
+
+| Token | Light | Dark | Use |
+|---|---|---|---|
+| `--ground` | `#EFF5F3` | `#171D1C` | Sidebar and app ground (surface-container-low) |
+| `--canvas` | `#F5FBF8` | `#0F1514` | Main area (background) |
+| `--surface-card` | `#FFFFFF` | `#1B2120` | Cards, inputs, menus, light top bar (container-lowest / container) |
+| `--surface-card-hover` | `#EFF5F3` | `#252B2A` | Card and row hover |
+| `--surface-muted` / `--surface-high` / `--surface-highest` | `#E9EFED` / `#E3E9E7` / `#DEE4E2` | `#1B2120` / `#252B2A` / `#303635` | Container steps |
+| `--hover` | `#E3E9E7` | `#252B2A` | Nav and icon-button hover (container-high) |
+| `--current` | `#E2E1F5` | `#2E2F3F` | Current nav row, with `--link` text (surface-variant) |
+| `--ink` / `--ink-doc` | `#171D1C` | `#DEE4E2` | Text (on-surface) |
+| `--ink-label` | `#454556` | `#C5C5D9` | Secondary text (on-surface-variant) |
+| `--ink-muted` | `#5C5D6E` | `#8F8FA2` | Meta, icons, placeholders (outline) |
+| `--line`, `--input-border` | `#C5C5D9` | `#363D3B` | Every border and divider (outline-variant) |
 
 ### Brand and actions
-| Token | Value | Use |
-|---|---|---|
-| `--primary` | `#1c1b17` | Primary button, checked boxes, focus outline |
-| `--on-primary` | `#ffffff` | Text on primary |
-| `--accent` | `#ffd23f` | The one accent: logo dots, focus ring glow, selected picker, highlights |
-| `--accent-soft` | `#ffefb0` | Own avatar, soft highlights |
-| `--accent-ink` | `#5a4500` | Text on accent-soft |
-| `--link` | `#3554d1` | Inline links, "View all", always underlined in prose |
-| `--ring` | `rgb(255 208 47 / .55)` | 3px focus glow on inputs |
-| `--selection` | `#ffeaa0` | Text selection |
+
+| Token | Light | Dark | Use |
+|---|---|---|---|
+| `--primary` / `--on-primary` | `#0011B7` / white | `#1D2DE1` / white | The one solid button per view |
+| `--primary-hover` | `#1D2DE1` | `#0011B7` | Its hover |
+| `--link` | `#0011B7` | `#BDC2FF` | Links, current nav row text, focus (primary) |
+| `--ring` | `#0011B7` | `#BDC2FF` | Focus outline, 2px |
+| `--accent` | `#006C4C` | `#59DDA9` | Emerald text/icons: success, live, presence (secondary) |
+| `--accent-soft` / `--accent-ink` | `#78FAC3` / `#005138` | `#00A878` / `#002114` | Emerald pills (secondary-container) |
+| `--selection` | `#BDC2FF` | `#1D2DE1` | Text selection (inverse-primary) |
 
 ### State
-| Token | Value | Use |
-|---|---|---|
-| `--pill-bg` / `--pill-ink` | `#ffefb0` / `#5a4500` | Draft pill everywhere (lists and the properties block). Drafts are the one thing in yellow besides the selection. |
-| `--draft-bg` / `--draft-pill` / `--draft-ink` | `#fffbea` / `#ffe48a` / `#4d3a00` | Unread rows |
-| `--published-bg` / `--published-ink` | `#d9f3e1` / `#136c27` | Published pill |
-| `--callout` | `#fff6d6` | Callout blocks |
-| `--success-text` / `--warning-text` / `--error-text` | `#136c27` / `#92400e` / `#b42318` | Semantic colour as text |
-| `--error-soft` / `--error-ink` | `#fdecea` / `#7a1d14` | Error banners |
 
-Status is never colour alone: pills always carry their word.
+Draft pill `--pill-bg`/`--pill-ink` (container / on-surface-variant, mono label-sm, full radius). Published `--published-bg`/`--published-ink` (emerald container).
+Errors `--error-text`, `--error-soft`, `--error-ink` and `--danger*` (Stitch error roles). `--mark` search highlight, `--scrim` behind dialogs, `--save-dot` unsaved.
+
+### Collaborators
+
+`--cursor-rose` #E11D48, `--cursor-violet` #7C3AED, `--cursor-amber` #B45309, `--cursor-cyan` #0E7490, `--cursor-emerald` #047857, `--cursor-cobalt` #1D2DE1; `--on-color` (white) on them.
 
 ### Tints (tags, roles, team initials)
-Background / text pairs. Pick deterministically from a hash of the name.
 
-| Tint | Bg | Text |
-|---|---|---|
-| sky | `#dcecfa` | `#0b5c99` |
-| mint | `#d9f3e1` | `#136c27` |
-| peach | `#ffe8d4` | `#793400` |
-| rose | `#fde0ec` | `#a02e6d` |
-| lavender | `#e6e0f5` | `#391c57` |
-| yellow | `#fef7d6` | `#6b5200` |
-| gray | `#f0eeec` | `#37352f` |
-
-Roles: Admin = lavender, Editor = sky, Viewer = gray.
+Seven `--tint-<name>-bg/-fg` pairs (sky, mint, peach, rose, lavender, yellow, gray), picked from a hash of the name; each has a dark pair. All ≥ 4.5:1.
 
 ### Page colours (the dot a user picks per page)
-`gray #787774` · `brown #93694f` · `orange #b05a0a` · `yellow #9a7200` · `green #0f7b6c` · `blue #2e7dbb` · `purple #8a5cc4` · `pink #c4337c` · `red #e03e3e`. Default: gray. (D-10, 2026-11-19: gray #9b9a97 → #787774, orange #d9730d → #b05a0a, yellow #dfab01 → #9a7200, so every dot passes 3:1 on white, the sidebar ground and a hovered row.)
-Dot: 8×8px, radius 3px. On cards: 12×12px, radius 4px.
 
-Dark mode: not in this release, except the board, which has its own light/dark switch (stored per browser): its tool row and chip redefine the surface, ink and line tokens under `data-theme="dark"`. Tokens are named by role so a dark theme can be added later by redefining them.
+`--page-gray|brown|orange|yellow|green|blue|purple|pink|red`, lighter in dark. All ≥ 4.5:1 on every surface.
 
 ## 3. Typography
 
-Fonts load from Google Fonts with `display=swap`.
-- UI: `"Outfit", ui-sans-serif, system-ui, sans-serif`
-- Titles: `"Newsreader", Georgia, serif`
-- Code: `"Fragment Mono", ui-monospace, "Cascadia Code", Consolas, monospace`
+Fonts load from Google Fonts (`index.html`, only these weights). Tokens: `--font-title` Space Grotesk, `--font-sans` Ubuntu, `--font-mono` Space Mono.
+Use the scale as `font: var(--type-…)` plus `letter-spacing: var(--ls-…)` where one is listed.
 
 | Token | Font | Size / line | Weight | Tracking | Use |
 |---|---|---|---|---|---|
-| `title-page` | Newsreader | 28 / 1.1 | 500 | -0.01em | Screen titles (`h1`), team name, greeting |
-| `title-doc` | Newsreader | 32 / 1.1 (28 under 640px) | 500 | -0.015em | The page title in the page view |
-| `title-login` | Newsreader | 40 / 1.1 (34 under 480px) | 400 | -0.015em | Auth headings (centred) |
-| `tagline` | Newsreader | 19 / 1.35 | 400 | 0 | The one line above the auth form, `--ink-label`, centred |
-| `title-section` | Newsreader | 26 / 1.25 | 500 | -0.01em | h2 inside a page |
-| `title-group` | Outfit | 15 / 1.25 | 600 | 0 | Section heads on overview screens ("Recently visited") |
-| `body-doc` | Outfit | 16.5 / 1.65 | 400 | 0 | Page reading text, max 740px column |
-| `body` | Outfit | 14 / 1.5 | 400 | 0 | Default UI |
-| `body-strong` | Outfit | 14 / 1.5 | 500–600 | 0 | Nav items, list titles, buttons |
-| `small` | Outfit | 13 / 1.4 | 400–500 | 0 | Meta, breadcrumbs, buttons in the top bar |
-| `caption` | Outfit | 12 / 1.4 | 500–600 | 0 | Panel section heads, timestamps, pills |
-| `micro` | Outfit | 11 / 1.4 | 600 | 0 | Count badges, avatar initials. **11px is the floor**: nothing smaller. |
+| `display-lg` | Space Grotesk | 40 / 46 (28 / 34 mobile) | 700 | -0.75px | Page title, greeting |
+| `headline-lg` | Space Grotesk | 34 / 40 (24 / 30 mobile) | 700 | -0.5px | Auth and landing headings |
+| `headline-md` | Space Grotesk | 24 / 30 | 600 | -0.25px | Screen titles (`h1`), h1 in a page |
+| `headline-sm` | Space Grotesk | 18 / 24 | 600 | -0.1px | Section heads, h2 in a page |
+| `title-md` | Space Grotesk | 16 / 22 | 600 | 0 | Card titles, h3 |
+| `body-lg` | Ubuntu | 16 / 26 | 400 | 0 | Page reading text |
+| `body-md` | Ubuntu | 14 / 22 | 400 | 0 | Default UI |
+| `body-sm` | Ubuntu | 12 / 18 | 400 | 0 | Meta lines |
+| `label-lg` | Ubuntu | 14 / 20 | 500 | 0 | Nav rows, buttons, list titles |
+| `label-md` | Ubuntu | 12 / 16 | 500 | 0.2px | Panel heads, small buttons |
+| `label-sm` | Ubuntu | 11 / 14 | 500 | 0.3px | Badges, pills. **11px is the floor.** |
+| `mono-md` | Space Mono | 13 / 20 | 400 | 0 | Code |
+| `mono-sm` | Space Mono | 11 / 16 | 400 | 0 | Timestamps, counts, shortcut keys, IDs |
 
-Rules: labels are sentence case, never uppercase or letter-spaced. Headings use `text-wrap: balance`. Numbers in lists and counts use `font-variant-numeric: tabular-nums`. No italic words inside a heading.
+Rules: sentence case. Headings use `text-wrap: balance`. Counts use `font-variant-numeric: tabular-nums` (or mono-sm). No italic words inside a heading.
 
 ## 4. Layout and the app shell
 
@@ -160,16 +165,15 @@ Rules: labels are sentence case, never uppercase or letter-spaced. Headings use 
 
 ## 5. Shapes and depth
 
-Radius (Ledger, 2026-11-17): 4 tiny chips · 5 tags · 6 sidebar rows (`--r-row`) and rectangular buttons (top bar, Home, team screens, danger zone) · 8 cards (`--r-card`), inputs and callouts (`--r-lg`), the 40px page icon tile, danger rows · 10 page panel (`--r-panel`) · 18 the auth form card · 20 dialogs · 999 pills, avatars, the auth submit button.
+Radius (Stitch): `--r-sm` 2 · `--r-row`, `--r-chip`, `--r-tag`, `--r-card` 4 (the Stitch default: rows, buttons, inputs, cards) · `--r-md` 6 · `--r-lg`, `--r-panel` 8 (menus, popovers) · `--r-xl`, `--r-dialog` 12 · `--r-pill` full (pills, people avatars: always round).
 
-Borders for structure (list rows, tabs, inputs, cards, the page panel edge), shadows only for things that float (menus, dialogs, toasts). Nested radii: outer = inner + padding.
+Borders for structure (1px `--line`: rows, cards, inputs, the top bar, the sidebar edge). Card hover = border turns `--link`. Shadows only for things that float.
 
-| Level | Shadow | Use |
+| Level | Token | Use |
 |---|---|---|
-| 0 | none | Cards on white (white with a `--line` edge) |
-| 1 | `0 1px 2px rgb(20 20 15 / .08)` | Segmented control's active segment |
-| 2 | `none` (`--shadow-2`) | The page panel uses the hairline edge instead |
-| 3 | `0 12px 32px -12px rgb(20 20 15 / .18), 0 0 0 1px rgb(28 27 23 / .06)` | Menus, Ctrl+K, dialogs, toasts |
+| 0 | none | Everything that sits in the layout |
+| 1 | `--shadow-1` | Segmented control's active segment |
+| 3 | `--shadow-3` (soft lift + 1px `--line` ring; darker in dark) | Menus, Ctrl+K, dialogs, toasts |
 
 ## 6. Components
 
@@ -236,15 +240,15 @@ Sentences never contain counts that grow with the team ("100 people changed 50 p
 
 ## 9. Motion
 
-90–140ms (`--dur-fast` 90ms for hover and press, `--dur` 140ms for panels and menus), ease-out `cubic-bezier(0.2, 0.9, 0.3, 1)`. Animate only `opacity`, `transform`/`scale` and `background-color`; never `transition: all`. Hover feedback is instant or ≤140ms. Panels slide in `--dur`. The auth stage is the one exception: slow ambient drift (a 60s cursor path, a 14s glow), fully still under reduced motion. Everything respects `prefers-reduced-motion: reduce` (fall back to an opacity fade). No page-load sequences.
+From Stitch: state change `--dur-fast` 100ms `--ease-state` (ease-out) for hover and press · surface enter `--dur` 180ms `--ease-out` cubic-bezier(0.2, 0, 0, 1) · surface exit `--dur-exit` 120ms `--ease-exit` cubic-bezier(0.3, 0, 1, 1) · live cursors `--dur-glide` 140ms. Animate only `opacity`, `transform` and colours; never `transition: all`. Everything respects `prefers-reduced-motion: reduce`. No page-load sequences.
 
 ## 10. Accessibility (non-negotiable)
 
-Text ≥ 4.5:1, large text and input borders ≥ 3:1. Visible `:focus-visible` on everything (2px black outline, 2px offset). Real `<button>`/`<a>`, labels tied to inputs, `aria-label` on icon buttons, `aria-live` for toasts. Skip-to-content link. Touch targets ≥ 40px on touch screens (`pointer: coarse`). No horizontal scroll at 360px.
+Text ≥ 4.5:1, large text and input borders ≥ 3:1. Visible `:focus-visible` on everything (2px `--ring` outline, 2px offset). Real `<button>`/`<a>`, labels tied to inputs, `aria-label` on icon buttons, `aria-live` for toasts. Skip-to-content link. Touch targets ≥ 40px on touch screens (`pointer: coarse`). No horizontal scroll at 360px.
 
 Breakpoints: **1024px and up** the full shell. **640–1023px** a menu button opens and folds the sidebar (remembered); the right panel floats over the page (level 3) and starts closed. **Under 640px** the sidebar is an off-canvas drawer (max 300px, scrim, Esc and a close button, the page behind is inert, closes on navigation) opened from a menu button at the left of the top bar; the right panel is a full-screen sheet on the ground colour with its own close button. Team screens (D-05) move their sections (Overview, Pages, Members, Requests, Trash) into a 60px bottom tab bar (icon over an 11px label, a count badge on Requests) and show the top bar actions as 40px icon buttons.
 
 ## 11. Do / Don't
 
-Do: space and surface to separate · one primary action · caps and "View all" on every overview list · sentence-case labels · Newsreader only for titles.
+Do: space and surface to separate · one primary action · caps and "View all" on every overview list · sentence-case labels · Space Grotesk only for titles, Space Mono only for code and small data.
 Don't: big repeated titles on list screens · full-width coloured bars with hard edges · centred auth cards · tree guide lines · uppercase or letter-spaced labels · counts in sentences · gradients or glows · cards inside cards · emoji as UI icons · dot-joined meta strings · `alert()`/`confirm()` · text under 11px · raw user text inserted as HTML.

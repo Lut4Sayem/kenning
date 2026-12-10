@@ -3,7 +3,7 @@
 .crumbName { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .actions { margin-left: auto; display: inline-flex; align-items: center; gap: 8px; }
 
-.primaryBtn, .ghostBtn { display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 12px; border-radius: 6px; border: 1px solid transparent; font-size: 13px; font-weight: 500; cursor: pointer; transition: background-color 150ms var(--ease-out), scale 150ms var(--ease-out); }
+.primaryBtn, .ghostBtn { display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 12px; border-radius: var(--r-row); border: 1px solid transparent; font-size: 13px; font-weight: 500; cursor: pointer; transition: background-color 150ms var(--ease-out), scale 150ms var(--ease-out); }
 .primaryBtn { background: var(--primary); color: var(--on-primary); }
 @media (min-width: 640px) { .primaryBtn:hover:not(:disabled) { background: color-mix(in srgb, var(--primary), white 14%); } }
 .ghostBtn { background: transparent; border-color: var(--line); color: var(--ink); }
@@ -25,7 +25,7 @@
 .link, .linkBtn { color: var(--link); text-decoration: underline; text-underline-offset: 2px; }
 .linkBtn { font: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
 
-.skel { display: block; border-radius: 8px; background: var(--surface-card-hover); animation: pulse 1.4s ease-in-out infinite; }
+.skel { display: block; border-radius: var(--r-lg); background: var(--surface-card-hover); animation: pulse 1.4s ease-in-out infinite; }
 .skelName { width: 140px; height: 18px; }
 .skelTitle { width: 360px; max-width: 100%; height: 44px; }
 .skelLine { width: 560px; max-width: 100%; height: 18px; }

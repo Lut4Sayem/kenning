@@ -21,7 +21,7 @@
 
 .roleBtn { position: relative; display: inline-flex; align-items: center; gap: 4px; height: 22px; padding: 0 6px 0 9px; border: 0; border-radius: var(--r-pill); font-size: 12px; font-weight: 600; cursor: pointer; } /* D-08 A */
 @media (max-width: 639.98px) { .roleBtn::after { content: ''; position: absolute; inset: -9px -4px; } } /* 40px touch target, same look */
-.roleBtn svg { width: 12px; height: 12px; }
+.roleBtn :global(.kf-icon) { font-size: 12px; }
 .ADMIN { background: var(--tint-lavender-bg); color: var(--tint-lavender-fg); }
 .EDITOR { background: var(--tint-sky-bg); color: var(--tint-sky-fg); }
 .VIEWER { background: var(--tint-gray-bg); color: var(--tint-gray-fg); }
@@ -33,7 +33,7 @@
 .remove { display: grid; place-items: center; padding: 0; border: 0; border-radius: var(--r-row); background: none; color: var(--ink-muted); cursor: pointer; }
 @media (min-width: 640px) { .remove:hover { background: var(--hover); color: var(--ink); } }
 
-.requests { padding: 18px 20px; border-radius: 16px; background: var(--callout); }
+.requests { padding: 18px 20px; border-radius: var(--r-dialog); background: var(--callout); }
 .requests.full { max-width: none; }
 .boxHead { display: flex; align-items: baseline; gap: 8px; margin-bottom: 12px; }
 .boxTitle { font-size: 22px; line-height: 1.25; letter-spacing: -0.01em; }
@@ -50,7 +50,7 @@
 .joinRole:disabled { opacity: 0.5; cursor: not-allowed; }
 .skelBar { display: block; height: 48px; border-radius: var(--r-lg); background: var(--tint-yellow-bg); animation: pulse 1.4s ease-in-out infinite; }
 
-.invite { padding: 18px 20px; border-radius: 16px; background: var(--surface-card); display: flex; flex-direction: column; gap: 10px; align-items: flex-start; }
+.invite { padding: 18px 20px; border-radius: var(--r-dialog); background: var(--surface-card); display: flex; flex-direction: column; gap: 10px; align-items: flex-start; }
 .invite .note { color: var(--ink-label); font-size: 13.5px; }
 .linkField { position: relative; display: flex; align-items: center; width: 100%; height: 42px; border: 1px solid var(--input-border); border-radius: var(--r-lg); background: var(--canvas); }
 .linkField input { flex: 1; min-width: 0; height: 100%; padding: 0 8px 0 12px; border: 0; background: none; font-size: 13px; color: var(--ink); text-overflow: ellipsis; }

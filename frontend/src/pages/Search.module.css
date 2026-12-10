@@ -8,7 +8,7 @@
   display: flex; align-items: center; gap: 12px; height: 52px; padding: 0 18px; border: 1px solid var(--input-border); border-radius: var(--r-card);
   background: var(--canvas); color: var(--ink-muted); transition: box-shadow 150ms var(--ease-out);
 }
-.big:focus-within { box-shadow: 0 0 0 4px rgb(255 208 47 / 0.35); border-color: var(--ink); }
+.big:focus-within { box-shadow: 0 0 0 4px var(--focus-glow); border-color: var(--ink); }
 .bigInput { flex: 1 1 auto; min-width: 0; height: 100%; border: 0; outline: none; background: transparent; font-size: 16px; color: var(--ink); }
 .bigInput::placeholder { color: var(--ink-muted); }
 .bigInput::-webkit-search-cancel-button { display: none; }
@@ -22,13 +22,13 @@
 .fpill select { field-sizing: content; appearance: none; border: 0; padding: 0 18px 0 0; margin-right: -16px; background: transparent; font-weight: 500; color: inherit; cursor: pointer; }
 .fpill select:focus-visible { outline: none; }
 .fpill:has(select:focus-visible) { outline: 2px solid var(--primary); outline-offset: 2px; }
-.fpill svg { pointer-events: none; color: var(--ink-muted); }
+.fpill :global(.kf-icon) { pointer-events: none; color: var(--ink-muted); }
 .tagChip {
   display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 6px 0 12px; border-radius: var(--r-pill);
   background: var(--tint-sky-bg); color: var(--tint-sky-fg); font-size: 13px; font-weight: 500;
 }
 .tagChip button { display: inline-grid; place-items: center; width: 22px; height: 22px; padding: 0; border: 0; border-radius: var(--r-pill); background: none; color: inherit; cursor: pointer; }
-@media (min-width: 640px) { .tagChip button:hover { background: rgb(11 92 153 / 0.12); } }
+@media (min-width: 640px) { .tagChip button:hover { background: var(--tint-hover); } }
 .types { margin-left: auto; }
 
 .results { display: flex; flex-direction: column; gap: 28px; }
@@ -36,8 +36,8 @@
 .groupHead { display: flex; align-items: center; gap: 10px; }
 .groupHead h2 { font-size: 22px; line-height: 1.25; }
 .headTile, .tile { display: inline-grid; place-items: center; flex: none; border: 1px solid var(--line); }
-.headTile { width: 24px; height: 24px; border-radius: 7px; }
-.tile { width: 36px; height: 36px; border-radius: 10px; }
+.headTile { width: 24px; height: 24px; border-radius: var(--r-row); }
+.tile { width: 36px; height: 36px; border-radius: var(--r-lg); }
 .tPAGE { background: var(--tint-mint-bg); color: var(--page-green); }
 .tSPACE { background: var(--tint-sky-bg); color: var(--tint-sky-fg); }
 .tTEAM { background: var(--tint-lavender-bg); color: var(--tint-lavender-fg); }
@@ -58,7 +58,7 @@
 .title { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 15px; font-weight: 600; color: var(--ink); text-decoration: none; }
 .title::after { content: ""; position: absolute; inset: 0; border-radius: inherit; }
 .title:focus-visible { outline: none; }
-.res mark { border-radius: 3px; padding: 0 1px; background: var(--mark); color: var(--ink); }
+.res mark { border-radius: var(--r-sm); padding: 0 1px; background: var(--mark); color: var(--ink); }
 .pill { flex: none; padding: 1px 8px; border-radius: var(--r-pill); font-size: 11px; font-weight: 600; line-height: 1.4; background: var(--pill-bg); color: var(--pill-ink); }
 .published { background: var(--published-bg); color: var(--published-ink); }
 .snip { font-size: 13.5px; line-height: 1.5; color: var(--ink-doc); overflow-wrap: anywhere; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; }

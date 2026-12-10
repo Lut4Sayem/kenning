@@ -9,10 +9,10 @@ export const kfTheme: Theme = {
     hovered: { text: 'var(--ink)', background: 'var(--surface-card-hover)' },
     selected: { text: 'var(--ink)', background: 'var(--callout)' },
     disabled: { text: 'var(--ink-muted)', background: 'var(--surface-card)' },
-    shadow: 'rgb(20 20 15 / 0.18)',
-    border: 'rgb(28 27 23 / 0.09)',
+    shadow: 'var(--scrim)',
+    border: 'var(--line)',
     sideMenu: 'var(--ink-muted)',
   },
-  borderRadius: 8,
+  borderRadius: 4,
   fontFamily: 'var(--font-sans)',
 }

@@ -8,7 +8,7 @@
 }
 .more {
   display: inline-grid; place-items: center; min-width: 24px; height: 24px; margin-left: -5px; padding: 0 4px;
-  border: 2px solid var(--canvas); border-radius: 999px; background: var(--surface-muted); color: var(--ink-label);
+  border: 2px solid var(--canvas); border-radius: var(--r-pill); background: var(--surface-muted); color: var(--ink-label);
   font-size: 11px; font-weight: 700; box-sizing: content-box;
 }
 .face { position: relative; display: inline-flex; padding: 0; border: 0; border-radius: 50%; background: none; cursor: pointer; }

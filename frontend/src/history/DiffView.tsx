@@ -7,6 +7,7 @@ import type { VersionAuthor } from '../api/versions'
 import { stateBlocks } from '../editor/docText'
 import { kfSchema } from '../editor/schema'
 import { kfTheme } from '../editor/theme'
+import EditorScheme from '../editor/EditorScheme'
 import { authorTint } from './authorColours'
 import { diffBlocks, type BlockMark } from './blockDiff'
 import s from './History.module.css'
@@ -47,7 +48,9 @@ function VersionDoc({ blocks, marks }: { blocks: ReturnType<typeof diffBlocks>['
   }, [editor, marks])
   return (
     <div ref={box} className={s.doc}>
-      <BlockNoteView editor={editor} editable={false} theme={kfTheme} sideMenu={false} formattingToolbar={false} slashMenu={false} linkToolbar={false} />
+      <EditorScheme>
+        <BlockNoteView editor={editor} editable={false} theme={kfTheme} sideMenu={false} formattingToolbar={false} slashMenu={false} linkToolbar={false} />
+      </EditorScheme>
     </div>
   )
 }
