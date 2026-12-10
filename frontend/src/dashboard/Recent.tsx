@@ -2,7 +2,6 @@ import { useQuery } from '@tanstack/react-query'
 import { Link } from 'react-router-dom'
 import { getRecent } from '../api/search'
 import { TopBar } from '../app/ShellSlots'
-import Icon from '../ui/Icon'
 import { groupByDay, locationOf } from './home'
 import s from './Home.module.css'
 import PageRow, { SkeletonRows } from './PageRow'
@@ -13,12 +12,12 @@ export default function Recent() {
   const groups = groupByDay(recent.data ?? [], (p) => p.openedAt)
 
   return (
-    <div className={s.wrap} data-bleed>
+    <div className={`${s.wrap} ${s.recentWrap}`} data-bleed>
       <TopBar>
-        <nav className={s.crumbs} aria-label="Breadcrumb"><span className={s.here}><Icon name="clock" />Recent</span></nav>
+        <nav className={s.crumbs} aria-label="Breadcrumb"><span className={s.here}>Recent</span></nav>
       </TopBar>
 
-      <div>
+      <div className={s.intro}>
         <h1 className={s.hello}>Recent</h1>
         <p className={s.sub}>Pages you opened lately.</p>
       </div>

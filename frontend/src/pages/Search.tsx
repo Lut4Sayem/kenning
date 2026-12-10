@@ -71,13 +71,13 @@ export default function Search() {
   return (
     <div className={s.wrap} data-bleed>
       <TopBar>
-        <nav className={s.crumbs} aria-label="Breadcrumb"><span className={s.here}><Icon name="search" />Search</span></nav>
+        <nav className={s.crumbs} aria-label="Breadcrumb"><span className={s.here}>Search</span></nav>
       </TopBar>
       <h1 className="sr-only">Search</h1>{/* QA-32: list views have no big title (DESIGN.md) */}
 
       <div className={s.controls}>
         <form role="search" className={s.big} onSubmit={(e) => { e.preventDefault(); set({ q: text.trim() }) }}>
-          <Icon name="search" size={18} />
+          <Icon name="search" size={20} />
           <input type="search" aria-label="Search" maxLength={200} value={text} onChange={(e) => setText(e.target.value)}
             placeholder="Search by title, text or tag" className={s.bigInput} />
           <kbd className={s.kbd} aria-hidden="true">Enter</kbd>
@@ -142,7 +142,6 @@ export default function Search() {
               return (
                 <section key={t} className={s.group} aria-labelledby={`g-${t}`}>
                   <div className={s.groupHead}>
-                    <span className={`${s.headTile} ${s[`t${t}`]}`} aria-hidden="true"><Icon name={ICON[t]} size={14} /></span>
                     <h2 id={`g-${t}`}>{LABEL[t]}</h2>
                     <span className={s.count}>{rows.length}</span>
                     {!type && rows.length > part.length && (
@@ -171,8 +170,8 @@ function Row({ hit, q }: { hit: SearchHit; q: string }) {
   return (
     <li className={s.res}>
       {hit.type === 'TEAM'
-        ? <span className={s.teamTile}><TeamTile name={title} size={36} /></span>
-        : <span className={`${s.tile} ${s[`t${hit.type}`]}`} aria-hidden="true"><Icon name={ICON[hit.type]} /></span>}
+        ? <span className={s.teamTile}><TeamTile name={title} size={20} /></span>
+        : <span className={`${s.tile} ${s[`t${hit.type}`]}`} aria-hidden="true"><Icon name={hit.nodeType === 'BOARD' ? 'presentation' : ICON[hit.type]} size={18} /></span>}
       <div className={s.body}>
         <span className={s.titleRow}>
           {/* The title link covers the whole row (::after); tag links sit above it. */}

@@ -133,11 +133,11 @@ function Palette({ onClose }: { onClose: () => void }) {
   const shows = (x: Scope) => scope === 'all' || scope === x
   const cap = <T,>(list: T[], x: Scope) => (scope === x ? list : list.slice(0, GROUP_MAX))
 
-  /** The coloured dot of a page; a board gets the board icon, in the same colour. */
+  /** Page or board symbol (Stitch: description / draw); a page colour tints it, none keeps --link (pages) or --accent (boards). */
   const mark = (type: 'PAGE' | 'BOARD' | null | undefined, color: string | null | undefined) =>
-    type === 'BOARD'
-      ? <span className={s.boardMark} data-board style={{ color: dotColour(color) }} aria-hidden="true"><Icon name="presentation" size={14} /></span>
-      : <span className={s.dot} style={{ background: dotColour(color) }} aria-hidden="true" />
+    <span className={s.kind} data-board={type === 'BOARD' || undefined} style={color ? { color: dotColour(color) } : undefined} aria-hidden="true">
+      <Icon name={type === 'BOARD' ? 'presentation' : 'file'} size={18} />
+    </span>
 
   function open(nodeId: string, type?: 'PAGE' | 'BOARD' | null) {
     onClose()
@@ -157,10 +157,8 @@ function Palette({ onClose }: { onClose: () => void }) {
     }
   }
 
-  const head = (icon: IconName, tint: string, name: string, n: number) => (
-    <span className={s.head}><span className={`${s.headTile} ${tint}`}><Icon name={icon} size={14} /></span>{name}<span className={s.count}>{n}</span></span>
-  )
-  const go = <span className={s.go} aria-hidden="true">Open<Icon name="enter" size={14} /></span>
+  const head = (name: string, n: number) => <span className={s.head}>{name}<span className={s.count}>{n}</span></span>
+  const go = <span className={s.go} aria-hidden="true">↵ Open</span>
   const nothing = term && !searching && counts[scope] === 0
 
   return (
@@ -168,7 +166,7 @@ function Palette({ onClose }: { onClose: () => void }) {
       onClick={(e) => { if (e.target === dialog.current) onClose() }} onCancel={(e) => e.preventDefault()}>
       <Command shouldFilter={false} label="Search pages and actions" className={s.cmd}>
         <div className={s.inputRow}>
-          <Icon name="search" size={18} />
+          <Icon name="search" size={20} className={s.searchIcon} />
           <Command.Input ref={input} value={q} onValueChange={setQ} placeholder="Search pages and actions" maxLength={200} autoFocus className={s.input} />
           <kbd className={s.kbd} aria-hidden="true">Esc</kbd>
         </div>
@@ -184,7 +182,7 @@ function Palette({ onClose }: { onClose: () => void }) {
           {term && searching && <p className={s.note} aria-live="polite">Searching…</p>}
           {nothing && <Command.Empty className={s.note}>Nothing matches “{term}”. Try a shorter word{scope !== 'all' ? ' or another filter' : ''}.</Command.Empty>}
           {shows('pages') && pages.length > 0 && (
-            <Command.Group heading={head('file', s.tMint, term ? 'Pages' : 'Recent', pages.length)} className={s.group}>
+            <Command.Group heading={head(term ? 'Pages' : 'Recent', pages.length)} className={s.group}>
               {cap(pages, 'pages').map((p) => (
                 <Command.Item key={p.id} value={`page-${p.id}`} onSelect={() => open(p.id, p.type)} className={s.item}>
                   {mark(p.type, p.color)}
@@ -196,7 +194,7 @@ function Palette({ onClose }: { onClose: () => void }) {
             </Command.Group>
           )}
           {shows('content') && inContent.length > 0 && (
-            <Command.Group heading={head('text-lines', s.tSky, 'Found inside pages', inContent.length)} className={s.group}>
+            <Command.Group heading={head('Found inside pages', inContent.length)} className={s.group}>
               {cap(inContent, 'content').map((h) => (
                 <Command.Item key={h.nodeId} value={`content-${h.nodeId}`} onSelect={() => open(h.nodeId!, h.nodeType)} className={s.item}>
                   {mark(h.nodeType, h.color)}
@@ -210,13 +208,13 @@ function Palette({ onClose }: { onClose: () => void }) {
             </Command.Group>
           )}
           {shows('actions') && actions.length > 0 && (
-            <Command.Group heading={head('zap', s.tGray, 'Actions', actions.length)} className={s.group}>
+            <Command.Group heading={head('Actions', actions.length)} className={s.group}>
               {actions.map((a) => (
                 <Command.Item key={a.id} value={`action-${a.id}`} className={s.item} onSelect={() => {
                   onClose()
                   Promise.resolve(a.run()).catch(() => toast('That did not work. Check your connection and try again.', 'error'))
                 }}>
-                  <span className={s.actTile} aria-hidden="true"><Icon name={a.icon} size={14} /></span>
+                  <span className={s.actTile} aria-hidden="true"><Icon name={a.icon} size={18} /></span>
                   <span className={s.title}>{a.label}</span>
                   {go}
                 </Command.Item>
