@@ -56,7 +56,7 @@ export default function TeamPages() {
   const groups = grouped ? groupBySpace(pages.data?.items ?? [], spaces) : [{ space: null, items: pages.data?.items ?? [] }]
 
   return (
-    <div>
+    <div className={s.page}>
       <div className={s.viewBar}>
         <div className={s.views} role="group" aria-label="View">
           {views.map(([id, label, change]) => (

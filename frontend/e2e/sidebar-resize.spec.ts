@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test'
 
-// The docked sidebar's right edge resizes it (200-420px, default 248), remembered across reloads; none in the phone drawer.
+// The docked sidebar's right edge resizes it (200-420px, default 256), remembered across reloads; none in the phone drawer.
 // Needs the full app on E2E_BASE_URL (default :8080) with Mongo behind it.
 async function logIn(page: Page) {
   const email = `resize-${Date.now()}-${Math.random().toString(36).slice(2, 8)}@example.test`
@@ -23,7 +23,7 @@ test('drag, limits, reload, double-click and arrow keys', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 })
   await logIn(page)
   const handle = page.getByRole('separator', { name: 'Resize sidebar' })
-  expect(await sidebarWidth(page)).toBe(248)
+  expect(await sidebarWidth(page)).toBe(256)
   await expect(handle).toHaveCSS('cursor', 'col-resize')
 
   await dragTo(page, 330)
@@ -37,15 +37,15 @@ test('drag, limits, reload, double-click and arrow keys', async ({ page }) => {
   expect(await sidebarWidth(page)).toBe(200)
 
   await handle.dblclick()
-  expect(await sidebarWidth(page)).toBe(248)
+  expect(await sidebarWidth(page)).toBe(256)
 
   await handle.focus()
   await page.keyboard.press('ArrowRight')
   await page.keyboard.press('ArrowRight')
-  expect(await sidebarWidth(page)).toBe(280)
-  await expect(handle).toHaveAttribute('aria-valuenow', '280')
+  expect(await sidebarWidth(page)).toBe(288)
+  await expect(handle).toHaveAttribute('aria-valuenow', '288')
   await page.keyboard.press('ArrowLeft')
-  expect(await sidebarWidth(page)).toBe(264)
+  expect(await sidebarWidth(page)).toBe(272)
 })
 
 test('the phone drawer has no resize handle', async ({ page }) => {

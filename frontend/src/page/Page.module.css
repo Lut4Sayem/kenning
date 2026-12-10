@@ -30,7 +30,6 @@
 @media (min-width: 640px) { .iconBtn:hover { background: var(--hover); color: var(--ink); } }
 .iconBtn[aria-pressed='true'] { background: var(--current); color: var(--link); }
 .publishedText { display: inline-flex; align-items: center; gap: 6px; font: var(--type-label-md); letter-spacing: var(--ls-label-md); color: var(--success-text); }
-.tag { display: inline-flex; align-items: center; gap: 6px; padding: 2px var(--space-2); border-radius: var(--r-pill); background: var(--pill-bg); color: var(--pill-ink); font: var(--type-label-sm); font-family: var(--font-mono); }
 
 /* The reading column (Stitch max-w-3xl): the same left edge for icon, title, properties and blocks */
 .column { max-width: var(--reading-max); margin: 0 auto; padding: var(--space-8) var(--space-8) 80px; }

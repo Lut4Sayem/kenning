@@ -33,8 +33,8 @@
 .toolbar button:hover { background: var(--surface-high); color: var(--ink); }
 .toolbar button[aria-pressed='true'] { color: var(--on-primary); background: var(--primary); }
 /* Sketch / Precise: a small segmented control between hairlines */
-.toolbar .styles { display: inline-flex; gap: 2px; margin: 0 var(--space-2); padding: 2px; border: 1px solid var(--line); border-radius: var(--r-row); background: var(--surface-muted); }
-.toolbar .styles button { min-height: 30px; padding: 0 var(--space-2); border-radius: var(--r-sm); }
+.toolbar .styles { display: inline-flex; align-self: stretch; gap: 2px; margin: 0 var(--space-2); padding: 0 2px; border: 1px solid var(--line); border-radius: var(--r-row); background: var(--surface-muted); }
+.toolbar .styles button { min-height: 34px; padding: 0 var(--space-2); border-radius: var(--r-sm); }
 .toolbar .styles button[aria-pressed='true'] { color: var(--ink); background: var(--surface-card); box-shadow: var(--shadow-1); }
 .hint {
   position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); margin: 0; max-width: calc(100% - 32px);

@@ -41,7 +41,9 @@
 .nodeAccent { border-color: var(--accent); }
 .nodeAccent :global(.kf-icon) { color: var(--accent); }
 .sticky { display: flex; flex-direction: column; gap: var(--space-1); padding: var(--space-2); border: 1px solid var(--cursor-amber); border-radius: var(--r-row); background: var(--surface-muted); }
-.stickyHead { display: flex; align-items: center; justify-content: space-between; font: var(--type-mono-sm); color: var(--cursor-amber); }
+.stickyHead { display: flex; align-items: center; justify-content: space-between; font: var(--type-mono-sm); color: var(--ink-label); }
+/* amber text failed 4.5:1 on the dark card; the label is ink-label and the amber stays on the edge and icon */
+.stickyHead :global(.kf-icon) { color: var(--cursor-amber); }
 .cursor { position: absolute; display: inline-flex; align-items: center; gap: 4px; pointer-events: none; }
 .cursor > span:last-child { padding: 2px var(--space-2); border-radius: var(--r-pill); font: var(--type-label-sm); font-family: var(--font-mono); }
 .cursorA { top: -8px; right: 48px; color: var(--accent); }

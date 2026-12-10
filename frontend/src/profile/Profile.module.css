@@ -13,7 +13,7 @@
   position: relative; flex: none; display: grid; place-items: center; width: 64px; height: 64px; border-radius: var(--r-pill);
   background: var(--accent-soft); color: var(--accent-ink); font: 700 22px/1 var(--font-title); box-shadow: 0 0 0 2px var(--surface-card), 0 0 0 4px var(--emerald);
 }
-.avatar img { width: 100%; height: 100%; border-radius: inherit; object-fit: cover; outline: 1px solid oklch(0 0 0 / 0.1); outline-offset: -1px; }
+.avatar img { width: 100%; height: 100%; border-radius: inherit; object-fit: cover; outline: 1px solid color-mix(in srgb, var(--ink) 10%, transparent); outline-offset: -1px; }
 .cam {
   position: absolute; right: -6px; bottom: -6px; display: grid; place-items: center; width: 28px; height: 28px; padding: 0;
   border: 2px solid var(--surface-card); border-radius: var(--r-pill); background: var(--primary); color: var(--on-primary); cursor: pointer;
