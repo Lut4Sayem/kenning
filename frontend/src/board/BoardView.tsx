@@ -4,7 +4,7 @@ import type { HocuspocusProvider } from '@hocuspocus/provider'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { lazy, Suspense, useEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
-import { Navigate, useNavigate, useParams } from 'react-router-dom'
+import { Navigate, useLocation, useNavigate, useParams } from 'react-router-dom'
 import { ApiError } from '../api/client'
 import { getNode, putPreview, type NodeDetail } from '../api/nodes'
 import { getMe, getMySpaces } from '../api/spaces'
@@ -22,12 +22,14 @@ import ps from '../page/Page.module.css'
 import pr from '../page/Presence.module.css'
 import Icon from '../ui/Icon'
 import { toast } from '../ui/Toast'
+import { useMedia } from '../ui/useMedia'
 import { ScreenSkeleton } from '../ui/States'
 import { ASSET_PATH } from './assetPath'
 import { addBengaliToSvg, bengaliDataUrl, registerBengaliFallback } from './bangla'
 import { createUndo, type BoardUndo } from './binding/undo'
 import { continueBoard } from './continueBoard'
 import FollowChip from './FollowChip'
+import PenHint from './PenHint'
 import SizeBar, { ContinuedChip } from './SizeBar'
 import { useFollow } from './follow'
 import { extractBoardText } from './extractBoardText'
@@ -134,6 +136,13 @@ function LiveBoard({ node, opened, user, notice: saveNotice, onDismiss, onReload
   const { following, follow, stop } = useFollow(api, awareness)
   const canSummon = node.access === 'EDIT' && collab.access !== 'VIEW'
   const navigate = useNavigate()
+  const phone = useMedia('(max-width: 639.98px)')
+  const location = useLocation()
+  // Back goes where the board was opened from: history, so that page's saved scroll comes back with it
+  const goBack = () => {
+    if ((location.state as { from?: string } | null)?.from) navigate(-1)
+    else navigate(node.parentId ? nodePath(node.parentId, 'PAGE') : '/app')
+  }
   const [continued, setContinued] = useState<{ id: string; title: string } | null>(null)
   const [continuing, setContinuing] = useState(false)
   const onContinue = async () => {
@@ -214,6 +223,7 @@ function LiveBoard({ node, opened, user, notice: saveNotice, onDismiss, onReload
   return (
     <div data-bleed className={s.board} data-board data-ready={synced ? 'true' : 'false'} data-live={live ?? undefined}>
       <TopBar>
+        <button type="button" className={ps.iconBtn} aria-label="Back" title="Back" onClick={goBack}><Icon name="arrow-right" className={s.back} /></button>
         <Breadcrumbs
           team={space?.teamId && space.teamName ? { id: space.teamId, name: space.teamName } : null}
           spaceName={space?.name}
@@ -224,12 +234,14 @@ function LiveBoard({ node, opened, user, notice: saveNotice, onDismiss, onReload
         <span className={ps.actions}>
           <span ref={setHead} />
           {node.access === 'VIEW' && <ReadOnlyTag label="View only" />}
-          {editable && (
-            <>
-              <button type="button" className={ps.iconBtn} aria-label="Undo" title="Undo (Ctrl+Z)" onClick={() => undo?.undo()}><Icon name="undo" /></button>
-              <button type="button" className={ps.iconBtn} aria-label="Redo" title="Redo (Ctrl+Shift+Z)" onClick={() => undo?.redo()}><Icon name="redo" /></button>
-            </>
-          )}
+          {editable && (phone
+            ? <UndoMenu onUndo={() => undo?.undo()} onRedo={() => undo?.redo()} />
+            : (
+              <>
+                <button type="button" className={ps.iconBtn} aria-label="Undo" title="Undo (Ctrl+Z)" onClick={() => undo?.undo()}><Icon name="undo" /></button>
+                <button type="button" className={ps.iconBtn} aria-label="Redo" title="Redo (Ctrl+Shift+Z)" onClick={() => undo?.redo()}><Icon name="redo" /></button>
+              </>
+            ))}
           {node.access === 'EDIT' && <PageMenu node={node} unsaved={unsaved} label="Board actions" />}
         </span>
       </TopBar>
@@ -260,8 +272,26 @@ function LiveBoard({ node, opened, user, notice: saveNotice, onDismiss, onReload
           </BoardCanvas>
         </Suspense>
       )}
+      {api && editable && <PenHint api={api} />}
       {live === '' && <p className={s.hint}>{EMPTY_HINT}</p>}
     </div>
+  )
+}
+
+/** Phones: Undo and Redo share one ⋯ so the crumb keeps its room. */
+function UndoMenu({ onUndo, onRedo }: { onUndo: () => void; onRedo: () => void }) {
+  const [open, setOpen] = useState(false)
+  const pick = (f: () => void) => () => { setOpen(false); f() }
+  return (
+    <span className={s.more}>
+      <button type="button" className={ps.iconBtn} aria-label="More board tools" aria-haspopup="menu" aria-expanded={open} onClick={() => setOpen((o) => !o)}><Icon name="more" /></button>
+      {open && (
+        <div className={s.moreList} role="menu" aria-label="More board tools">
+          <button type="button" role="menuitem" onClick={pick(onUndo)}>Undo</button>
+          <button type="button" role="menuitem" onClick={pick(onRedo)}>Redo</button>
+        </div>
+      )}
+    </span>
   )
 }
 
