@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { act, cleanup, render, screen, waitFor } from '@testing-library/react'
+import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { StrictMode } from 'react'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { afterEach, expect, it, vi } from 'vitest'
@@ -8,6 +8,7 @@ import { toBase64, fromBase64 } from '../editor/base64'
 import type { Pending } from '../editor/pendingStore'
 import type { BoardUndo } from './binding/undo'
 import { LOCAL } from './binding/undo'
+import { SlotsContext } from '../app/ShellSlots'
 import BoardView, { EMPTY_HINT } from './BoardView'
 import { ELEMENTS, EMPTY_BOARD_STATE } from './format'
 
@@ -166,4 +167,54 @@ it('readyOnlyOnceSynced', async () => { // tests draw after data-ready: before t
   provider.isSynced = false
   act(() => on.get('close')!())
   expect(board.getAttribute('data-ready')).toBe('false')
+})
+
+const phone = (on: boolean) => {
+  window.matchMedia = ((query: string) => ({ matches: on && query.includes('max-width: 639'), addEventListener: () => {}, removeEventListener: () => {} })) as unknown as typeof window.matchMedia
+}
+
+const topbar = document.body.appendChild(document.createElement('div')) // the shell's top bar slot
+const openedAt = (entries: Parameters<typeof MemoryRouter>[0]['initialEntries'], index: number) =>
+  render(
+    <QueryClientProvider client={new QueryClient()}>
+      <SlotsContext.Provider value={{ topbar, details: null, detailsOpen: false, setDetailsOpen: () => {} }}>
+        <MemoryRouter initialEntries={entries} initialIndex={index}>
+          <Routes>
+            <Route path="/b/:nodeId" element={<BoardView />} />
+            <Route path="/p/:id" element={<p>the page</p>} />
+            <Route path="/app" element={<p>home</p>} />
+          </Routes>
+        </MemoryRouter>
+      </SlotsContext.Provider>
+    </QueryClientProvider>,
+  )
+
+it('topBarCollapsesBelow640', async () => { // undo/redo share one ⋯ on phones; both stay one tap away
+  access.value = 'EDIT'
+  phone(true)
+  try {
+    openedAt(['/b/b1'], 0)
+    await screen.findByText('canvas')
+    fireEvent.click(await screen.findByRole('button', { name: 'More board tools' }))
+    expect(screen.queryByRole('button', { name: 'Undo' })).toBeNull()
+    expect(screen.getByRole('menuitem', { name: 'Undo' })).toBeTruthy()
+    expect(screen.getByRole('menuitem', { name: 'Redo' })).toBeTruthy()
+  } finally {
+    // @ts-expect-error jsdom has none: the other tests run without it
+    delete window.matchMedia
+  }
+  cleanup()
+  openedAt(['/b/b1'], 0)
+  expect(await screen.findByRole('button', { name: 'Undo' })).toBeTruthy()
+  expect(screen.queryByRole('button', { name: 'More board tools' })).toBeNull()
+})
+
+it('boardBackReturnsToFrom', async () => { // history back, so the page's saved scroll comes with it; no `from`: home
+  openedAt(['/p/x', { pathname: '/b/b1', state: { from: '/p/x' } }], 1)
+  fireEvent.click(await screen.findByRole('button', { name: 'Back' }))
+  expect(await screen.findByText('the page')).toBeTruthy()
+  cleanup()
+  openedAt(['/b/b1'], 0)
+  fireEvent.click(await screen.findByRole('button', { name: 'Back' }))
+  expect(await screen.findByText('home')).toBeTruthy()
 })

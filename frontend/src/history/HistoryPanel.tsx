@@ -19,6 +19,8 @@ export interface Viewing {
   canRestore: boolean
   /** 'previous': diff against the version before it; 'current': this version against the page as it is now. */
   against: 'previous' | 'current'
+  /** A board version: shown as a picture, never compared. */
+  board?: boolean
 }
 
 const SHOWN = 20 // DESIGN.md section 8: 20 versions, then "Load older versions"
@@ -35,9 +37,10 @@ function kind(v: VersionSummary): string {
   }
 }
 
-export default function HistoryPanel({ nodeId, canEdit, viewing, onView, getCurrentState, restoring, restoreError, onRestore, onClose, now }: {
+export default function HistoryPanel({ nodeId, canEdit, board = false, viewing, onView, getCurrentState, restoring, restoreError, onRestore, onClose, now }: {
   nodeId: string
   canEdit: boolean
+  board?: boolean
   viewing: Viewing | null
   onView: (v: Viewing | null) => void
   getCurrentState: () => string
@@ -71,9 +74,9 @@ export default function HistoryPanel({ nodeId, canEdit, viewing, onView, getCurr
   async function select(v: VersionSummary) {
     setError('')
     try {
-      const before = all[all.findIndex((x) => x.id === v.id) + 1] // the version before, even when the filter hides it
+      const before = board ? undefined : all[all.findIndex((x) => x.id === v.id) + 1] // the version before, even when the filter hides it
       const [cur, prev] = await Promise.all([getVersion(v.id), before ? getVersion(before.id) : Promise.resolve(null)])
-      onView({ version: v, number: number(v), previousNumber: before ? number(before) : null, state: cur.state, previousState: prev?.state ?? '', canRestore: canEdit, against: 'previous' })
+      onView({ version: v, number: number(v), previousNumber: before ? number(before) : null, state: cur.state, previousState: prev?.state ?? '', canRestore: canEdit, against: 'previous', board })
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Could not open this version')
     }
@@ -156,7 +159,7 @@ export default function HistoryPanel({ nodeId, canEdit, viewing, onView, getCurr
       <div className={s.listWrap}>
         {list.isPending && <div aria-hidden="true">{[0, 1, 2, 3].map((i) => <span key={i} className={s.skel} />)}</div>}
         {list.isError && <p role="alert" className={s.error}>Could not load the history. <button type="button" className={s.link} onClick={() => void list.refetch()}>Try again</button></p>}
-        {list.data && !shown.length && <p className={s.empty}>{namedOnly ? 'No named versions yet. Name the current version to find it here later.' : 'No versions yet. They appear as people edit this page.'}</p>}
+        {list.data && !shown.length && <p className={s.empty}>{namedOnly ? 'No named versions yet. Name the current version to find it here later.' : `No versions yet. They appear as people edit this ${board ? 'board' : 'page'}.`}</p>}
         {groups.map((g) => (
           <section key={g.label} aria-label={g.label}>
             <h3 className={s.day}>{g.label}</h3>
@@ -198,7 +201,7 @@ export default function HistoryPanel({ nodeId, canEdit, viewing, onView, getCurr
               <Icon name="history" />{restoring ? 'Restoring…' : 'Restore this version'}
             </button>
           )}
-          {viewing.against === 'previous' && <button type="button" className={s.compare} onClick={() => void compareWithCurrent()}>Compare with current</button>}
+          {viewing.against === 'previous' && !board && <button type="button" className={s.compare} onClick={() => void compareWithCurrent()}>Compare with current</button>}
         </div>
       )}
     </div>

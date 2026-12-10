@@ -133,6 +133,12 @@ function Palette({ onClose }: { onClose: () => void }) {
   const shows = (x: Scope) => scope === 'all' || scope === x
   const cap = <T,>(list: T[], x: Scope) => (scope === x ? list : list.slice(0, GROUP_MAX))
 
+  /** The coloured dot of a page; a board gets the board icon, in the same colour. */
+  const mark = (type: 'PAGE' | 'BOARD' | null | undefined, color: string | null | undefined) =>
+    type === 'BOARD'
+      ? <span className={s.boardMark} data-board style={{ color: dotColour(color) }} aria-hidden="true"><Icon name="presentation" size={14} /></span>
+      : <span className={s.dot} style={{ background: dotColour(color) }} aria-hidden="true" />
+
   function open(nodeId: string, type?: 'PAGE' | 'BOARD' | null) {
     onClose()
     nav(nodePath(nodeId, type))
@@ -181,7 +187,7 @@ function Palette({ onClose }: { onClose: () => void }) {
             <Command.Group heading={head('file', s.tMint, term ? 'Pages' : 'Recent', pages.length)} className={s.group}>
               {cap(pages, 'pages').map((p) => (
                 <Command.Item key={p.id} value={`page-${p.id}`} onSelect={() => open(p.id, p.type)} className={s.item}>
-                  <span className={s.dot} style={{ background: dotColour(p.color) }} aria-hidden="true" />
+                  {mark(p.type, p.color)}
                   <span className={s.title} title={p.title || 'Untitled'}>{markMatch(p.title || 'Untitled', term)}</span>
                   {p.place && <span className={s.chip}>{p.place}</span>}
                   {go}
@@ -193,7 +199,7 @@ function Palette({ onClose }: { onClose: () => void }) {
             <Command.Group heading={head('text-lines', s.tSky, 'Found inside pages', inContent.length)} className={s.group}>
               {cap(inContent, 'content').map((h) => (
                 <Command.Item key={h.nodeId} value={`content-${h.nodeId}`} onSelect={() => open(h.nodeId!, h.nodeType)} className={s.item}>
-                  <span className={s.dot} style={{ background: dotColour(h.color) }} aria-hidden="true" />
+                  {mark(h.nodeType, h.color)}
                   <span className={s.two}>
                     <span className={s.snip}>{h.snippetHtml ? <Snippet html={h.snippetHtml} /> : h.title || 'Untitled'}</span>
                     <span className={s.from}>in {h.title || 'Untitled'}</span>

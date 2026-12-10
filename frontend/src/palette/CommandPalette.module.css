@@ -39,6 +39,7 @@
 .item[data-selected='true'] { background: var(--callout); }
 .item mark { border-radius: 3px; padding: 0 1px; background: var(--mark); color: var(--ink); }
 .dot { flex: none; width: 8px; height: 8px; margin: 0 3px; border-radius: 3px; background: var(--page-gray); }
+.boardMark { flex: none; display: inline-flex; margin: 0 -1px; }
 .title { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .chip { flex: 0 1 auto; max-width: 45%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding: 2px 8px; border-radius: var(--r-pill); background: var(--surface-card-hover); font-size: 12px; color: var(--ink-muted); }
 .item[data-selected='true'] .chip { background: var(--canvas); }

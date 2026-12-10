@@ -177,6 +177,38 @@ class SearchServiceIT extends NodeIntegrationTest {
         assertEquals("PAGE", r.stream().filter(h -> h.nodeId().equals(p.id())).findFirst().orElseThrow().nodeType());
     }
 
+    private NodeDTO board(String title, String text) {
+        NodeDTO b = nodeService.create(space.getId(), new CreateNodeRequest(null, title, null, NodeType.BOARD));
+        if (text != null) store(b.id(), 0L, "AQID", text); // what collab sends for a board: its labels, joined
+        return b;
+    }
+
+    private SearchResultDTO boardHit(String q, String id) throws Exception {
+        return awaitHits(() -> pages(find(q)).stream().filter(h -> id.equals(h.nodeId())).toList()).get(0);
+    }
+
+    @Test
+    void boardTextSearchable() throws Exception {
+        NodeDTO b = board("Sketch", "Login flow\nApproval step");
+        SearchResultDTO hit = boardHit("approval", b.id());
+        assertEquals("BOARD", hit.nodeType());
+        assertTrue(hit.snippetHtml().contains("<mark>Approval</mark>"), hit.snippetHtml());
+    }
+
+    @Test
+    void boardTitleSearchable() throws Exception {
+        NodeDTO b = board("Kangaroo roadmap", null);
+        assertEquals("BOARD", boardHit("kangaroo", b.id()).nodeType());
+    }
+
+    @Test
+    void banglaBoardTextSearchable() throws Exception {
+        NodeDTO b = board("Bangla sketch", "আমাদের পরিকল্পনা");
+        SearchResultDTO hit = boardHit("পরিকল্পনা", b.id());
+        assertEquals("BOARD", hit.nodeType());
+        assertTrue(hit.snippetHtml().contains("<mark>পরিকল্পনা</mark>"), hit.snippetHtml());
+    }
+
     @Test
     void recentSaysBoard() {
         NodeDTO b = nodeService.create(space.getId(), new CreateNodeRequest(null, "Plan", null, NodeType.BOARD));

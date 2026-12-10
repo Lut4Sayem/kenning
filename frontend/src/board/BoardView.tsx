@@ -1,20 +1,23 @@
 // The board screen (`/app/b/:id`). Loaded lazily: only board routes pull in Excalidraw (BoardCanvas, lazier still).
 import type { ExcalidrawImperativeAPI } from '@excalidraw/excalidraw/types'
 import type { HocuspocusProvider } from '@hocuspocus/provider'
-import { useQuery, useQueryClient } from '@tanstack/react-query'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { lazy, Suspense, useEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
-import { Navigate, useNavigate, useParams } from 'react-router-dom'
+import { Navigate, useLocation, useNavigate, useParams } from 'react-router-dom'
 import { ApiError } from '../api/client'
 import { getNode, putPreview, type NodeDetail } from '../api/nodes'
 import { getMe, getMySpaces } from '../api/spaces'
+import { restoreVersion } from '../api/versions'
 import { nodePath } from '../app/nodePath'
-import { TopBar } from '../app/ShellSlots'
+import { DetailsPanel, TopBar, useShellSlots } from '../app/ShellSlots'
 import { openContent, RECOVERED_NOTICE, useAutosave, type Opened } from '../editor/autosave'
 import { TOO_MANY, useCollab } from '../editor/collab'
 import SaveIndicator, { ReadOnlyTag, SaveNotice } from '../editor/SaveIndicator'
 import { useEndSessionOnLeave } from '../editor/session'
 import { userColor } from '../editor/userColor'
+import HistoryPanel, { type Viewing } from '../history/HistoryPanel'
+import VersionBar from '../history/VersionBar'
 import Breadcrumbs from '../page/Breadcrumbs'
 import PageMenu from '../page/PageMenu'
 import Presence from '../page/Presence'
@@ -22,10 +25,14 @@ import ps from '../page/Page.module.css'
 import pr from '../page/Presence.module.css'
 import Icon from '../ui/Icon'
 import { toast } from '../ui/Toast'
+import { useMedia } from '../ui/useMedia'
 import { ScreenSkeleton } from '../ui/States'
+import { ASSET_PATH } from './assetPath'
+import { addBengaliToSvg, bengaliDataUrl, registerBengaliFallback } from './bangla'
 import { createUndo, type BoardUndo } from './binding/undo'
 import { continueBoard } from './continueBoard'
 import FollowChip from './FollowChip'
+import PenHint from './PenHint'
 import SizeBar, { ContinuedChip } from './SizeBar'
 import { useFollow } from './follow'
 import { extractBoardText } from './extractBoardText'
@@ -33,7 +40,10 @@ import { ELEMENTS } from './format'
 import { createPreviewJob } from './preview'
 import s from './Board.module.css'
 
-const BoardCanvas = lazy(() => import('./BoardCanvas'))
+// Bengali fonts load with the canvas: Excalidraw measures text once, at first render
+const BoardCanvas = lazy(() => Promise.all([import('./BoardCanvas'), registerBengaliFallback(ASSET_PATH)]).then(([m]) => m))
+
+const BoardVersionPreview = lazy(() => import('../history/BoardVersionPreview'))
 
 export const EMPTY_HINT = 'Draw with the pen, add shapes, or paste Mermaid code.'
 
@@ -131,6 +141,24 @@ function LiveBoard({ node, opened, user, notice: saveNotice, onDismiss, onReload
   const { following, follow, stop } = useFollow(api, awareness)
   const canSummon = node.access === 'EDIT' && collab.access !== 'VIEW'
   const navigate = useNavigate()
+  const phone = useMedia('(max-width: 639.98px)')
+  const { detailsOpen, setDetailsOpen } = useShellSlots()
+  useEffect(() => () => setDetailsOpen(false), [setDetailsOpen])
+  const [viewing, setViewing] = useState<Viewing | null>(null)
+  const restore = useMutation({
+    mutationFn: (id: string) => restoreVersion(id),
+    onSuccess: async () => {
+      setViewing(null)
+      await qc.invalidateQueries({ queryKey: ['versions', node.id] })
+      onReload() // the board comes back from the restored state
+    },
+  })
+  const location = useLocation()
+  // Back goes where the board was opened from: history, so that page's saved scroll comes back with it
+  const goBack = () => {
+    if ((location.state as { from?: string } | null)?.from) navigate(-1)
+    else navigate(node.parentId ? nodePath(node.parentId, 'PAGE') : '/app')
+  }
   const [continued, setContinued] = useState<{ id: string; title: string } | null>(null)
   const [continuing, setContinuing] = useState(false)
   const onContinue = async () => {
@@ -170,12 +198,15 @@ function LiveBoard({ node, opened, user, notice: saveNotice, onDismiss, onReload
       async (scale) => {
         const { exportToSvg } = await import('@excalidraw/excalidraw')
         const state = api.getAppState()
-        const svg = await exportToSvg(
-          api.getSceneElements(),
-          { exportBackground: true, viewBackgroundColor: state.viewBackgroundColor, exportScale: scale, exportWithDarkMode: false },
-          api.getFiles(),
-          { skipInliningFonts: scale < 1 ? true : undefined },
-        )
+        // the public export takes one object (the positional form is Excalidraw's internal one: it draws nothing here)
+        const svg = await exportToSvg({
+          elements: api.getSceneElements(),
+          appState: { exportBackground: true, viewBackgroundColor: state.viewBackgroundColor, exportScale: scale, exportWithDarkMode: false },
+          files: api.getFiles(),
+          skipInliningFonts: scale < 1 ? true : undefined,
+        })
+        const font = scale === 1 ? await bengaliDataUrl(ASSET_PATH).catch(() => null) : null
+        if (font) addBengaliToSvg(svg, font)
         return new XMLSerializer().serializeToString(svg)
       },
       (svg) => putPreview(node.id, svg),
@@ -209,6 +240,7 @@ function LiveBoard({ node, opened, user, notice: saveNotice, onDismiss, onReload
   return (
     <div data-bleed className={s.board} data-board data-ready={synced ? 'true' : 'false'} data-live={live ?? undefined}>
       <TopBar>
+        <button type="button" className={ps.iconBtn} aria-label="Back" title="Back" onClick={goBack}><Icon name="arrow-right" className={s.back} /></button>
         <Breadcrumbs
           team={space?.teamId && space.teamName ? { id: space.teamId, name: space.teamName } : null}
           spaceName={space?.name}
@@ -219,12 +251,16 @@ function LiveBoard({ node, opened, user, notice: saveNotice, onDismiss, onReload
         <span className={ps.actions}>
           <span ref={setHead} />
           {node.access === 'VIEW' && <ReadOnlyTag label="View only" />}
-          {editable && (
-            <>
-              <button type="button" className={ps.iconBtn} aria-label="Undo" title="Undo (Ctrl+Z)" onClick={() => undo?.undo()}><Icon name="undo" /></button>
-              <button type="button" className={ps.iconBtn} aria-label="Redo" title="Redo (Ctrl+Shift+Z)" onClick={() => undo?.redo()}><Icon name="redo" /></button>
-            </>
-          )}
+          <button type="button" className={ps.iconBtn} aria-label="Version history" title="Version history" aria-pressed={detailsOpen}
+            onClick={() => { setViewing(null); setDetailsOpen(!detailsOpen) }}><Icon name="history" /></button>
+          {editable && (phone
+            ? <UndoMenu onUndo={() => undo?.undo()} onRedo={() => undo?.redo()} />
+            : (
+              <>
+                <button type="button" className={ps.iconBtn} aria-label="Undo" title="Undo (Ctrl+Z)" onClick={() => undo?.undo()}><Icon name="undo" /></button>
+                <button type="button" className={ps.iconBtn} aria-label="Redo" title="Redo (Ctrl+Shift+Z)" onClick={() => undo?.redo()}><Icon name="redo" /></button>
+              </>
+            ))}
           {node.access === 'EDIT' && <PageMenu node={node} unsaved={unsaved} label="Board actions" />}
         </span>
       </TopBar>
@@ -255,8 +291,39 @@ function LiveBoard({ node, opened, user, notice: saveNotice, onDismiss, onReload
           </BoardCanvas>
         </Suspense>
       )}
+      {viewing && (
+        <div className={s.versionView}>
+          <VersionBar viewing={viewing} onBack={() => setViewing(null)} />
+          <Suspense fallback={<ScreenSkeleton label="Loading version" />}><BoardVersionPreview state={viewing.state} /></Suspense>
+        </div>
+      )}
+      {detailsOpen && (
+        <DetailsPanel>
+          <HistoryPanel nodeId={node.id} canEdit={canEdit} board viewing={viewing} onView={setViewing} getCurrentState={() => ''}
+            restoring={restore.isPending} restoreError={restore.error?.message ?? ''} onRestore={(id) => restore.mutate(id)}
+            onClose={() => { setViewing(null); setDetailsOpen(false) }} />
+        </DetailsPanel>
+      )}
+      {api && editable && <PenHint api={api} />}
       {live === '' && <p className={s.hint}>{EMPTY_HINT}</p>}
     </div>
+  )
+}
+
+/** Phones: Undo and Redo share one ⋯ so the crumb keeps its room. */
+function UndoMenu({ onUndo, onRedo }: { onUndo: () => void; onRedo: () => void }) {
+  const [open, setOpen] = useState(false)
+  const pick = (f: () => void) => () => { setOpen(false); f() }
+  return (
+    <span className={s.more}>
+      <button type="button" className={ps.iconBtn} aria-label="More board tools" aria-haspopup="menu" aria-expanded={open} onClick={() => setOpen((o) => !o)}><Icon name="more" /></button>
+      {open && (
+        <div className={s.moreList} role="menu" aria-label="More board tools">
+          <button type="button" role="menuitem" onClick={pick(onUndo)}>Undo</button>
+          <button type="button" role="menuitem" onClick={pick(onRedo)}>Redo</button>
+        </div>
+      )}
+    </span>
   )
 }
 

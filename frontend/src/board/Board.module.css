@@ -60,3 +60,18 @@
 }
 .size button:disabled { opacity: 0.6; cursor: default; }
 .follow a { font-weight: 600; color: var(--ink); }
+.penHint {
+  position: absolute; left: 50%; bottom: var(--space-4); transform: translateX(-50%); z-index: 5; display: flex; align-items: center; gap: var(--space-2);
+  margin: 0; padding: 4px 6px 4px var(--space-3); width: max-content; max-width: calc(100% - 16px); font-size: 13px; color: var(--ink);
+  background: var(--surface-card); border: 1px solid var(--line); border-radius: 999px;
+}
+.penHint button { min-height: 32px; padding: 0 var(--space-2); font: inherit; font-weight: 600; color: var(--ink); background: none; border: 0; border-radius: 999px; cursor: pointer; }
+.penHint button:hover, .penHint button:focus-visible { background: var(--hover); }
+/* the ⋯ that holds Undo/Redo on phones */
+.more { position: relative; }
+.moreList { position: absolute; right: 0; top: calc(100% + 4px); z-index: 20; display: flex; flex-direction: column; min-width: 140px; padding: 4px; background: var(--surface-card); border: 1px solid var(--line); border-radius: 8px; box-shadow: 0 4px 16px rgb(0 0 0 / 0.12); }
+.moreList button { min-height: 40px; padding: 0 var(--space-3); font: inherit; font-size: 14px; text-align: left; color: var(--ink); background: none; border: 0; border-radius: 6px; cursor: pointer; }
+.moreList button:hover, .moreList button:focus-visible { background: var(--hover); }
+.back { transform: scaleX(-1); }
+/* A saved version drawn over the canvas (the canvas stays mounted underneath, so no work is lost) */
+.versionView { position: absolute; inset: 0; z-index: 6; display: flex; flex-direction: column; background: var(--surface-card); }

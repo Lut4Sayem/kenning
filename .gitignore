@@ -38,7 +38,7 @@ Docs/screenshots/
 Docs/design/
 
 # copied from node_modules by frontend/scripts/copy-excalidraw-assets.mjs
-frontend/public/excalidraw-assets/
+frontend/public/excalidraw-assets/fonts/
 
 
 # Scratch paste fixtures for collab board testing

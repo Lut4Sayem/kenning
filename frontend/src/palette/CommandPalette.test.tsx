@@ -111,12 +111,14 @@ describe('command palette', () => {
     expect(await screen.findByText('board b1')).toBeTruthy()
   })
 
-  it('searchHitBoardOpensBoardRoute', async () => {
+  it('boardHitOpensBoardRoute', async () => {
     api.searchAll.mockResolvedValue([{ ...hit('b2', 'Sprint board'), nodeType: 'BOARD' }])
     setup()
     await userEvent.keyboard('{Control>}k{/Control}')
     await userEvent.keyboard('sprint')
-    await userEvent.click(await screen.findByRole('option', { name: /Sprint board/ }))
+    const row = await screen.findByRole('option', { name: /Sprint board/ })
+    expect(row.querySelector('[data-board]')).toBeTruthy() // the board icon, not a page dot
+    await userEvent.click(row)
     expect(await screen.findByText('board b2')).toBeTruthy()
   })
 
