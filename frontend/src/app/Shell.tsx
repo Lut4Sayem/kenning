@@ -3,7 +3,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
 import { Link, Outlet, useLocation } from 'react-router-dom'
 import { getMe } from '../api/spaces'
-import mark from '../assets/brand/kenning-mark-small.svg'
+import mark from '../assets/brand/kenning-mark-cobalt.svg'
 import { useSendPendingWhenOnline } from '../editor/sendWhenOnline'
 import CommandPalette from '../palette/CommandPalette'
 import Sidebar from '../tree/Sidebar'
@@ -17,7 +17,7 @@ const PHONE = '(max-width: 639.98px)'
 const NARROW = '(max-width: 1023.98px)'
 
 // The docked sidebar's width: drag its right edge, arrows step 16px, double-click resets. Remembered per browser.
-const WIDTH_KEY = 'kf.sidebar.width', MIN_W = 200, MAX_W = 420, DEFAULT_W = 248
+const WIDTH_KEY = 'kf.sidebar.width', MIN_W = 200, MAX_W = 420, DEFAULT_W = 256
 const clampW = (w: number) => Math.min(MAX_W, Math.max(MIN_W, Math.round(w)))
 function loadWidth() {
   try {
@@ -118,7 +118,7 @@ export default function Shell() {
           onKeyDown={phone && drawer ? (e) => { if (e.key === 'Escape' && !(e.target as Element).closest('[role="menu"]')) closeDrawer() } : undefined}
         >
           {phone && drawer && (
-            <button type="button" className={s.drawerClose} aria-label="Close navigation" onClick={closeDrawer}><Icon name="close" /></button>
+            <button type="button" className={s.drawerClose} aria-label="Close navigation" onClick={closeDrawer}><Icon name="close" size={18} /></button>
           )}
           <Sidebar onSearch={() => { if (phone) setDrawer(false); show() }} />
           {!phone && sidebarVisible && (
@@ -147,7 +147,7 @@ export default function Shell() {
                 aria-label={phone ? 'Open navigation' : sidebarVisible ? 'Hide sidebar' : 'Show sidebar'}
                 aria-controls="kf-sidebar" aria-expanded={sidebarVisible}
               >
-                <Icon name="menu" />
+                <Icon name="menu" size={20} />
               </button>
             )}
             {phone && <Link to="/" className={s.brand} aria-label="Kenning home"><img src={mark} alt="" width={24} height={24} /></Link>}

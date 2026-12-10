@@ -41,7 +41,7 @@
 
   /* Layout (Stitch: sidebar w-64, top bar h-14) */
   --sidebar-width: 256px;
-  --details-width: 288px;
+  --details-width: 320px;
   --topbar-height: 56px;
   --panel-inset: 0px;
   --content-max: 1080px;
@@ -51,6 +51,7 @@
   --cursor-amber: #b45309; --cursor-rose: #e11d48; --cursor-violet: #7c3aed; --cursor-cyan: #0e7490;
   --cursor-emerald: #047857; --cursor-cobalt: #1d2de1;
   --on-color: #ffffff;
+  --emerald: #00a878; /* emerald-accent: presence rings, never text */
   --cursor-a: var(--cursor-rose); --cursor-b: var(--cursor-violet);
 }
 
@@ -103,7 +104,9 @@
   --danger: #ba1a1a; --danger-soft: #ffdad6; --danger-tile: #ffdad6; --danger-line: rgb(186 26 26 / 0.3);
   --mark: #78fac3;
   --strike: rgb(23 29 28 / 0.35);
-  --scrim: rgb(23 29 28 / 0.32);
+  --scrim: rgb(15 21 20 / 0.5);           /* dark-surface/50 */
+  --topbar-bg: #ffffff;                    /* container-lowest */
+  --shadow-drawer: 0 25px 50px -12px rgb(0 0 0 / 0.25);
   --focus-glow: rgb(0 17 183 / 0.2);
 
   /* Depth: Stitch is flat; borders do the work. Popovers and dialogs keep one soft lift. */
@@ -172,7 +175,9 @@
   --danger: #ffb4ab; --danger-soft: #93000a; --danger-tile: #690005; --danger-line: rgb(255 180 171 / 0.3);
   --mark: #005138;
   --strike: rgb(222 228 226 / 0.35);
-  --scrim: rgb(9 15 14 / 0.6);
+  --scrim: rgb(15 21 20 / 0.5);
+  --topbar-bg: #171d1c;                    /* container-low */
+  --shadow-drawer: 0 25px 50px -12px rgb(0 0 0 / 0.5);
   --focus-glow: rgb(189 194 255 / 0.25);
 
   --shadow-1: 0 1px 2px rgb(0 0 0 / 0.3);

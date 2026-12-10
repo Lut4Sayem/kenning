@@ -56,7 +56,7 @@ describe('Sidebar', () => {
     renderSidebar()
     const home = await screen.findByRole('link', { name: 'Kenning home' })
     expect(home.getAttribute('href')).toBe('/')
-    expect(screen.getByRole('navigation').firstElementChild).toBe(home) // above the account switcher
+    expect(screen.getByRole('navigation').firstElementChild?.firstElementChild).toBe(home) // first thing in the sidebar
   })
 
   it('searchButtonIsNamedSearchWithTheShortcutAsAHint', async () => {

@@ -1,5 +1,5 @@
 // Material Symbols Outlined (the Stitch icon set): Kenning names -> symbol names. The font loads in index.html with only
-// these glyphs (icon_names=, kept in alphabetical order); add a name there when you add one here.
+// these glyphs (icon_names=, alphabetical): after adding one here run `node scripts/icon-names.mjs` (Icon.test.ts checks it).
 // The glyph is drawn by ::before from data-icon (base.css), so it never shows up in text content. Decorative: buttons carry the label.
 const GLYPHS = {
   'chevron-down': 'expand_more',
@@ -59,6 +59,9 @@ const GLYPHS = {
   line: 'horizontal_rule',
   text: 'title',
   sticky: 'sticky_note_2',
+  sun: 'light_mode',
+  moon: 'dark_mode',
+  monitor: 'desktop_windows',
 } as const
 
 export type IconName = keyof typeof GLYPHS

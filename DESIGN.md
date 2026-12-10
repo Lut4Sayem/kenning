@@ -137,31 +137,29 @@ Rules: sentence case. Headings use `text-wrap: balance`. Counts use `font-varian
 
 ## 4. Layout and the app shell
 
+Stitch `3_4._app_shell_page_view_desktop` and `15a._mobile_sidebar_drawer_390px`.
+
 ```
-┌ ground #efefec ───────────────────────────────────────────────────────────┐
-│ Sidebar 248   │ ┌ page panel (white, radius 10) ────────────┐ │ Details 288 │
-│ (on ground)   │ │ top bar 48                                │ │ (on ground, │
-│               │ │ ─ content: 740 reading / 1080 overview ─   │ │  optional)  │
-│               │ └──────────────────────────────────────────┘ │             │
-└───────────────────────────────────────────────────────────────────────────┘
+┌ sidebar 256 (--ground, 1px --line right edge) ┬ top bar 56 (--topbar-bg, 1px --line bottom) ────────┬ details 320 ┐
+│ brand + New · search · Home, Recent            │ main (--canvas; the page view is --surface-card)     │ (--ground,  │
+│ ── YOUR TEAMS (mono label) · teams/spaces/tree │                                                      │  1px left   │
+│ PRIVATE · tree                                 │                                                      │  edge)      │
+│ ── Trash · account button                      │                                                      │             │
+└────────────────────────────────────────────────┴──────────────────────────────────────────────────────┴─────────────┘
 ```
 
-- **Page panel:** white, radius 10px, inset 8px from the window on top, right and bottom, a 1px `--line` hairline edge (`box-shadow: 0 0 0 1px var(--line)`), no drop shadow.
-- **Left sidebar** (248px, on ground, no border), top to bottom:
-  0. Brand: the small Kenning mark (20px) + the live-text wordmark "kenning" (Outfit 600, lowercase); links to Home ("Kenning home"). On phones the top bar shows the mark alone at 24px in a 44px tap target, also linking to Home.
-  1. Workspace switcher + New icon button (a menu: Page · Board, created in Private)
-  2. Search field (opens Ctrl+K): white, 1px `--line` border, radius 6, no shadow
-  3. Home · Inbox (count badge) · Recent · Bookmarks
-  4. Favourites
-  5. Your teams: team row (initial on a tint) → spaces → page tree
-  6. Private
-  7. (space) Trash (opens a picker: each team's trash, or Private) · you + Help. Separated by space, no line. No Settings: the app has no settings screen; Profile is in the account menu.
-  Rows are 32px, radius 6px. Active row: `--hover` background, no shadow. Group labels have 16px above them. Hovering a tree row shows `…` and `+` on the right. A space row's `+` opens the same Page · Board menu.
-- **Top bar** (48px, inside the panel, bottom line `--line`): breadcrumbs left; right side in this order: save state, avatars of people here, icon buttons (history, bookmark), the one primary button, `…`, then the details-panel toggle (last, far right). No Share button in Release 1a (sharing is 1b).
-- **Team sub-navigation:** on team screens a slim row (44px) under the top bar: Overview · Pages · Members · Requests (count) · Trash. Active tab = `--surface-card-hover` pill. Only Overview repeats the team name as a big title.
-- **Right details panel** (288px, on ground, outside the white panel, no border). Opens and closes from the top-bar toggle and its own close button; remembers its state per screen. Holds members, activity, version history. Section heads are `caption` muted with a link on the right ("Manage", "View all").
-- **Content widths:** reading pages 740px (40px from the top); overview screens 1080px (Home 1040px). Page padding 40px, 32px from the top on Home and team screens.
-- **Spacing:** 4px base. Use 4, 8, 12, 16, 20, 24, 32, 40, 56, 64. Tight inside a group (4–8), generous between groups (24–40).
+- **Sidebar** (256px default, resizable 200–420, 16px padding), top to bottom:
+  0. Brand row: the cobalt Kenning mark (24px) + "Kenning" (`title-md`), links to Home ("Kenning home"); the New icon button (Page · Board, created in Private) on the right.
+  1. Search trigger (opens Ctrl+K): `--surface-card`, 1px `--line`, radius 4, `body-sm`, a mono `Ctrl K` key on `--surface-muted`; hover border `--link`.
+  2. Home · Recent: 18px icon + `label-lg`, `--ink-label`; hover `--hover` + `--ink`; current `--current` + `--link`.
+  3. "Your teams" (after a hairline) and "Private": section labels in Space Mono `label-sm`, uppercase, `--ink-muted`.
+     Team row (initial tile) → space rows (folder icon in `--link`) → page tree. Rows are 30px, radius 4, `body-md`; the current page row is `--current` with `--link` text in `label-md`.
+     Page rows show a 16px page icon (board icon for boards) tinted with the page colour. Row actions (+, …, grip) are 20px with 14px icons and appear on hover/focus.
+  4. Footer (hairline above): Trash, then the account button (bordered card: round avatar with an emerald ring, name, chevron). Its menu opens upwards: Profile · Theme (Light / Dark / System) · Log out.
+- **Top bar** (56px, 24px side padding): breadcrumbs left (`body-sm` `--ink-label`, chevron separators, current crumb `label-lg` `--ink`); actions right.
+- **Right details panel** (320px, `--ground`, 1px `--line` left edge). Opens and closes from the top bar; remembers its state per screen.
+- **Mobile drawer** (under 640px): 288px, `--ground`, `--shadow-drawer`, `--scrim` behind, 32px close button top-right.
+- **Content widths:** reading pages 740px; overview screens 1080px. Spacing: 4px base (4, 8, 16, 24, 32, 48).
 
 ## 5. Shapes and depth
 

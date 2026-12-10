@@ -1,34 +1,34 @@
-.shell { display: grid; overflow: hidden; grid-template-columns: var(--sidebar-width) minmax(0, 1fr) auto; height: 100dvh; background: var(--ground); }
+/* App shell (Stitch 3/4 + 15a): sidebar on the ground with a hairline edge, a 56px top bar, main area, optional right panel. */
+.shell { display: grid; overflow: hidden; grid-template-columns: var(--sidebar-width) minmax(0, 1fr) auto; height: 100dvh; background: var(--canvas); }
 .shell[data-sidebar='hidden'], .shell[data-sidebar='drawer'] { grid-template-columns: minmax(0, 1fr) auto; }
 .shell[data-sidebar='hidden'] .sidebarCol { display: none; }
-.shell:not([data-sidebar='shown']) .panel { margin-left: var(--panel-inset); }
-.sidebarCol { position: relative; min-height: 0; overflow: hidden; }
+.sidebarCol { position: relative; min-height: 0; overflow: hidden; background: var(--ground); border-right: 1px solid var(--line); }
 .resize { position: absolute; z-index: 5; top: 0; right: 0; bottom: 0; width: 6px; cursor: col-resize; touch-action: none; }
 .resize:hover, .resize:focus-visible { background: var(--line); }
 .resize:focus-visible { outline-offset: -2px; }
-.panel {
-  display: flex; flex-direction: column; min-width: 0; min-height: 0;
-  margin: var(--panel-inset) var(--panel-inset) var(--panel-inset) 0;
-  background: var(--canvas); border-radius: var(--r-panel); box-shadow: 0 0 0 1px var(--line); overflow: hidden;
-}
+.panel { display: flex; flex-direction: column; min-width: 0; min-height: 0; background: var(--canvas); overflow: hidden; }
 .topbar {
-  flex: none; display: flex; align-items: center; gap: var(--space-2); height: var(--topbar-height);
-  padding: 0 14px 0 var(--space-5); border-bottom: 1px solid var(--line); font-size: 13px;
+  flex: none; display: flex; align-items: center; gap: var(--space-4); height: var(--topbar-height);
+  padding: 0 var(--space-6); border-bottom: 1px solid var(--line); background: var(--topbar-bg); font: var(--type-body-sm);
 }
 .topbar:has(.slot:empty):not(:has(.menuBtn)) { display: none; }
 .slot { flex: 1; min-width: 0; height: 100%; display: flex; align-items: center; gap: var(--space-2); }
 .slot:empty { display: none; }
 .menuBtn {
-  flex: none; display: grid; place-items: center; width: 28px; height: 28px; margin-left: -6px; padding: 0; border: 0;
-  border-radius: var(--r-row); background: none; color: var(--ink-muted); cursor: pointer;
+  flex: none; display: grid; place-items: center; width: 32px; height: 32px; margin-left: -6px; padding: 0; border: 0;
+  border-radius: var(--r-row); background: none; color: var(--ink-label); cursor: pointer; font-size: 20px;
+  transition: background-color var(--dur-fast) var(--ease-state), color var(--dur-fast) var(--ease-state);
 }
 @media (min-width: 640px) { .menuBtn:hover { background: var(--hover); color: var(--ink); } }
 .main { flex: 1; min-height: 0; overflow-y: auto; padding: var(--space-8) var(--space-10); container-type: inline-size; } /* screens can adapt to the room they really have (details panel open or not) */
 .main:has([data-bleed]) { padding: 0; } /* Home and Recent bring their own column padding */
-.details { width: var(--details-width); min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: var(--space-4); }
+.details {
+  width: var(--details-width); min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: var(--space-4);
+  background: var(--ground); border-left: 1px solid var(--line);
+}
 .skip {
   position: absolute; left: var(--space-3); top: var(--space-3); z-index: 100; padding: var(--space-2) var(--space-4);
-  border-radius: var(--r-pill); background: var(--primary); color: var(--on-primary); text-decoration: none; font-weight: 500;
+  border-radius: var(--r-row); background: var(--primary); color: var(--on-primary); text-decoration: none; font: var(--type-label-lg);
   transform: translateY(-200%);
 }
 .skip:focus { transform: none; }
@@ -38,23 +38,23 @@
 
 /* 640-1023: the details panel floats over the page instead of squeezing it. */
 @media (max-width: 1023.98px) {
-  .details { position: fixed; z-index: 40; top: 0; right: 0; bottom: 0; background: var(--ground); box-shadow: var(--shadow-3); }
+  .details { position: fixed; z-index: 40; top: 0; right: 0; bottom: 0; box-shadow: var(--shadow-3); }
 }
-/* Under 640: the sidebar is a drawer, the details panel a full-screen sheet (DESIGN.md section 10). */
+/* Under 640: the sidebar is a drawer (w-72), the details panel a full-screen sheet (DESIGN.md section 10). */
 @media (max-width: 639.98px) {
   .main { padding: var(--space-6) var(--space-4); }
   .topbar { padding: 0 var(--space-2) 0 var(--space-3); }
   .menuBtn { margin-left: 0; }
   .shell[data-sidebar='drawer'] .sidebarCol {
-    position: fixed; z-index: 70; top: 0; bottom: 0; left: 0; width: min(300px, calc(100vw - 48px));
-    background: var(--ground); box-shadow: var(--shadow-3); animation: slide var(--dur) var(--ease-out);
+    position: fixed; z-index: 70; top: 0; bottom: 0; left: 0; width: min(288px, calc(100vw - 48px));
+    box-shadow: var(--shadow-drawer); animation: slide var(--dur) var(--ease-out);
   }
   .drawerClose {
-    position: absolute; z-index: 1; top: 10px; right: 8px; display: grid; place-items: center; width: 32px; height: 32px; padding: 0; border: 0;
-    border-radius: var(--r-row); background: var(--canvas); box-shadow: var(--shadow-1); color: var(--ink); cursor: pointer;
+    position: absolute; z-index: 1; top: 12px; right: 12px; display: grid; place-items: center; width: 32px; height: 32px; padding: 0; border: 0;
+    border-radius: var(--r-row); background: none; color: var(--ink-muted); font-size: 18px; cursor: pointer;
   }
   .shell[data-sidebar='drawer'] .sidebarCol nav > :first-child { margin-right: 40px; } /* room for the close button */
-  .details { left: 0; width: auto; box-shadow: none; z-index: 70; padding: var(--space-4); }
+  .details { left: 0; width: auto; box-shadow: none; border-left: 0; z-index: 70; padding: var(--space-4); }
 }
 @media (max-width: 639.98px) {
   .menuBtn, .drawerClose { width: 40px; height: 40px; }
