@@ -193,6 +193,10 @@ VM setup, secrets, backups and the optional demo account are covered in [`deploy
 - Sign in with Google.
 - v2 ideas: an inbox for mentions and replies, sharing a page by link, page templates, invites by email, and more whiteboard tools such as frames and connectors.
 
+## License
+
+MIT, see [LICENSE](LICENSE). Third-party material (the Noto Sans Bengali font) keeps its own licence, listed in [NOTICE](NOTICE).
+
 ## Author
 
 **MD. LUTFUR RAHMAN** ([@Lut4Sayem](https://github.com/Lut4Sayem)), BRAC University.
