@@ -12,7 +12,7 @@ export default defineConfig({
   // the touch project runs only the touch specs; everything else runs once, with a mouse
   projects: [
     { name: 'chromium', testIgnore: /-touch\.spec/ },
-    { name: 'touch', testMatch: /-touch\.spec/, use: { ...devices['Desktop Chrome'], hasTouch: true, viewport: { width: 900, height: 800 } } },
+    { name: 'touch', testMatch: /-touch\.spec/, use: { ...devices['Desktop Chrome'], hasTouch: true, viewport: { width: 1280, height: 800 } } },
   ],
   webServer: process.env.CI
     ? undefined

@@ -45,8 +45,12 @@ for (const width of [1280, 1024, 768, 375]) {
     for (const required of [others[0], others[1], others[3]]) await expect(required.first()).toBeVisible() // so the loop above cannot skip them
 
     // one undo/redo set (the top bar's); Excalidraw's own are hidden
-    await expect(page.getByRole('button', { name: 'Undo' }).locator('visible=true')).toHaveCount(1)
-    await expect(page.getByRole('button', { name: 'Redo' }).locator('visible=true')).toHaveCount(1)
+    // (below 640px they sit in the top bar's ⋯ menu)
+    const phone = width < 640
+    if (phone) await page.getByRole('button', { name: 'More board tools' }).click()
+    const kind = phone ? 'menuitem' : 'button'
+    await expect(page.getByRole(kind, { name: 'Undo' }).locator('visible=true')).toHaveCount(1)
+    await expect(page.getByRole(kind, { name: 'Redo' }).locator('visible=true')).toHaveCount(1)
 
     await chip(page).getByRole('button', { name: 'Stop' }).click() // fails if something covers it
     await expect(chip(page)).toHaveCount(0)

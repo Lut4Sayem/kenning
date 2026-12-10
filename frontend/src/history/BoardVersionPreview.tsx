@@ -17,7 +17,7 @@ export default function BoardVersionPreview({ state }: { state: string }) {
       const elements = [...doc.getMap(ELEMENTS).values()].filter((e) => !(e as { isDeleted?: boolean }).isDeleted)
       doc.destroy()
       const { exportToSvg } = await import('@excalidraw/excalidraw')
-      const svg = await exportToSvg(elements as never, { exportBackground: true, exportWithDarkMode: false }, {})
+      const svg = await exportToSvg({ elements: elements as never, appState: { exportBackground: true, exportWithDarkMode: false }, files: {} })
       if (live && box.current) box.current.replaceChildren(svg)
     })().catch(() => live && setFailed(true))
     return () => { live = false }

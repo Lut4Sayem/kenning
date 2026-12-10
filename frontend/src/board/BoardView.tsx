@@ -198,12 +198,13 @@ function LiveBoard({ node, opened, user, notice: saveNotice, onDismiss, onReload
       async (scale) => {
         const { exportToSvg } = await import('@excalidraw/excalidraw')
         const state = api.getAppState()
-        const svg = await exportToSvg(
-          api.getSceneElements(),
-          { exportBackground: true, viewBackgroundColor: state.viewBackgroundColor, exportScale: scale, exportWithDarkMode: false },
-          api.getFiles(),
-          { skipInliningFonts: scale < 1 ? true : undefined },
-        )
+        // the public export takes one object (the positional form is Excalidraw's internal one: it draws nothing here)
+        const svg = await exportToSvg({
+          elements: api.getSceneElements(),
+          appState: { exportBackground: true, viewBackgroundColor: state.viewBackgroundColor, exportScale: scale, exportWithDarkMode: false },
+          files: api.getFiles(),
+          skipInliningFonts: scale < 1 ? true : undefined,
+        })
         const font = scale === 1 ? await bengaliDataUrl(ASSET_PATH).catch(() => null) : null
         if (font) addBengaliToSvg(svg, font)
         return new XMLSerializer().serializeToString(svg)

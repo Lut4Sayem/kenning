@@ -20,6 +20,6 @@ it('boardVersionRendersPreview', async () => { // the saved state becomes elemen
   })
   const { container } = render(<BoardVersionPreview state={toBase64(Y.encodeStateAsUpdate(doc))} />)
   await waitFor(() => expect(container.querySelector('svg[data-drawn]')).toBeTruthy())
-  expect(exportToSvg.mock.calls[0][0]).toEqual([{ id: 'a', type: 'rectangle', isDeleted: false }])
+  expect(exportToSvg.mock.calls[0][0].elements).toEqual([{ id: 'a', type: 'rectangle', isDeleted: false }])
   expect(screen.getByRole('img', { name: /as it was/ })).toBeTruthy()
 })

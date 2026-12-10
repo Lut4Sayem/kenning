@@ -17,9 +17,8 @@ test('bangla text renders and exports', async ({ browser }) => {
   await page.goto(`/app/b/${node.id}`)
   await expect(board(page)).toHaveAttribute('data-ready', 'true')
   // the subset is loaded before the canvas draws, for both of Excalidraw's text families
-  for (const family of ['Excalifont', 'Nunito']) {
-    expect(await page.evaluate(([f, t]) => document.fonts.check(`20px ${f}`, t), [family, words])).toBe(true)
-  }
+  const loaded = await page.evaluate(() => [...document.fonts].filter((f) => f.unicodeRange.includes('980') && /Excalifont|Nunito/.test(f.family)).map((f) => `${f.family.replace(/"/g, '')}:${f.status}`).sort())
+  expect(loaded).toEqual(['Excalifont:loaded', 'Nunito:loaded'])
 
   await page.getByRole('button', { name: 'Text', exact: true }).click()
   await page.locator('.excalidraw canvas.interactive').click({ position: { x: 600, y: 300 } })
