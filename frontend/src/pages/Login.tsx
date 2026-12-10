@@ -55,7 +55,7 @@ export default function Login() {
     >
       <form onSubmit={submit} noValidate>
         <FormError message={formError} />
-        <Field id="email" label="Email" type="email" autoComplete="email" placeholder="you@example.com" value={email} error={errors.email} onChange={(e) => setEmail(e.target.value)} />
+        <Field id="email" label="Email" icon="mail" type="email" autoComplete="email" placeholder="you@example.com" value={email} error={errors.email} onChange={(e) => setEmail(e.target.value)} />
         <PasswordField id="password" label="Password" autoComplete="current-password" placeholder="Your password" value={password} error={errors.password} onChange={setPassword} />
         <SubmitButton busy={busy} label="Log in" busyLabel="Logging in…" />
       </form>

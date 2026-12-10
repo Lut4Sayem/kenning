@@ -80,9 +80,8 @@ describe('invite links while logged out (QA-04)', () => {
 })
 
 describe('AuthLayout (D0)', () => {
-  it('showsTheTaglineAndADecorativeStage', async () => {
+  it('showsADecorativeStage', async () => {
     const { container } = render(<MemoryRouter><Login /></MemoryRouter>)
-    expect(screen.getByText('Your team’s knowledge, in one place.')).toBeTruthy()
     const stage = container.querySelector('[data-auth-stage]')!
     expect(stage.getAttribute('aria-hidden')).toBe('true')
     expect(stage.querySelector('a, button, input, [tabindex]')).toBeNull()

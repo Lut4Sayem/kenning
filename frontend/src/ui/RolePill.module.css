@@ -1,4 +1,5 @@
-.pill { display: inline-block; padding: 1px 8px; border-radius: var(--r-pill); font-size: 11px; font-weight: 600; line-height: 1.5; }
-.ADMIN { background: var(--tint-lavender-bg); color: var(--tint-lavender-fg); }
-.EDITOR { background: var(--tint-sky-bg); color: var(--tint-sky-fg); }
-.VIEWER { background: var(--tint-gray-bg); color: var(--tint-gray-fg); }
+/* Role pills: mono, full radius. Admin = primary container, Editor = emerald container, Viewer = neutral (Stitch 7) */
+.pill { display: inline-block; padding: 2px var(--space-2); border-radius: var(--r-pill); font: var(--type-label-sm); font-family: var(--font-mono); letter-spacing: var(--ls-label-sm); }
+.ADMIN { background: var(--primary); color: var(--on-primary); }
+.EDITOR { background: var(--accent-soft); color: var(--accent-ink); }
+.VIEWER { background: var(--pill-bg); color: var(--pill-ink); }

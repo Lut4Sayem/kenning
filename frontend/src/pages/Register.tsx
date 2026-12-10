@@ -69,8 +69,8 @@ export default function Register() {
     >
       <form onSubmit={submit} noValidate>
         <FormError message={formError} />
-        <Field id="fullName" label="Full name" autoComplete="name" placeholder="Your name" value={fullName} error={errors.fullName} onChange={(e) => setFullName(e.target.value)} />
-        <Field id="email" label="Email" type="email" autoComplete="email" placeholder="you@example.com" value={email} error={errors.email} onChange={(e) => setEmail(e.target.value)} />
+        <Field id="fullName" label="Full name" icon="user" autoComplete="name" placeholder="Your name" value={fullName} error={errors.fullName} onChange={(e) => setFullName(e.target.value)} />
+        <Field id="email" label="Email" icon="mail" type="email" autoComplete="email" placeholder="you@example.com" value={email} error={errors.email} onChange={(e) => setEmail(e.target.value)} />
         <PasswordField id="password" label="Password" autoComplete="new-password" placeholder="At least 8 characters" value={password} error={errors.password} onChange={setPassword} />
         <PasswordField id="confirmPassword" label="Confirm password" autoComplete="new-password" placeholder="Type it again" value={confirm} error={errors.confirm} onChange={setConfirm} />
         <SubmitButton busy={busy} label="Create account" busyLabel="Creating account…" />

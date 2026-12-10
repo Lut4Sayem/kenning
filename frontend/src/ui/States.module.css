@@ -1,14 +1,23 @@
-/* Shared screen states (DESIGN.md section 6): skeleton while loading, one line + one action when empty or failed. */
-.wrap { max-width: var(--content-max); margin: 0 auto; display: flex; flex-direction: column; gap: 14px; }
-.skel { display: block; border-radius: var(--r-row); background: var(--surface-card-hover); animation: pulse 1.4s ease-in-out infinite; }
-.title { width: min(360px, 70%); height: 44px; margin-bottom: 18px; }
-.row { height: 42px; border-radius: 0; background: var(--surface-card); border-bottom: 1px solid var(--line-soft); }
+/* Shared screen states (Stitch 13, 22b): skeleton while loading, an icon tile + one line + one action when empty or failed. */
+.wrap { max-width: var(--content-max); margin: 0 auto; display: flex; flex-direction: column; gap: var(--space-4); }
+.skel { display: block; border-radius: var(--r-row); background: var(--surface-high); animation: pulse 1.4s ease-in-out infinite; }
+.tile { width: 44px; height: 44px; border-radius: var(--r-lg); }
+.title { width: min(540px, 75%); height: 40px; margin-bottom: var(--space-4); }
+.row { height: 52px; border-radius: var(--r-card); }
 @keyframes pulse { 50% { opacity: 0.55; } }
 @media (prefers-reduced-motion: reduce) { .skel { animation: none; } }
-.message { max-width: 520px; margin: 56px auto 0; text-align: center; }
-.message h1 { font-size: 26px; line-height: 1.25; letter-spacing: -0.01em; }
-.message p { margin: 8px 0 0; font-size: 14px; color: var(--ink-muted); text-wrap: pretty; }
-.action { display: inline-flex; align-items: center; height: 40px; margin-top: 20px; padding: 0 18px; border: 1px solid var(--line); border-radius: var(--r-pill); background: transparent; color: var(--ink); font-size: 14px; font-weight: 500; text-decoration: none; cursor: pointer; transition: background-color 150ms var(--ease-out), scale 150ms var(--ease-out); }
-.action + .action { margin-left: 8px; }
-@media (min-width: 640px) { .action:hover { background: var(--hover); } }
-.action:active { scale: 0.96; }
+.message { max-width: 520px; margin: var(--space-12) auto 0; display: flex; flex-direction: column; align-items: center; text-align: center; }
+.message h1 { font: var(--type-headline-md); letter-spacing: var(--ls-headline-md); }
+.message p { margin: var(--space-2) 0 0; font: var(--type-body-md); color: var(--ink-label); text-wrap: pretty; }
+.icon { display: inline-grid; place-items: center; width: 48px; height: 48px; margin-bottom: var(--space-4); border-radius: var(--r-lg); background: var(--current); color: var(--link); }
+.badge { margin-bottom: var(--space-1); padding: 2px var(--space-2); border-radius: var(--r-pill); background: var(--error-soft); color: var(--error-ink); font: var(--type-mono-sm); }
+.actions { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-2); margin-top: var(--space-6); }
+.action {
+  display: inline-flex; align-items: center; gap: var(--space-1); height: 32px; padding: 0 var(--space-4); border: 1px solid var(--line); border-radius: var(--r-row);
+  background: var(--surface-card); color: var(--ink); font: var(--type-label-md); letter-spacing: var(--ls-label-md); text-decoration: none; cursor: pointer;
+  transition: border-color var(--dur-fast) var(--ease-state), background-color var(--dur-fast) var(--ease-state), scale var(--dur-fast) var(--ease-state);
+}
+.action + .action { margin-left: 0; }
+.primary { border-color: var(--primary); background: var(--primary); color: var(--on-primary); }
+@media (min-width: 640px) { .action:hover { border-color: var(--link); } .primary:hover { background: var(--primary-hover); border-color: var(--primary-hover); } }
+.action:active { scale: 0.97; }

@@ -63,6 +63,12 @@ const GLYPHS = {
   sun: 'light_mode',
   moon: 'dark_mode',
   monitor: 'desktop_windows',
+  mail: 'mail',
+  lock: 'lock',
+  pointer: 'near_me',
+  book: 'menu_book',
+  'not-found': 'find_in_page',
+  warning: 'warning',
 } as const
 
 export type IconName = keyof typeof GLYPHS

@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef, useState } from 'react'
+import Icon from './Icon'
 import s from './FormDialog.module.css'
 
 export interface ConfirmOptions {
@@ -97,8 +98,13 @@ function Dialog({ title, body, confirmLabel, cancelLabel = 'Cancel', danger, ans
         answer(false)
       }}
     >
-      <h2 id={`${id}-title`} className={s.title}>{title}</h2>
-      {body && <p id={`${id}-body`} className={s.body}>{body}</p>}
+      <div className={s.confirmHead}>
+        {danger && <span className={s.warnTile} aria-hidden="true"><Icon name="warning" size={20} /></span>}
+        <div>
+          <h2 id={`${id}-title`} className={s.title}>{title}</h2>
+          {body && <p id={`${id}-body`} className={s.body}>{body}</p>}
+        </div>
+      </div>
       <div className={s.actions}>
         <button type="button" ref={cancel} className={s.ghost} onClick={() => answer(false)}>{cancelLabel}</button>
         <button type="button" className={danger ? s.danger : s.primary} onClick={() => answer(true)}>{confirmLabel}</button>

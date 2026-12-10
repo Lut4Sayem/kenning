@@ -1,21 +1,31 @@
-.dialog { width: calc(100% - 32px); max-width: 480px; padding: 24px; border: 0; border-radius: var(--r-dialog); background: var(--canvas); color: var(--ink); box-shadow: var(--shadow-3); }
+/* Dialogs (Stitch 14): surface-container panel, hairline border, 8px radius, title-md title, label-md buttons. */
+.dialog { width: calc(100% - 32px); max-width: 480px; padding: var(--space-6); border: 1px solid var(--line); border-radius: var(--r-lg); background: var(--surface-muted); color: var(--ink); box-shadow: var(--shadow-3); }
 .dialog::backdrop { background: var(--scrim); }
-.title { font-size: 26px; line-height: 1.25; letter-spacing: -0.01em; margin: 0 0 16px; }
-.label { display: block; margin: 0 0 6px; font-size: 13px; font-weight: 500; color: var(--ink-label); }
-.input { width: 100%; height: 40px; padding: 0 12px; border: 1px solid var(--input-border); border-radius: var(--r-lg); background: var(--canvas); color: var(--ink); font-size: 14px; }
-.input:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px var(--ring); }
-.noteLabel { margin-top: 16px; }
-.note { height: auto; padding: 10px 12px; font: inherit; font-size: 14px; line-height: 1.45; resize: vertical; }
-.error { margin: 8px 0 0; font-size: 13px; color: var(--error-text); }
-.actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 20px; }
-.body { margin: -6px 0 0; font-size: 14px; line-height: 1.5; color: var(--ink-doc); text-wrap: pretty; }
-.ghost, .primary, .danger { height: 38px; padding: 0 18px; border-radius: var(--r-pill); font-size: 14px; font-weight: 500; cursor: pointer; border: 1px solid transparent; transition: background-color 150ms var(--ease-out), scale 150ms var(--ease-out); }
+.title { font: var(--type-title-md); margin: 0 0 var(--space-4); color: var(--ink); text-wrap: balance; }
+.confirmHead { display: flex; align-items: flex-start; gap: var(--space-2); }
+.confirmHead .title { margin-bottom: var(--space-1); }
+.warnTile { flex: none; display: inline-grid; place-items: center; width: 36px; height: 36px; border-radius: var(--r-row); background: var(--error-soft); color: var(--error-ink); }
+.label { display: block; margin: 0 0 var(--space-1); font: var(--type-label-md); letter-spacing: var(--ls-label-md); color: var(--ink); }
+.input {
+  width: 100%; height: 36px; padding: 0 var(--space-4); border: 1px solid var(--input-border); border-radius: var(--r-row); background: var(--canvas); color: var(--ink); font: var(--type-body-md);
+  transition: border-color var(--dur-fast) var(--ease-state);
+}
+.input:focus { outline: none; border-color: var(--link); box-shadow: 0 0 0 1px var(--link); }
+.noteLabel { margin-top: var(--space-4); }
+.note { height: auto; padding: var(--space-2) var(--space-4); font: var(--type-body-md); resize: vertical; }
+.error { margin: var(--space-2) 0 0; font: var(--type-body-sm); color: var(--error-text); }
+.actions { display: flex; justify-content: flex-end; gap: var(--space-2); margin-top: var(--space-6); }
+.body { margin: 0; font: var(--type-body-md); color: var(--ink-label); text-wrap: pretty; }
+.ghost, .primary, .danger {
+  height: 32px; padding: 0 var(--space-4); border-radius: var(--r-row); font: var(--type-label-md); letter-spacing: var(--ls-label-md); cursor: pointer; border: 1px solid transparent;
+  transition: background-color var(--dur-fast) var(--ease-state), border-color var(--dur-fast) var(--ease-state), opacity var(--dur-fast) var(--ease-state), scale var(--dur-fast) var(--ease-state);
+}
 .ghost { background: transparent; border-color: var(--line); color: var(--ink); }
-@media (min-width: 640px) { .ghost:hover:not(:disabled) { background: var(--hover); } }
+@media (min-width: 640px) { .ghost:hover:not(:disabled) { background: var(--surface-high); } }
 .primary { background: var(--primary); color: var(--on-primary); }
-@media (min-width: 640px) { .primary:hover:not(:disabled) { background: color-mix(in srgb, var(--primary), white 14%); } }
-.danger { background: var(--danger); color: var(--on-primary); }
-@media (min-width: 640px) { .danger:hover:not(:disabled) { background: color-mix(in srgb, var(--danger), black 12%); } }
-.ghost:active:not(:disabled), .primary:active:not(:disabled), .danger:active:not(:disabled) { scale: 0.96; }
+@media (min-width: 640px) { .primary:hover:not(:disabled) { background: var(--primary-hover); } }
+.danger { background: var(--error-soft); color: var(--error-ink); }
+@media (min-width: 640px) { .danger:hover:not(:disabled) { opacity: 0.9; } }
+.ghost:active:not(:disabled), .primary:active:not(:disabled), .danger:active:not(:disabled) { scale: 0.97; }
 .ghost:disabled, .primary:disabled, .danger:disabled { opacity: 0.5; cursor: not-allowed; }
-.warning { margin: -6px 0 12px; font-size: 14px; line-height: 1.5; font-weight: 500; color: var(--error-text); text-wrap: pretty; }
+.warning { margin: 0 0 var(--space-2); font: var(--type-label-lg); color: var(--error-text); text-wrap: pretty; }
