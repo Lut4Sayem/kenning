@@ -24,7 +24,6 @@ class LegacyRedirectsTest {
 
     @Test
     void oldUrlsRedirect() throws Exception {
-        redirects("/", "/app/");
         redirects("/dashboard.html", "/app/");
         redirects("/login.html", "/app/login");
         redirects("/login.html?next=%2Fapp%2Fp%2F1", "/app/login?next=%2Fapp%2Fp%2F1");

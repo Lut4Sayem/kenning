@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Kenning: team pages and live whiteboards in one workspace</title>
+  <meta name="description" content="Kenning is an open-source team workspace: nested pages you edit together live, infinite whiteboards with live cursors, and search across both in English or Bangla." />
+  <link rel="canonical" href="https://knowledgeforge-lrs.eastasia.cloudapp.azure.com/" />
+  <!-- "on" only when the build has a demo account (VITE_DEMO_EMAIL and VITE_DEMO_PASSWORD); the demo links show then -->
+  <meta name="kenning-demo" content="@kenning.demo@" />
+  <meta name="theme-color" content="#f5fbf8" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" content="#0f1514" media="(prefers-color-scheme: dark)" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Kenning" />
+  <meta property="og:title" content="Kenning: team pages and live whiteboards in one workspace" />
+  <meta property="og:description" content="Nested pages you edit together live, infinite whiteboards with live cursors, and search across both in English or Bangla." />
+  <meta property="og:url" content="https://knowledgeforge-lrs.eastasia.cloudapp.azure.com/" />
+  <meta property="og:image" content="https://knowledgeforge-lrs.eastasia.cloudapp.azure.com/og-image.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="The Kenning logo" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Kenning: team pages and live whiteboards in one workspace" />
+  <meta name="twitter:description" content="Nested pages you edit together live, infinite whiteboards with live cursors, and search across both in English or Bangla." />
+  <meta name="twitter:image" content="https://knowledgeforge-lrs.eastasia.cloudapp.azure.com/og-image.png" />
+  <link rel="icon" href="/app/favicon.ico" sizes="48x48" />
+  <link rel="icon" href="/app/favicon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="/app/apple-touch-icon.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@600;700&family=Space+Mono&family=Ubuntu:wght@400;500;700&display=swap" rel="stylesheet" />
+  <!-- Only the icons this page uses (icon_names must stay in alphabetical order). -->
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20,400,0..1,0&icon_names=check_circle,cloud,code,database,description,dns,draw,edit_document,menu_book,near_me,play_arrow,search,sticky_note_2,sync,widgets&display=block" rel="stylesheet" />
+  <link rel="stylesheet" href="/landing.css" />
+  <script>
+    // Demo links only when this build has a demo account; otherwise they stay hidden (no dead button).
+    document.documentElement.toggleAttribute('data-demo', document.querySelector('meta[name="kenning-demo"]').content === 'on')
+  </script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="top">
+    <div class="wrap topRow">
+      <a class="brand" href="/" aria-label="Kenning home">
+        <img src="/kenning-mark-cobalt.svg" alt="" width="28" height="28" />Kenning
+      </a>
+      <nav aria-label="Primary" class="nav">
+        <a href="#features">Features</a>
+        <a href="#architecture">How it's built</a>
+        <a href="https://github.com/Lut4Sayem/kenning/blob/main/Docs/README.md">Docs</a>
+      </nav>
+      <div class="topActions">
+        <a class="btn ghost sm" href="/app/login">Sign in</a>
+        <a class="btn primary sm demo" href="/app/login?demo=1">Try live demo</a>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="hero">
+      <div class="wrap heroInner">
+        <span class="chip"><span class="dot" aria-hidden="true"></span>CRDT-powered workspace · Real-time docs &amp; whiteboards</span>
+        <h1>Write notebooks, draw on infinite boards, and ship together live.</h1>
+        <p class="lead">Kenning combines nested team pages, multiplayer whiteboards with live cursors, and Bangla + English search in one workspace.</p>
+        <div class="ctas">
+          <a class="btn primary lg demo" href="/app/login?demo=1"><span class="ms" aria-hidden="true">play_arrow</span>Try the live demo</a>
+          <a class="btn ghost lg" href="https://github.com/Lut4Sayem/kenning"><span class="ms" aria-hidden="true">code</span>View on GitHub</a>
+        </div>
+        <p class="note demo">Opens a pre-filled demo account. No registration needed.</p>
+      </div>
+    </section>
+
+    <section id="features" class="wrap features" aria-label="Features">
+      <article class="feature">
+        <div class="copy">
+          <span class="kicker link"><span class="ms" aria-hidden="true">edit_document</span>01 · LIVE CO-EDITING</span>
+          <h2>Co-edit nested pages without merge conflicts.</h2>
+          <p>Organise specs, meeting notes and checklists in a nested page tree. Teammates type in the same page at once, with presence avatars and comment threads beside it.</p>
+          <ul class="ticks">
+            <li><span class="ms" aria-hidden="true">check_circle</span>CRDT-backed live editing with version history</li>
+            <li><span class="ms" aria-hidden="true">check_circle</span>Draft &amp; published states, tags and attached links</li>
+          </ul>
+        </div>
+        <div class="frame" role="img" aria-label="A Kenning page being edited by three teammates, with a comment beside it">
+          <div class="frameBar"><span class="lights" aria-hidden="true"><i></i><i></i><i></i></span><span class="url">kenning / final-report / api-design</span><span class="accent">3 editing</span></div>
+          <div class="mockPage" aria-hidden="true">
+            <div class="mockDoc">
+              <span class="crumb">Final report <b>›</b> API design</span>
+              <span class="mockTitle">API design notes</span>
+              <span class="props"><span>Status <i class="pill pub">Published</i></span><span>Tags <i class="tag">spring</i><i class="tag">auth</i></span></span>
+              <span class="line w90"></span><span class="line w75"></span>
+              <span class="mockH">Endpoints</span>
+              <span class="line w80"></span><span class="line w60 caret"></span>
+              <span class="todo"><span class="box on"></span>Agree on session auth</span>
+              <span class="todo"><span class="box"></span>Write the demo script</span>
+            </div>
+            <div class="mockSide">
+              <span class="avatars"><i class="a1">A</i><i class="a2">R</i><i class="a3">N</i></span>
+              <span class="comment"><b>Ayesha</b>Can we keep one endpoint per action?</span>
+              <span class="comment"><b>Rafi</b>Yes, updated the list above.</span>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <article class="feature flip">
+        <div class="copy">
+          <span class="kicker accent"><span class="ms" aria-hidden="true">draw</span>02 · INFINITE WHITEBOARD</span>
+          <h2>Sketch systems together on an infinite board.</h2>
+          <p>Pan and zoom across an endless dot-grid canvas. Drop sticky notes, draw freehand, wire up architecture boxes, and see teammates' cursors move in real time.</p>
+          <ul class="ticks">
+            <li><span class="ms" aria-hidden="true">check_circle</span>Pen, shapes, arrows, sticky notes and Mermaid diagrams</li>
+            <li><span class="ms" aria-hidden="true">check_circle</span>Live cursors for everyone on the board</li>
+          </ul>
+        </div>
+        <div class="frame dark" role="img" aria-label="A Kenning whiteboard with an architecture sketch, a sticky note and two teammates' cursors">
+          <div class="frameBar"><span class="lights" aria-hidden="true"><i></i><i></i><i></i></span><span class="url">kenning / final-report / board / architecture</span><span class="accent">Live cursors</span></div>
+          <div class="mockBoard" aria-hidden="true">
+            <span class="node link"><b>CLIENT</b>React app</span>
+            <span class="node accent"><b>SYNC</b>Collab service</span>
+            <span class="node"><b>STORE</b>MongoDB Atlas</span>
+            <span class="sticky"><b>STICKY NOTE</b>Check the demo flow before Friday.</span>
+            <span class="cursor c1"><span class="ms filled">near_me</span><i>Ayesha</i></span>
+            <span class="cursor c2"><span class="ms filled">near_me</span><i>Rafi</i></span>
+          </div>
+        </div>
+      </article>
+
+      <article class="feature">
+        <div class="copy">
+          <span class="kicker link"><span class="ms" aria-hidden="true">search</span>03 · MULTILINGUAL SEARCH</span>
+          <h2>Search pages and boards in English and <span lang="bn">বাংলা</span>.</h2>
+          <p>Press <kbd>Ctrl K</kbd> to search every page, board and tag you can open, in English or Bangla script.</p>
+          <ul class="ticks">
+            <li><span class="ms" aria-hidden="true">check_circle</span>Match highlighting across pages and board text</li>
+            <li><span class="ms" aria-hidden="true">check_circle</span>Filter by space, tag, status, or page vs. board</li>
+          </ul>
+        </div>
+        <div class="frame dark search" role="img" aria-label="The Kenning search palette finding a Bangla word in a page and a board">
+          <div class="mockSearch" aria-hidden="true">
+            <span class="field"><span class="ms">search</span><span lang="bn">আর্কিটেকচার</span><i class="caret"></i><kbd>ESC</kbd></span>
+            <span class="scopes"><i class="on">All (3)</i><i>Pages (2)</i><i>Boards (1)</i></span>
+            <span class="hit on"><span class="ms link">description</span><span><b lang="bn">সিস্টেম <mark>আর্কিটেকচার</mark> নোটস</b><small>Final report · Published</small></span><em>Page ↵</em></span>
+            <span class="hit"><span class="ms accent">draw</span><span><b lang="bn">হোয়াইটবোর্ড: <mark>আর্কিটেকচার</mark></b><small>Final report / Boards</small></span><em class="accent">Board</em></span>
+            <span class="hit"><span class="ms link">description</span><span><b>Search index notes</b><small>Tagged #search</small></span><em>Page</em></span>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <section id="architecture" class="arch dark">
+      <div class="wrap archInner">
+        <div class="archHead">
+          <div>
+            <span class="kicker accent">ARCHITECTURE &amp; STACK</span>
+            <h2>How it's built</h2>
+            <p>Built for conflict-free collaboration, search across languages and a plain container deployment.</p>
+          </div>
+          <div class="archLinks">
+            <a class="btn ghost" href="https://github.com/Lut4Sayem/kenning"><span class="ms" aria-hidden="true">code</span>GitHub repo</a>
+            <a class="btn primary" href="https://github.com/Lut4Sayem/kenning/blob/main/Docs/README.md"><span class="ms" aria-hidden="true">menu_book</span>Architecture docs</a>
+          </div>
+        </div>
+        <ul class="stack">
+          <li><span class="ms accent" aria-hidden="true">dns</span><b>Spring Boot</b><span>Auth, REST APIs and the page and board services.</span></li>
+          <li><span class="ms link" aria-hidden="true">widgets</span><b>React</b><span>Page editor, page tree and board canvas.</span></li>
+          <li><span class="ms accent" aria-hidden="true">sync</span><b>Yjs</b><span>CRDT state sync and live cursors.</span></li>
+          <li><span class="ms accent" aria-hidden="true">database</span><b>MongoDB Atlas</b><span>Pages, boards, versions and full-text search.</span></li>
+          <li><span class="ms link" aria-hidden="true">cloud</span><b>Azure</b><span>Docker on a VM, deployed by GitHub Actions.</span></li>
+        </ul>
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot dark">
+    <div class="wrap footRow">
+      <span class="footBrand"><img src="/kenning-mark-cobalt.svg" alt="" width="20" height="20" />Kenning<span class="muted">· Open-source team workspace</span></span>
+      <nav aria-label="Footer" class="footNav">
+        <a class="demo" href="/app/login?demo=1">Live demo</a>
+        <a href="https://github.com/Lut4Sayem/kenning">GitHub</a>
+        <a href="https://github.com/Lut4Sayem/kenning/blob/main/Docs/README.md">Docs</a>
+        <a href="/app/login">Sign in</a>
+      </nav>
+    </div>
+  </footer>
+</body>
+</html>

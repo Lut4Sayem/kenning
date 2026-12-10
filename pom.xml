@@ -28,6 +28,8 @@
     </scm>
     <properties>
         <java.version>17</java.version>
+        <!-- landing.html shows its demo links only when the build has a demo account (profile "demo" below) -->
+        <kenning.demo>off</kenning.demo>
     </properties>
     <dependencies>
         <dependency>
@@ -80,6 +82,28 @@
     </dependencies>
 
     <build>
+        <!-- The parent's resource setup, plus landing.html filtered for @kenning.demo@ -->
+        <resources>
+            <resource>
+                <directory>${basedir}/src/main/resources</directory>
+                <filtering>true</filtering>
+                <includes>
+                    <include>**/application*.yml</include>
+                    <include>**/application*.yaml</include>
+                    <include>**/application*.properties</include>
+                    <include>static/landing.html</include>
+                </includes>
+            </resource>
+            <resource>
+                <directory>${basedir}/src/main/resources</directory>
+                <excludes>
+                    <exclude>**/application*.yml</exclude>
+                    <exclude>**/application*.yaml</exclude>
+                    <exclude>**/application*.properties</exclude>
+                    <exclude>static/landing.html</exclude>
+                </excludes>
+            </resource>
+        </resources>
         <plugins>
             <plugin>
                 <groupId>org.springframework.boot</groupId>
@@ -174,5 +198,18 @@
             </plugin>
         </plugins>
     </build>
+
+    <profiles>
+        <!-- On when the build env has a demo account; the frontend build pre-fills the login from the same variables -->
+        <profile>
+            <id>demo</id>
+            <activation>
+                <property><name>env.VITE_DEMO_EMAIL</name></property>
+            </activation>
+            <properties>
+                <kenning.demo>on</kenning.demo>
+            </properties>
+        </profile>
+    </profiles>
 
 </project>
