@@ -9,12 +9,11 @@ import { TopBar } from '../app/ShellSlots'
 import NewTeamDialog from '../team/NewTeamDialog'
 import FormDialog from '../ui/FormDialog'
 import Icon from '../ui/Icon'
-import { dotColour } from '../ui/pageColour'
 import Time from '../ui/timeAgo'
 import { useCreatePage } from '../tree/useCreatePage'
 import { greetingFor, locationOf, longDate } from './home'
 import s from './Home.module.css'
-import PageRow, { SkeletonRows } from './PageRow'
+import PageRow, { KindTile, SkeletonRows, StatusPill } from './PageRow'
 
 const CARDS = 6
 const DRAFTS = 5
@@ -68,12 +67,12 @@ export default function Dashboard() {
   return (
     <div className={s.wrap} data-bleed>
       <TopBar>
-        <nav className={s.crumbs} aria-label="Breadcrumb"><span className={s.here}><Icon name="home" />Home</span></nav>
+        <nav className={s.crumbs} aria-label="Breadcrumb"><span className={s.here}>Home</span></nav>
         {message && <p className={s.notice} role="alert">{message}</p>}
-        <button type="button" className={s.newPage} disabled={!priv} onClick={() => void create(null)}><Icon name="plus" />New page</button>
+        <button type="button" className={s.newPage} disabled={!priv} onClick={() => void create(null)}><Icon name="plus" size={18} />New page</button>
       </TopBar>
 
-      <div>
+      <div className={s.intro}>
         <h1 className={s.hello}>
           {me.isPending ? <span className={s.skel} style={{ width: 360, maxWidth: '100%', height: 44 }} role="status" aria-label={greeting} /> : first ? `${greeting}, ${first}` : greeting}
         </h1>
@@ -83,7 +82,10 @@ export default function Dashboard() {
       {teams.isSuccess && teams.data.length === 0 && <StartWithATeam />}
 
       <section aria-labelledby="recent-h">
-        <div className={s.head}><h2 id="recent-h" className={s.sectionTitle}>Recently visited</h2></div>
+        <div className={s.head}>
+          <h2 id="recent-h" className={s.sectionTitle}>Recently visited</h2>
+          {(recent.data?.length ?? 0) > cards.length && <Link to="/recent" className={s.more}>View all</Link>}
+        </div>
         {recent.isPending ? (
           <ul className={s.cards} aria-hidden="true">{Array.from({ length: 3 }, (_, i) => <li key={i}><span className={`${s.skel} ${s.skelCard}`} /></li>)}</ul>
         ) : recent.isError ? (
@@ -95,12 +97,15 @@ export default function Dashboard() {
             {cards.map((p) => (
               <li key={p.nodeId}>
                 <Link to={nodePath(p.nodeId!, p.nodeType)} className={s.card}>
-                  <span className={s.cardDot} style={{ background: dotColour(p.color) }} aria-hidden="true" />
-                  <span className={s.cardTitle} title={p.title || 'Untitled'}>{p.title || 'Untitled'}</span>
-                  <span className={s.cardMeta}>
-                    <span>{p.teamName == null ? 'Private' : p.spaceName}</span>
-                    <Time iso={p.openedAt} />
+                  <span className={s.cardTop}>
+                    <span className={s.cardHead}>
+                      <KindTile type={p.nodeType} color={p.color} />
+                      {p.nodeType !== 'BOARD' && p.publishState && <StatusPill status={p.publishState} />}
+                    </span>
+                    <span className={s.cardTitle} title={p.title || 'Untitled'}>{p.title || 'Untitled'}</span>
+                    <span className={s.cardLoc}>{p.teamName == null ? 'Private' : p.spaceName}</span>
                   </span>
+                  <Time className={s.cardTime} iso={p.openedAt} />
                 </Link>
               </li>
             ))}
@@ -111,8 +116,11 @@ export default function Dashboard() {
       {(drafts.isPending || (drafts.data && drafts.data.total > 0)) && (
         <section aria-labelledby="drafts-h">
           <div className={s.head}>
-            <h2 id="drafts-h" className={s.sectionTitle}>Your drafts</h2>
-            {drafts.data && <span className={s.count}>{drafts.data.total}</span>}
+            <span className={s.headStart}>
+              <h2 id="drafts-h" className={s.sectionTitle}>Your drafts</h2>
+              {drafts.data && <span className={s.count}>{drafts.data.total}</span>}
+            </span>
+            {drafts.data && drafts.data.total > drafts.data.items.length && <Link to="/search?status=DRAFT" className={s.more}>View all drafts →</Link>}
           </div>
           {drafts.data ? (
             <>
@@ -122,9 +130,6 @@ export default function Dashboard() {
                     status="DRAFT" avatar={{ name: me.data?.fullName ?? '', me: true }} when={d.updatedAt} />
                 ))}
               </ul>
-              {drafts.data.total > drafts.data.items.length && (
-                <p className={s.moreRow}><Link to="/search?status=DRAFT" className={s.more}>View all drafts →</Link></p>
-              )}
             </>
           ) : <SkeletonRows n={2} />}
         </section>

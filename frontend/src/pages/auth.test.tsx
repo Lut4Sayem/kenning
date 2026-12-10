@@ -79,10 +79,27 @@ describe('invite links while logged out (QA-04)', () => {
   })
 })
 
+describe('Login demo (?demo=1)', () => {
+  afterEach(() => vi.unstubAllEnvs())
+  it('prefillsTheDemoAccountAndSaysSo', () => {
+    vi.stubEnv('VITE_DEMO_EMAIL', 'demo@kenning.test')
+    vi.stubEnv('VITE_DEMO_PASSWORD', 'demo-pass')
+    render(<MemoryRouter initialEntries={['/login?demo=1']}><Login /></MemoryRouter>)
+    expect((screen.getByLabelText('Email') as HTMLInputElement).value).toBe('demo@kenning.test')
+    expect((screen.getByLabelText('Password') as HTMLInputElement).value).toBe('demo-pass')
+    expect(screen.getByText(/Demo account/)).toBeTruthy()
+  })
+  it('staysEmptyWithoutADemoAccount', () => {
+    vi.stubEnv('VITE_DEMO_EMAIL', '')
+    render(<MemoryRouter initialEntries={['/login?demo=1']}><Login /></MemoryRouter>)
+    expect((screen.getByLabelText('Email') as HTMLInputElement).value).toBe('')
+    expect(screen.queryByText(/Demo account/)).toBeNull()
+  })
+})
+
 describe('AuthLayout (D0)', () => {
-  it('showsTheTaglineAndADecorativeStage', async () => {
+  it('showsADecorativeStage', async () => {
     const { container } = render(<MemoryRouter><Login /></MemoryRouter>)
-    expect(screen.getByText('Your team’s knowledge, in one place.')).toBeTruthy()
     const stage = container.querySelector('[data-auth-stage]')!
     expect(stage.getAttribute('aria-hidden')).toBe('true')
     expect(stage.querySelector('a, button, input, [tabindex]')).toBeNull()

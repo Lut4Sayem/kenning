@@ -15,6 +15,9 @@ COPY src ./src
 COPY frontend ./frontend
 # the frontend build type-checks a test that shares these page fixtures with the collaboration service
 COPY collab/test/fixtures ./collab/test/fixtures
+# optional public demo account: pre-fills the login (?demo=1) and shows the landing page's demo links
+ARG VITE_DEMO_EMAIL
+ARG VITE_DEMO_PASSWORD
 RUN ./mvnw clean package -DskipTests
 
 # --- STAGE 2: Run the application ---

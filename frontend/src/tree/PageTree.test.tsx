@@ -39,7 +39,7 @@ describe('PageTree', () => {
       { id: 'b', parentId: null, rank: 'b', title: 'Plain page', icon: null, type: 'PAGE', publishState: 'DRAFT', locked: false, titleOnly: false, color: null },
     ])
     renderTree()
-    const dot = async (name: string) => (await screen.findByRole('treeitem', { name })).querySelector<HTMLElement>('span[aria-hidden]')!.style.background
+    const dot = async (name: string) => (await screen.findByRole('treeitem', { name })).querySelector<HTMLElement>('span[aria-hidden]:not(.kf-icon)')!.style.color
     expect(await dot('Green page')).toBe('var(--page-green)')
     expect(await dot('Plain page')).toBe('var(--page-gray)')
     expect((await screen.findByRole('treeitem', { name: 'Green page' })).querySelector('a')!.title).toBe('Green page') // the full name, when cut with …

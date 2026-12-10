@@ -44,10 +44,13 @@ function SpaceView({ spaceId, pages }: { spaceId: string; pages: (NodeSummary & 
     <div className={s.wrap} data-bleed>
       <TopBar>
         <nav className={s.crumbs} aria-label="Breadcrumb">
-          {space?.teamId && <><Link to={`/teams/${space.teamId}`}>{space.teamName}</Link><span aria-hidden="true">/</span></>}
+          {space?.teamId && <><Link to={`/teams/${space.teamId}`}>{space.teamName}</Link><span className={s.sep} aria-hidden="true" /></>}
           <span className={s.here} aria-current="page">{space?.name ?? 'Space'}</span>
         </nav>
       </TopBar>
+      <div className={s.head}>
+      <span className={s.tile} aria-hidden="true"><Icon name="folder" size={24} /></span>
+      <div className={s.headText}>
       {renaming && space ? (
         <>
           <h1 className="sr-only">{space.name}</h1>
@@ -60,9 +63,12 @@ function SpaceView({ spaceId, pages }: { spaceId: string; pages: (NodeSummary & 
             : space?.name ?? 'Space'}
         </h1>
       )}
+      {pages.length > 0 && <span className={s.count}>{pages.length === 1 ? '1 item' : `${pages.length} items`}</span>}
+      </div>
+      </div>
       {pages.length > 0 ? (
         <>
-          {editable && <button type="button" className={s.mainBtn} onClick={() => void create(null)}><Icon name="plus" />New page</button>}
+          {editable && <button type="button" className={s.mainBtn} onClick={() => void create(null)}><Icon name="plus" size={18} />New page</button>}
           <ul className={`${h.list} ${s.pages}`} aria-label={`Pages in ${space?.name ?? 'this space'}`}>
             {pages.map((p) => (
               <PageRow key={p.id} id={p.id} type={p.type} title={p.title} color={p.color} location={p.parentTitle && `in ${p.parentTitle}`}
@@ -79,7 +85,7 @@ function SpaceView({ spaceId, pages }: { spaceId: string; pages: (NodeSummary & 
                 ? `No pages yet. Write the first one; everyone in ${who} can read it.`
                 : `No pages yet. An editor of ${who} can write the first one.`}
           </p>
-          {editable && <button type="button" className={s.mainBtn} onClick={() => void create(null)}><Icon name="plus" />New page</button>}
+          {editable && <button type="button" className={s.mainBtn} onClick={() => void create(null)}><Icon name="plus" size={18} />New page</button>}
         </>
       )}
       {message && <p role="alert" className={s.error}>{message}</p>}

@@ -1,9 +1,21 @@
-.track { display: flex; padding: 3px; border-radius: var(--r-pill); background: var(--hover); gap: 2px; }
-.seg { flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: 5px; height: 30px; padding: 0 10px; border: 0; border-radius: var(--r-pill); background: transparent; color: var(--ink-muted); font-size: 13px; font-weight: 500; cursor: pointer; transition: background-color 150ms var(--ease-out), color 150ms var(--ease-out); }
+/* Segmented control: a quiet track with the chosen segment raised */
+.track { display: flex; padding: 2px; border: 1px solid var(--line); border-radius: var(--r-row); background: var(--surface-muted); gap: 2px; }
+.seg {
+  flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: var(--space-1); height: 28px; padding: 0 var(--space-2); border: 0; border-radius: var(--r-sm);
+  background: transparent; color: var(--ink-label); font: var(--type-label-md); letter-spacing: var(--ls-label-md); cursor: pointer;
+  transition: background-color var(--dur-fast) var(--ease-state), color var(--dur-fast) var(--ease-state);
+}
 @media (min-width: 640px) { .seg:hover { color: var(--ink); } }
-.seg[aria-selected='true'] { background: var(--canvas); color: var(--ink); box-shadow: var(--shadow-1); }
-.count { font-size: 11px; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--ink-muted); }
-/* On the white page (Trash, Search): lighter track, content-sized segments, counts in a small badge. */
-.onPage { display: inline-flex; background: var(--surface-card-hover); }
-.onPage .seg { flex: none; gap: 6px; padding: 0 14px; font-size: 13.5px; }
-.onPage .count { padding: 0 6px; border-radius: var(--r-pill); background: var(--hover); color: var(--ink); line-height: 16px; }
+.seg[aria-selected='true'] { background: var(--surface-card); color: var(--ink); box-shadow: var(--shadow-1); }
+.count { font: var(--type-mono-sm); font-variant-numeric: tabular-nums; color: inherit; }
+/* On the page (Trash, Search): Stitch filter buttons, bordered; the chosen one solid primary */
+.onPage { display: inline-flex; gap: var(--space-1); padding: 0; border: 0; background: none; }
+.onPage .seg { flex: none; border: 1px solid var(--line); border-radius: var(--r-row); padding: 0 var(--space-2); }
+@media (min-width: 640px) { .onPage .seg:hover:not([aria-selected='true']) { border-color: var(--link); } }
+.onPage .seg[aria-selected='true'] { border-color: var(--primary); background: var(--primary); color: var(--on-primary); box-shadow: none; }
+.onPage .count::before { content: '('; } .onPage .count::after { content: ')'; }
+/* Underline tabs (Stitch right panel): equal columns on the card surface, the active one underlined in --link */
+.tabs { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 0; padding: 0; border-radius: 0; border-bottom: 1px solid var(--line); background: var(--surface-card); }
+.tabs .seg { height: auto; padding: var(--space-2) var(--space-1); margin-bottom: -1px; border-bottom: 2px solid transparent; border-radius: 0; font: var(--type-label-md); letter-spacing: var(--ls-label-md); color: var(--ink-label); }
+.tabs .seg[aria-selected='true'] { background: none; box-shadow: none; border-bottom-color: var(--link); color: var(--link); }
+.tabs .count { font: var(--type-mono-sm); color: inherit; }

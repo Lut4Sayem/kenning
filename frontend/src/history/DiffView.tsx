@@ -7,13 +7,14 @@ import type { VersionAuthor } from '../api/versions'
 import { stateBlocks } from '../editor/docText'
 import { kfSchema } from '../editor/schema'
 import { kfTheme } from '../editor/theme'
+import EditorScheme from '../editor/EditorScheme'
 import { authorTint } from './authorColours'
 import { diffBlocks, type BlockMark } from './blockDiff'
 import s from './History.module.css'
 
 /**
  * A version (`state`) as the page looks, read-only, with what changed since `previousState`: words added (tint
- * background + underline in the author's colour) and removed (struck through, rose), whole blocks added, removed or changed.
+ * background + underline in the author's colour) and removed (struck through on the error colours), whole blocks added, removed or changed.
  */
 export default function DiffView({ state, previousState, authors }: { state: string; previousState: string; authors: VersionAuthor[] }) {
   const tint = authorTint(authors)
@@ -47,7 +48,9 @@ function VersionDoc({ blocks, marks }: { blocks: ReturnType<typeof diffBlocks>['
   }, [editor, marks])
   return (
     <div ref={box} className={s.doc}>
-      <BlockNoteView editor={editor} editable={false} theme={kfTheme} sideMenu={false} formattingToolbar={false} slashMenu={false} linkToolbar={false} />
+      <EditorScheme>
+        <BlockNoteView editor={editor} editable={false} theme={kfTheme} sideMenu={false} formattingToolbar={false} slashMenu={false} linkToolbar={false} />
+      </EditorScheme>
     </div>
   )
 }

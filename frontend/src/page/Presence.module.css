@@ -1,17 +1,17 @@
 .stack { display: inline-flex; align-items: center; }
-.person { position: relative; display: inline-flex; margin-left: -5px; }
+.person { position: relative; display: inline-flex; margin-left: -8px; }
 .person:first-child { margin-left: 0; }
-.ring { border: 2px solid var(--canvas); box-sizing: content-box; }
+.ring { border: 2px solid var(--topbar-bg); box-sizing: content-box; }
 .eye {
   position: absolute; right: -3px; bottom: -3px; display: grid; place-items: center;
-  width: 14px; height: 14px; border-radius: 50%; background: var(--canvas); color: var(--ink-muted);
+  width: 14px; height: 14px; border-radius: 50%; background: var(--topbar-bg); color: var(--ink-muted);
 }
 .more {
-  display: inline-grid; place-items: center; min-width: 24px; height: 24px; margin-left: -5px; padding: 0 4px;
-  border: 2px solid var(--canvas); border-radius: 999px; background: var(--surface-muted); color: var(--ink-label);
-  font-size: 11px; font-weight: 700; box-sizing: content-box;
+  display: inline-grid; place-items: center; min-width: 28px; height: 28px; margin-left: -8px; padding: 0 4px;
+  border: 2px solid var(--topbar-bg); border-radius: var(--r-pill); background: var(--surface-high); color: var(--ink-label);
+  font: var(--type-mono-sm); box-sizing: content-box;
 }
 .face { position: relative; display: inline-flex; padding: 0; border: 0; border-radius: 50%; background: none; cursor: pointer; }
-.face:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
-.menuItem { display: flex; align-items: center; gap: var(--space-2); height: 32px; padding: 0 var(--space-2); border: 0; border-radius: var(--r-row); background: none; color: var(--ink); font: inherit; cursor: pointer; text-align: left; }
+.face:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+.menuItem { display: flex; align-items: center; gap: var(--space-2); height: 32px; padding: 0 var(--space-2); border: 0; border-radius: var(--r-row); background: none; color: var(--ink); font: var(--type-body-md); cursor: pointer; text-align: left; }
 .menuItem:hover, .menuItem:focus-visible { background: var(--hover); }

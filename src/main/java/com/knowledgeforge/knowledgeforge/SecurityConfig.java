@@ -60,6 +60,8 @@ public class SecurityConfig {
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers(
                                 "/",
+                                "/landing.html", "/landing.css", "/kenning-mark-cobalt.svg", "/og-image.png", // public landing page
+                                "/robots.txt", "/sitemap.xml",
                                 "/assets/**",
                                 "/app", "/app/**", // React app shell; its data calls go through the protected /api/**
                                 "/favicon.ico",

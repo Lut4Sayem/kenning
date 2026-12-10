@@ -130,7 +130,7 @@ export default function HistoryPanel({ nodeId, canEdit, board = false, viewing, 
     <div className={s.panel}>
       <div className={s.top}>
         <h2 className={s.title}>Version history</h2>
-        <button type="button" className={s.close} aria-label="Close history" onClick={onClose}><Icon name="panel-right" /></button>
+        <button type="button" className={s.close} aria-label="Close history" onClick={onClose}><Icon name="panel-right" size={18} /></button>
       </div>
 
       {authors.length > 0 && (

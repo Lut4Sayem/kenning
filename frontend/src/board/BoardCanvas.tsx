@@ -15,7 +15,7 @@ import { WRITE_BACK, createThrottle, pushLocal, sceneFromDoc, writeBackLosers, t
 import type { BoardUndo } from './binding/undo'
 import { createSender, toCollaborators, type BoardAwareness } from './presence'
 import { loadMode, saveMode, styleDefaults, type StyleMode } from './style'
-import { loadTheme, saveTheme } from './theme'
+import { useTheme } from '../ui/useTheme'
 import Toolbar from './Toolbar'
 import s from './Board.module.css'
 
@@ -131,7 +131,8 @@ export default function BoardCanvas({ doc, editable, name, undo, onLive, awarene
 
   const [tool, setTool] = useState('selection')
   const [mode, setMode] = useState(loadMode)
-  const [theme, setTheme] = useState(loadTheme)
+  // The board follows the app's theme (Excalidraw THEME.DARK in dark); its menu's theme item changes the app's choice.
+  const { theme, setChoice: setTheme } = useTheme()
   const pane = useRef<HTMLDivElement>(null)
   const [compact, setCompact] = useState(false)
   useEffect(() => {
@@ -308,7 +309,7 @@ export default function BoardCanvas({ doc, editable, name, undo, onLive, awarene
           <MainMenu.DefaultItems.SaveAsImage />
           <MainMenu.DefaultItems.Export />
           <MainMenu.DefaultItems.Help />
-          <MainMenu.DefaultItems.ToggleTheme onSelect={(t) => { setTheme(t); saveTheme(t) }} />
+          <MainMenu.DefaultItems.ToggleTheme onSelect={(t) => setTheme(t)} />
           <MainMenu.DefaultItems.ChangeCanvasBackground />
         </MainMenu>
       </Excalidraw>

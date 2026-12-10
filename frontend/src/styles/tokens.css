@@ -1,101 +1,203 @@
-/* Tokens from DESIGN.md sections 2-5. Change DESIGN.md first, then this file. No raw colours in components. */
+/* Design tokens (DESIGN.md sections 0-5). Values come from the Stitch export's Tailwind config ("mineral mist" light,
+   "pine slate" dark, cobalt + emerald). Change DESIGN.md first, then this file. No raw colours in components. */
+
+/* Theme-independent: type, spacing, radius, motion, layout */
 :root {
-  /* Surfaces and ink */
-  --ground: #efefec;
-  --canvas: #ffffff;
-  --surface-card: #f7f6f3;
-  --surface-card-hover: #f3f2ee;
-  --hover: #e6e5e1;
-  --ink: #1c1b17;
-  --ink-doc: #2f2d28;
-  --ink-label: #3d3b36;
-  --ink-muted: #66635c;
-  --line: rgb(28 27 23 / 0.12);
-  --line-soft: rgb(28 27 23 / 0.08);
-  --input-border: #8f8b84;
+  --font-sans: "Ubuntu", ui-sans-serif, system-ui, sans-serif;     /* body and UI */
+  --font-title: "Space Grotesk", ui-sans-serif, system-ui, sans-serif; /* display, headlines, titles */
+  --font-mono: "Space Mono", ui-monospace, "Cascadia Code", Consolas, monospace; /* code and small data */
+  --font-icon: "Material Symbols Outlined";
+
+  /* Type scale (Stitch fontSize): font shorthand + letter spacing */
+  --type-display-lg: 700 40px/46px var(--font-title);       --ls-display-lg: -0.75px;
+  --type-display-lg-m: 700 28px/34px var(--font-title);     --ls-display-lg-m: -0.5px;
+  --type-headline-lg: 700 34px/40px var(--font-title);      --ls-headline-lg: -0.5px;
+  --type-headline-lg-m: 700 24px/30px var(--font-title);    --ls-headline-lg-m: -0.25px;
+  --type-headline-md: 600 24px/30px var(--font-title);      --ls-headline-md: -0.25px;
+  --type-headline-sm: 600 18px/24px var(--font-title);      --ls-headline-sm: -0.1px;
+  --type-title-md: 600 16px/22px var(--font-title);
+  --type-body-lg: 400 16px/26px var(--font-sans);
+  --type-body-md: 400 14px/22px var(--font-sans);
+  --type-body-sm: 400 12px/18px var(--font-sans);
+  --type-label-lg: 500 14px/20px var(--font-sans);
+  --type-label-md: 500 12px/16px var(--font-sans);          --ls-label-md: 0.2px;
+  --type-label-sm: 500 11px/14px var(--font-sans);          --ls-label-sm: 0.3px;
+  --type-mono-md: 400 13px/20px var(--font-mono);
+  --type-mono-sm: 400 11px/16px var(--font-mono);
+
+  /* Spacing (Stitch gutters 4/8/16/24/32, section 48) */
+  --space-1: 4px;  --space-2: 8px;  --space-3: 12px; --space-4: 16px; --space-5: 20px;
+  --space-6: 24px; --space-8: 32px; --space-10: 40px; --space-12: 48px; --space-14: 56px; --space-16: 64px;
+
+  /* Radius (Stitch: sm 2, default 4, md 6, lg 8, xl 12, full) */
+  --r-sm: 2px; --r-chip: 4px; --r-tag: 4px; --r-row: 4px; --r-md: 6px; --r-lg: 8px; --r-card: 4px; --r-panel: 8px;
+  --r-xl: 12px; --r-dialog: 12px; --r-pill: 9999px;
+
+  /* Motion (Stitch transitions) */
+  --dur-fast: 100ms;  --ease-state: ease-out;                      /* state change: hover, press */
+  --dur: 180ms;       --ease-out: cubic-bezier(0.2, 0, 0, 1);      /* surface enter */
+  --dur-exit: 120ms;  --ease-exit: cubic-bezier(0.3, 0, 1, 1);     /* surface exit */
+  --dur-glide: 140ms; --ease-glide: cubic-bezier(0.25, 0.1, 0.25, 1); /* live cursors */
+
+  /* Layout (Stitch: sidebar w-64, top bar h-14) */
+  --sidebar-width: 256px;
+  --details-width: 320px;
+  --topbar-height: 56px;
+  --panel-inset: 0px;
+  --content-max: 1080px;
+  --reading-max: 740px;
+
+  /* Collaborator colours (Stitch cursor-*): white label text passes 4.5:1 on each */
+  --cursor-amber: #b45309; --cursor-rose: #e11d48; --cursor-violet: #7c3aed; --cursor-cyan: #0e7490;
+  --cursor-emerald: #047857; --cursor-cobalt: #1d2de1;
+  /* Code blocks: dark in both themes (Stitch dark-surface roles) */
+  --code-bg: #0f1514; --code-head: #1b2120; --code-ink: #dee4e2; --code-label: #c5c5d9; --code-line: #363d3b;
+  --on-color: #ffffff;
+  --emerald: #00a878; /* emerald-accent: presence rings, never text */
+  --cursor-a: var(--cursor-rose); --cursor-b: var(--cursor-violet);
+}
+
+/* Light: "mineral mist" (Stitch light-*) */
+:root, [data-theme='light'] {
+  color-scheme: light;
+
+  /* Surfaces */
+  --ground: #eff5f3;              /* surface-container-low: sidebar, app ground */
+  --canvas: #f5fbf8;              /* background: main area */
+  --surface-card: #ffffff;        /* surface-container-lowest: cards, top bar, inputs, menus */
+  --surface-card-hover: #eff5f3;  /* surface-container-low */
+  --surface-muted: #e9efed;      /* surface-container */
+  --surface-high: #e3e9e7;        /* surface-container-high */
+  --surface-highest: #dee4e2;     /* surface-container-highest */
+  --surface-row-hover: #eff5f3;
+  --row-hover: #eff5f3;
+  --hover: #e3e9e7;               /* surface-container-high: nav and icon-button hover */
+  --current: #e2e1f5;             /* surface-variant: current nav row */
+
+  /* Ink */
+  --ink: #171d1c;                 /* on-surface */
+  --ink-doc: #171d1c;
+  --ink-label: #454556;           /* on-surface-variant */
+  --ink-muted: #5c5d6e;           /* outline */
+  --line: #c5c5d9;                /* outline-variant */
+  --line-soft: #e3e9e7;
+  --input-border: #c5c5d9;
 
   /* Brand and actions */
-  --primary: #1c1b17;
+  --primary: #0011b7;             /* primary: solid buttons */
+  --primary-hover: #1d2de1;       /* primary-container */
   --on-primary: #ffffff;
-  --accent: #ffd23f;
-  --accent-soft: #ffefb0;
-  --accent-ink: #5a4500;
-  --link: #3554d1;
-  --ring: rgb(255 208 47 / 0.55);
-  --selection: #ffeaa0;
+  --link: #0011b7;                /* primary as text, current nav row */
+  --accent: #006c4c;              /* secondary (emerald) as text/icon */
+  --accent-soft: #78fac3;         /* secondary-container */
+  --accent-ink: #005138;          /* on-secondary-container */
+  --ring: #0011b7;
+  --selection: #bdc2ff;           /* inverse-primary */
 
   /* State */
-  --draft-bg: #fffbea;
-  --draft-pill: #ffe48a;
-  --draft-ink: #4d3a00;
-  --published-bg: #d9f3e1;
-  --published-ink: #136c27;
-  --callout: #fff6d6;
-  --success-text: #136c27;
+  --pill-bg: #e9efed;   --pill-ink: #454556;    /* Draft pill: surface-container, on-surface-variant */
+  --draft-bg: #eff5f3;  --draft-pill: #e9efed;  --draft-ink: #454556;
+  --published-bg: #78fac3; --published-ink: #005138;
+  --callout: #e9efed;
+  --success-text: #006c4c; --success-soft: #78fac3;
   --warning-text: #92400e;
-  --error-text: #b42318;
-  --error-soft: #fdecea;
-  --error-ink: #7a1d14;
+  --save-dot: #d97706;
+  --error-text: #ba1a1a; --error-soft: #ffdad6; --error-ink: #93000a;
+  --danger: #ba1a1a; --danger-soft: #ffdad6; --danger-tile: #ffdad6; --danger-line: rgb(186 26 26 / 0.3);
+  --mark: #78fac3;
+  --strike: rgb(23 29 28 / 0.35);
+  --scrim: rgb(15 21 20 / 0.5);           /* dark-surface/50 */
+  --topbar-bg: #ffffff;                    /* container-lowest */
+  --page-bg: #ffffff;                      /* page view main area (container-lowest) */
+  --shadow-drawer: 0 25px 50px -12px rgb(0 0 0 / 0.25);
+  --focus-glow: rgb(0 17 183 / 0.2);
+
+  /* Depth: Stitch is flat; borders do the work. Popovers and dialogs keep one soft lift. */
+  --shadow-1: 0 1px 2px rgb(23 29 28 / 0.06);
+  --shadow-2: none;
+  --shadow-3: 0 12px 32px -12px rgb(23 29 28 / 0.18), 0 0 0 1px #c5c5d9;
 
   /* Tints (bg / text), picked from a hash of the name */
   --tint-sky-bg: #dcecfa;      --tint-sky-fg: #0b5c99;
   --tint-mint-bg: #d9f3e1;     --tint-mint-fg: #136c27;
   --tint-peach-bg: #ffe8d4;    --tint-peach-fg: #793400;
   --tint-rose-bg: #fde0ec;     --tint-rose-fg: #a02e6d;
-  --tint-lavender-bg: #e6e0f5; --tint-lavender-fg: #391c57;
+  --tint-lavender-bg: #e2e1f5; --tint-lavender-fg: #391c57;
   --tint-yellow-bg: #fef7d6;   --tint-yellow-fg: #6b5200;
-  --tint-gray-bg: #f0eeec;     --tint-gray-fg: #37352f;
+  --tint-gray-bg: #e9efed;     --tint-gray-fg: #454556;
+  --tint-hover: rgb(11 92 153 / 0.12);
 
-  /* Page colours (the dot a user picks per page); default gray */
-  --page-gray: #787774;   --page-brown: #93694f;  --page-orange: #b05a0a;
-  --page-yellow: #9a7200; --page-green: #0f7b6c;  --page-blue: #2e7dbb;
-  --page-purple: #8a5cc4; --page-pink: #c4337c;   --page-red: #e03e3e;
-
-  /* Type */
-  --font-sans: "Outfit", ui-sans-serif, system-ui, sans-serif;
-  --font-title: "Newsreader", Georgia, serif;
-  --font-mono: "Fragment Mono", ui-monospace, "Cascadia Code", Consolas, monospace;
-
-  /* Spacing (4px base) */
-  --space-1: 4px;  --space-2: 8px;  --space-3: 12px; --space-4: 16px; --space-5: 20px;
-  --space-6: 24px; --space-8: 32px; --space-10: 40px; --space-14: 56px; --space-16: 64px;
-
-  /* Radius */
-  --r-chip: 4px; --r-tag: 5px; --r-row: 6px; --r-lg: 8px; --r-card: 8px; --r-panel: 10px; --r-dialog: 20px; --r-pill: 999px;
-
-  /* Depth */
-  --shadow-1: 0 1px 2px rgb(20 20 15 / 0.08);
-  --shadow-2: none; /* Ledger: the page panel has a hairline edge, not a shadow */
-  --shadow-3: 0 12px 32px -12px rgb(20 20 15 / 0.18), 0 0 0 1px rgb(28 27 23 / 0.06);
-
-  /* Motion */
-  --ease-out: cubic-bezier(0.2, 0.9, 0.3, 1);
-  --dur-fast: 90ms;
-  --dur: 140ms;
-
-  /* Layout */
-  --sidebar-width: 248px;
-  --details-width: 288px;
-  --topbar-height: 48px;
-  --panel-inset: 8px;
-  --content-max: 1080px;
-  --reading-max: 740px;
-
+  /* Page colours (the dot a user picks per page) */
+  --page-gray: #5c5d6e;   --page-brown: #7a5640;  --page-orange: #8f4a06;
+  --page-yellow: #735600; --page-green: #006c4c;  --page-blue: #1d2de1;
+  --page-purple: #6d28d9; --page-pink: #a8296a;   --page-red: #ba1a1a;
 }
 
-/* Draft pill (lists and the page's properties block). Drafts are the one thing in yellow: they need you. */
-:root { --pill-bg: #ffefb0; --pill-ink: #5a4500; }
-:root { --surface-row-hover: #faf9f7; }
+/* Dark: "pine slate" (Stitch dark-*) */
+[data-theme='dark'] {
+  color-scheme: dark;
 
-/* Group C (palette, search, trash, profile): search marks, soft row hover, danger states */
-:root {
-  --mark: #ffe48a;
-  --row-hover: #f6f5f2;
-  --surface-muted: #efeeea;
-  --danger: #c0392b;
-  --danger-soft: #fff4f2;
-  --danger-tile: #fde4e4;
+  --ground: #171d1c;              /* surface-container-low */
+  --canvas: #0f1514;              /* background */
+  --surface-card: #1b2120;        /* surface-container */
+  --surface-card-hover: #252b2a;  /* surface-container-high */
+  --surface-muted: #1b2120;
+  --surface-high: #252b2a;
+  --surface-highest: #303635;
+  --surface-row-hover: #1b2120;
+  --row-hover: #1b2120;
+  --hover: #252b2a;
+  --current: #2e2f3f;             /* surface-variant */
+
+  --ink: #dee4e2;
+  --ink-doc: #dee4e2;
+  --ink-label: #c5c5d9;
+  --ink-muted: #8f8fa2;
+  --line: #363d3b;
+  --line-soft: #252b2a;
+  --input-border: #363d3b;
+
+  --primary: #1d2de1;             /* primary-container: solid buttons in dark */
+  --primary-hover: #0011b7;
+  --on-primary: #ffffff;
+  --link: #bdc2ff;                /* primary */
+  --accent: #59dda9;              /* secondary */
+  --accent-soft: #00a878;         /* secondary-container */
+  --accent-ink: #002114;
+  --ring: #bdc2ff;
+  --selection: #1d2de1;
+
+  --pill-bg: #252b2a;   --pill-ink: #c5c5d9;
+  --draft-bg: #171d1c;  --draft-pill: #252b2a;  --draft-ink: #c5c5d9;
+  --published-bg: #00a878; --published-ink: #002114;
+  --callout: #1b2120;
+  --success-text: #59dda9; --success-soft: #003826;
+  --warning-text: #fbbf24;
+  --save-dot: #fbbf24;
+  --error-text: #ffb4ab; --error-soft: #93000a; --error-ink: #ffdad6;
+  --danger: #ffb4ab; --danger-soft: #93000a; --danger-tile: #690005; --danger-line: rgb(255 180 171 / 0.3);
+  --mark: #005138;
+  --strike: rgb(222 228 226 / 0.35);
+  --scrim: rgb(15 21 20 / 0.5);
+  --topbar-bg: #171d1c;                    /* container-low */
+  --page-bg: #0f1514;                      /* background */
+  --shadow-drawer: 0 25px 50px -12px rgb(0 0 0 / 0.5);
+  --focus-glow: rgb(189 194 255 / 0.25);
+
+  --shadow-1: 0 1px 2px rgb(0 0 0 / 0.3);
+  --shadow-2: none;
+  --shadow-3: 0 12px 32px -12px rgb(0 0 0 / 0.6), 0 0 0 1px #363d3b;
+
+  --tint-sky-bg: #0d2a40;      --tint-sky-fg: #9fd0f5;
+  --tint-mint-bg: #0f2e1f;     --tint-mint-fg: #8fe0b0;
+  --tint-peach-bg: #3a2312;    --tint-peach-fg: #f6bf91;
+  --tint-rose-bg: #3b1426;     --tint-rose-fg: #f5a8cb;
+  --tint-lavender-bg: #2e2f3f; --tint-lavender-fg: #cdb9f2;
+  --tint-yellow-bg: #332a0a;   --tint-yellow-fg: #f0d27a;
+  --tint-gray-bg: #252b2a;     --tint-gray-fg: #c5c5d9;
+  --tint-hover: rgb(159 208 245 / 0.14);
+
+  --page-gray: #8f8fa2;   --page-brown: #c49a7e;  --page-orange: #e8914a;
+  --page-yellow: #d9b23a; --page-green: #59dda9;  --page-blue: #8f98ff;
+  --page-purple: #b99af0; --page-pink: #ec84b7;   --page-red: #ffb4ab;
 }
-
-/* Named cursors on the auth stage (white label text on them passes 4.5:1) */
-:root { --cursor-a: #b42d6c; --cursor-b: #1d65a0; }

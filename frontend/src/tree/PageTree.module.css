@@ -1,32 +1,36 @@
 .tree, .tree ul { list-style: none; margin: 0; padding: 0; }
-.row { position: relative; display: flex; align-items: center; gap: 2px; height: 32px; padding-right: 4px; border-radius: var(--r-row); color: var(--ink); }
+.row {
+  position: relative; display: flex; align-items: center; gap: 6px; height: 30px; padding-right: var(--space-1); border-radius: var(--r-row); color: var(--ink);
+  transition: background-color var(--dur-fast) var(--ease-state);
+}
 @media (min-width: 640px) { .row:hover { background: var(--hover); } } /* docked sidebar only: no sticky hover in the drawer */
-.row.active { background: var(--hover); }
-.row.active .link { font-weight: 500; color: var(--ink); }
-.row.over { outline: 2px solid var(--primary); }
+.row.active { background: var(--current); color: var(--link); }
+.row.active .link { font: var(--type-label-md); letter-spacing: var(--ls-label-md); line-height: 30px; color: var(--link); }
+.row.active .btn, .row.active .toggle { color: var(--link); }
+.row.over { outline: 2px solid var(--ring); }
 .row:focus-visible { outline-offset: -2px; } /* the row is the treeitem; inset so the ring does not cover the next row */
 .toggle, .btn {
-  display: grid; place-items: center; flex: none; width: 24px; height: 24px; padding: 0; border: 0; border-radius: var(--r-row);
+  display: grid; place-items: center; flex: none; width: 20px; height: 20px; padding: 0; border: 0; border-radius: var(--r-row);
   background: none; color: var(--ink-muted); cursor: pointer;
 }
-@media (min-width: 640px) { .toggle:hover:not(:disabled), .btn:hover { background: var(--hover); } }
+@media (min-width: 640px) { .toggle:hover:not(:disabled), .btn:hover { color: var(--ink); } }
 .toggle:disabled { cursor: default; visibility: hidden; }
-.chev { width: 12px; height: 12px; transition: transform var(--dur-fast) var(--ease-out); }
+.toggle { margin-right: -2px; }
+.chev { transition: transform var(--dur-fast) var(--ease-state); }
 .chev.open { transform: rotate(90deg); }
-.dot { flex: none; width: 8px; height: 8px; border-radius: 3px; background: var(--page-gray); margin-right: var(--space-2); }
-.kind { flex: none; display: inline-flex; width: 12px; margin: 0 6px 0 -2px; color: var(--page-gray); } /* same 16px as .dot */
-.link { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--ink); text-decoration: none; line-height: 32px; }
+.kind { flex: none; display: inline-flex; color: var(--page-gray); }
+.link { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--ink); font: var(--type-body-md); text-decoration: none; line-height: 30px; }
 /* Docked sidebar: +, … and the grip take no width (the title gets the room) until the row is hovered, focused or tapped
    (data-touched, see useRowTouch). Still focusable, so keyboard and screen readers reach them. */
 .row .btn { opacity: 0; width: 0; min-width: 0; overflow: hidden; } /* min-width: base.css gives phone buttons 40px */
-.row:hover .btn, .row:focus-within .btn, .row[data-touched] .btn { opacity: 1; width: 24px; }
+.row:hover .btn, .row:focus-within .btn, .row[data-touched] .btn { opacity: 1; width: 20px; }
 .grip { cursor: grab; touch-action: none; }
 .gap { height: 2px; }
-.gap.over { background: var(--primary); }
+.gap.over { background: var(--ring); }
 .item.dragging { opacity: 0.5; }
-.topDrop { margin: var(--space-2) 0; padding: var(--space-2); border: 1px dashed var(--input-border); border-radius: var(--r-row); font-size: 13px; text-align: center; color: var(--ink-muted); }
-.topDrop.over { background: var(--canvas); }
-.note { margin: 0; padding: var(--space-1) var(--space-2); color: var(--ink-muted); font-size: 12px; }
+.topDrop { margin: var(--space-2) 0; padding: var(--space-2); border: 1px dashed var(--line); border-radius: var(--r-row); font: var(--type-body-sm); text-align: center; color: var(--ink-muted); }
+.topDrop.over { background: var(--surface-card); border-color: var(--link); }
+.note { margin: 0; padding: var(--space-1) var(--space-2); color: var(--ink-muted); font: var(--type-body-sm); }
 /* Phone (the sidebar is the drawer): + and … on every row, 40px rows; a long press drags, so the grip only shows for the
    keyboard. Width, never hover/pointer queries: touch laptops with a mouse match those (D-02 redo).
    shortcut: a mouse in a window under 640px can't drag (no grip); it uses Move to… in the row menu. Add the grip back here

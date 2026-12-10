@@ -1,23 +1,32 @@
-/* Space page: name, New page, the page list (empty: one line of help, QA-17): the space's name, one line of help, New page. Opts out of the shell padding via [data-bleed]. */
-.wrap { max-width: var(--reading-max); margin: 0 auto; padding: 56px 40px 64px; }
-.crumbs { display: flex; align-items: center; gap: 8px; min-width: 0; font-size: 13px; color: var(--ink-label); }
+/* Space page (Stitch 16): tile, name and item count over a hairline, New page, the page list (empty: one line of help, QA-17). Opts out of the shell padding via [data-bleed]. */
+.wrap { max-width: 1024px; margin: 0 auto; padding: var(--space-8); }
+.crumbs { display: flex; align-items: center; gap: var(--space-2); min-width: 0; font: var(--type-body-md); color: var(--ink-label); }
 .crumbs a { color: inherit; text-decoration: none; }
-@media (min-width: 640px) { .crumbs a:hover { text-decoration: underline; } }
-.here { font-weight: 500; color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.title { margin: 0; overflow-wrap: anywhere; }
-.help { margin: 10px 0 0; font-size: 15px; color: var(--ink-muted); text-wrap: pretty; }
+@media (min-width: 640px) { .crumbs a:hover { color: var(--ink); } }
+.sep::before { content: 'chevron_right'; content: 'chevron_right' / ''; font: 16px/1 var(--font-icon); color: var(--ink-muted); }
+.here { font: var(--type-label-lg); color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.head { display: flex; align-items: center; gap: var(--space-4); padding-bottom: var(--space-6); border-bottom: 1px solid var(--line); }
+.tile { flex: none; display: inline-grid; place-items: center; width: 48px; height: 48px; border-radius: var(--r-lg); background: var(--primary); color: var(--on-primary); }
+.headText { flex: 1 1 auto; min-width: 0; display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
+.title { margin: 0; overflow-wrap: anywhere; font: var(--type-display-lg); letter-spacing: var(--ls-display-lg); }
+.count { padding: 2px var(--space-2); border-radius: var(--r-pill); background: var(--surface-muted); font: var(--type-mono-sm); color: var(--ink-label); font-variant-numeric: tabular-nums; }
+.help { margin: var(--space-4) 0 0; font: var(--type-body-md); color: var(--ink-label); text-wrap: pretty; }
 .mainBtn {
-  display: inline-flex; align-items: center; gap: 6px; border: 0; border-radius: var(--r-pill); background: var(--primary);
-  color: var(--on-primary); font-weight: 500; cursor: pointer; transition: background-color 150ms var(--ease-out), scale 150ms var(--ease-out);
+  display: inline-flex; align-items: center; gap: var(--space-1); height: 32px; margin-top: var(--space-6); padding: 0 var(--space-4); border: 0; border-radius: var(--r-row);
+  background: var(--primary); color: var(--on-primary); font: var(--type-label-md); letter-spacing: var(--ls-label-md); cursor: pointer;
+  transition: background-color var(--dur-fast) var(--ease-state), scale var(--dur-fast) var(--ease-state);
 }
-.mainBtn { height: 36px; margin-top: 24px; padding: 0 16px; font-size: 14px; }
-@media (min-width: 640px) { .mainBtn:hover { background: color-mix(in srgb, var(--primary), white 14%); } }
-.mainBtn:active { scale: 0.96; }
-.error { margin: 12px 0 0; font-size: 13px; color: var(--error-text); }
-@media (max-width: 640px) { .wrap { padding: 32px 16px 48px; } }
-.pages { margin-top: 24px; }
+@media (min-width: 640px) { .mainBtn:hover { background: var(--primary-hover); } }
+.mainBtn:active { scale: 0.97; }
+.error { margin: var(--space-2) 0 0; font: var(--type-body-sm); color: var(--error-text); }
+@media (max-width: 640px) {
+  .wrap { padding: var(--space-6) var(--space-4) var(--space-12); }
+  .title, .titleInput { font: var(--type-display-lg-m); letter-spacing: var(--ls-display-lg-m); }
+  .tile { width: 40px; height: 40px; }
+}
+.pages { margin-top: var(--space-4); }
 /* Rename in place (team admins and editors): the title is a button, then an input in the same type */
-.titleBtn { display: inline; padding: 0; border: 0; border-radius: 6px; background: none; font: inherit; color: inherit; letter-spacing: inherit; text-align: left; cursor: text; }
+.titleBtn { display: inline; padding: 0; border: 0; border-radius: var(--r-row); background: none; font: inherit; color: inherit; letter-spacing: inherit; text-align: left; cursor: text; }
 @media (min-width: 640px) { .titleBtn:hover { background: var(--hover); } }
-.titleBtn:focus-visible, .titleInput:focus-visible { outline: 2px solid var(--primary); outline-offset: 4px; }
-.titleInput { display: block; width: 100%; padding: 0; border: 0; border-radius: 6px; background: transparent; font-family: var(--font-title); font-size: 28px; font-weight: 500; line-height: 1.1; letter-spacing: -0.01em; color: var(--ink); }
+.titleBtn:focus-visible, .titleInput:focus-visible { outline: 2px solid var(--ring); outline-offset: 4px; }
+.titleInput { display: block; width: 100%; padding: 0; border: 0; border-radius: var(--r-row); background: transparent; font: var(--type-display-lg); letter-spacing: var(--ls-display-lg); color: var(--ink); }

@@ -10,11 +10,17 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.util.UriUtils;
 
-/** Old bookmarks and emailed links keep working: every old page URL redirects to its place in the React app. */
+/** "/" shows the landing page; old bookmarks and emailed links keep working: every old page URL redirects to its place in the React app. */
 @Controller
 public class LegacyRedirects {
 
-    @GetMapping({"/", "/dashboard.html"})
+    /** The public landing page (static/landing.html); signed-in people go on to the app from its Sign in link. */
+    @GetMapping("/")
+    public String landing() {
+        return "forward:/landing.html";
+    }
+
+    @GetMapping("/dashboard.html")
     public ResponseEntity<Void> dashboard() {
         return found("/app/");
     }

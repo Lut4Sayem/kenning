@@ -19,13 +19,13 @@ export default function PagePanel({ nodeId, spaceId, canEdit, onClose }: { nodeI
     <div className={s.panel}>
       <div className={s.top}>
         <h2 className={s.title}>Details</h2>
-        <button type="button" className={s.close} aria-label="Close details" onClick={onClose}><Icon name="panel-right" /></button>
+        <button type="button" className={s.close} aria-label="Close details" onClick={onClose}><Icon name="panel-right" size={18} /></button>
       </div>
-      <Segmented<Tab> label="Page details" idPrefix={id} value={tab} onChange={setTab} options={[
+      <div className={s.tabs}><Segmented<Tab> tabs label="Page details" idPrefix={id} value={tab} onChange={setTab} options={[
         { value: 'comments', label: 'Comments', count: comments.data?.length },
         { value: 'files', label: 'Files', count: files.data?.length },
         { value: 'summary', label: 'Summary' },
-      ]} />
+      ]} /></div>
       <div role="tabpanel" id={`${id}-panel`} aria-labelledby={`${id}-tab-${tab}`} className={s.tabPanel}>
         {tab === 'comments' && <Comments key={nodeId} nodeId={nodeId} />}
         {tab === 'files' && <Files key={nodeId} nodeId={nodeId} canEdit={canEdit} />}

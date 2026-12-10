@@ -17,13 +17,13 @@ export default function TagPage() {
   const list = pages.data ?? []
 
   return (
-    <div className={s.wrap} data-bleed>
+    <div className={`${s.wrap} ${s.recentWrap}`} data-bleed>
       <TopBar>
-        <nav className={s.crumbs} aria-label="Breadcrumb"><span className={s.here}><Icon name="tag" />{tag}</span></nav>
+        <nav className={s.crumbs} aria-label="Breadcrumb"><span className={s.here}>#{tag}</span></nav>
       </TopBar>
 
-      <div>
-        <h1 className={s.hello}>{tag}</h1>
+      <div className={s.intro}>
+        <h1 className={s.tagChip}><Icon name="tag" size={18} />{tag}</h1>
         <p className={s.sub}>Pages with this tag that you can open.</p>
       </div>
 

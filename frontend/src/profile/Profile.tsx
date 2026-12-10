@@ -8,6 +8,7 @@ import Icon from '../ui/Icon'
 import RolePill from '../ui/RolePill'
 import TeamTile from '../ui/TeamTile'
 import { initialsOf } from '../ui/tint'
+import { useTheme, type ThemeChoice } from '../ui/useTheme'
 import s from './Profile.module.css'
 
 const TYPES = ['image/png', 'image/jpeg', 'image/gif', 'image/webp']
@@ -129,6 +130,46 @@ export default function Profile() {
                 )}
         </section>
       </div>
+      <Appearance />
     </div>
+  )
+}
+
+const THEMES: { value: ThemeChoice; label: string; sub: string }[] = [
+  { value: 'light', label: 'Light', sub: 'Mineral Mist' },
+  { value: 'dark', label: 'Dark', sub: 'Pine Slate' },
+  { value: 'system', label: 'System', sub: 'Follows your device' },
+]
+
+/** Light / Dark / System, the same choice as the account menu's theme items (Stitch 12). */
+function Appearance() {
+  const { choice, setChoice } = useTheme()
+  return (
+    <section className={`${s.card} ${s.wide}`} aria-labelledby="appearance">
+      <div>
+        <h2 id="appearance" className={s.cardTitle}>Appearance</h2>
+        <p className={s.hint}>Applies across your Kenning pages and boards on this device.</p>
+      </div>
+      <div className={s.themes} role="radiogroup" aria-labelledby="appearance">
+        {THEMES.map((t) => {
+          const on = choice === t.value
+          return (
+            <label key={t.value} className={`${s.theme} ${on ? s.themeOn : ''}`}>
+              <input type="radio" name="theme" className="sr-only" value={t.value} checked={on} onChange={() => setChoice(t.value)} />
+              <span className={s.swatches} aria-hidden="true">
+                {(t.value === 'system' ? ['light', 'dark'] : [t.value]).map((v) => (
+                  <span key={v} data-theme={v} className={s.swatch}><span /><span /></span>
+                ))}
+              </span>
+              <span className={s.themeText}>
+                <span className={s.themeLabel}>{t.label}</span>
+                <span className={s.themeSub}>{on ? 'Selected' : t.sub}</span>
+              </span>
+              <Icon name={on ? 'check-circle' : 'circle'} size={20} filled={on} className={s.themeMark} />
+            </label>
+          )
+        })}
+      </div>
+    </section>
   )
 }

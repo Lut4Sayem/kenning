@@ -55,7 +55,7 @@ export default function JoinRequests({ full }: { full?: boolean }) {
           <ul className={s.reqList}>
             {requests.map((r) => (
               <li key={r.id} className={s.req}>
-                <Avatar name={r.fullName} size={28} />
+                <Avatar name={r.fullName} size={36} />
                 <span className={s.who}>
                   <span className={s.name}>{r.fullName}</span>
                   <span className={s.email}>asked <Time iso={r.requestedAt} /></span>

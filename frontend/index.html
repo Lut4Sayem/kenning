@@ -8,11 +8,26 @@
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/site.webmanifest" />
-    <meta name="theme-color" content="#1c1b17" />
+    <meta name="theme-color" content="#eff5f3" />
+    <!-- Theme before first paint (same rules as src/ui/useTheme.ts): kf.theme = light | dark, else the system's. -->
+    <script>
+      (function () {
+        var t
+        try { t = localStorage.getItem('kf.theme') } catch (e) {}
+        if (t !== 'light' && t !== 'dark') t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
+        document.documentElement.dataset.theme = t
+        if (t === 'dark') document.querySelector('meta[name="theme-color"]').setAttribute('content', '#171d1c')
+      })()
+    </script>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Fragment+Mono&family=Newsreader:opsz,wght@6..72,400..600&family=Outfit:wght@400..700&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@600;700&family=Space+Mono&family=Ubuntu:wght@400;500;700&display=swap"
+      rel="stylesheet"
+    />
+    <!-- Only the icons in src/ui/Icon.tsx (icon_names must stay in alphabetical order). -->
+    <link
+      href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20,400,0..1,0&icon_names=add,arrow_back,arrow_forward,arrow_selector_tool,article,bolt,check,check_circle,chevron_right,close,content_copy,dark_mode,delete,description,desktop_windows,diamond,download,drag_indicator,draw,drive_file_move,edit,expand_more,filter_list,find_in_page,fit_screen,folder,group,history,home,horizontal_rule,inbox,info,ink_eraser,keyboard_return,layers,light_mode,link,lock,logout,mail,menu,menu_book,more_horiz,near_me,north_east,notes,pan_tool,person,person_add,photo_camera,radio_button_unchecked,rectangle,redo,restore,right_panel_open,schedule,search,send,sticky_note_2,swap_vert,tag,title,tune,undo,upload,visibility,visibility_off,warning&display=block"
       rel="stylesheet"
     />
   </head>

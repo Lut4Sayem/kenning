@@ -14,6 +14,7 @@ import { FRAGMENT, kfSchema, type KfEditor } from './schema'
 import SlashMenu from './SlashMenu'
 import { getKfSlashItems } from './slashItems'
 import { kfTheme } from './theme'
+import EditorScheme from './EditorScheme'
 
 /**
  * Editor bound to the page's local Y.Doc; with a provider it shows the others' cursors and sends this user's.
@@ -82,6 +83,7 @@ export default function Editor({ editor, editable, createBoard }: { editor: KfEd
 
   return (
     <div onPasteCapture={onPaste}>
+      <EditorScheme>
       <BlockNoteView editor={editor} editable={editable} slashMenu={false} theme={kfTheme}>
         <SuggestionMenuController
           triggerCharacter="/"
@@ -89,6 +91,7 @@ export default function Editor({ editor, editable, createBoard }: { editor: KfEd
           suggestionMenuComponent={SlashMenu}
         />
       </BlockNoteView>
+      </EditorScheme>
       {editable && offer && (
         <p className="kf-offer" role="status">
           Link pasted.{' '}

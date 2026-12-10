@@ -2,7 +2,7 @@ import { useQuery } from '@tanstack/react-query'
 import { useEffect, useRef, useState } from 'react'
 import { Link, NavLink, useLocation } from 'react-router-dom'
 import { useOpenNodeId } from '../app/nodePath'
-import mark from '../assets/brand/kenning-mark-small.svg'
+import mark from '../assets/brand/kenning-mark-cobalt.svg'
 import { canEditSpace, canRenameSpace, getMe, getMySpaces, getMyTeams, type MySpace, type MyTeam } from '../api/spaces'
 import Icon from '../ui/Icon'
 import { toast } from '../ui/Toast'
@@ -17,6 +17,7 @@ import DeleteTeamDialog from '../team/DeleteTeamDialog'
 import { useLeaveTeam } from '../team/useTeamGone'
 import FormDialog from '../ui/FormDialog'
 import { useRemembered } from '../ui/useRemembered'
+import { useTheme, type ThemeChoice } from '../ui/useTheme'
 import { menuItems, moveMenuFocus } from '../ui/menuFocus'
 import { useCreatePage } from './useCreatePage'
 import { openRowMenu, useRowTouch } from './useRowTouch'
@@ -43,12 +44,11 @@ export default function Sidebar({ onSearch }: { onSearch: () => void }) {
 
   return (
     <nav className={s.sidebar} aria-label="Workspace">
-      <Link to="/" className={s.brand} aria-label="Kenning home"><img src={mark} alt="" width={20} height={20} />kenning</Link>
       <div className={s.top}>
-        <AccountMenu name={name} userId={me.data?.id} />
+        <Link to="/" className={s.brand} aria-label="Kenning home"><img src={mark} alt="" width={24} height={24} />Kenning</Link>
         <div className={s.actions}>
           <NewMenu spaceId={priv?.id ?? ''} label="New private page or board" title="New page or board" className={s.iconBtn} disabled={!priv}>
-            <Icon name="edit" />
+            <Icon name="edit" size={18} />
           </NewMenu>
         </div>
       </div>
@@ -59,11 +59,11 @@ export default function Sidebar({ onSearch }: { onSearch: () => void }) {
       </button>
 
       <div className={s.nav}>
-        <NavLink to="/" end className={({ isActive }) => cx(s.navLink, isActive && s.active)}><Icon name="home" />Home</NavLink>
-        <NavLink to="/recent" className={({ isActive }) => cx(s.navLink, isActive && s.active)}><Icon name="clock" />Recent</NavLink>
+        <NavLink to="/" end className={({ isActive }) => cx(s.navLink, isActive && s.active)}><Icon name="home" size={18} />Home</NavLink>
+        <NavLink to="/recent" className={({ isActive }) => cx(s.navLink, isActive && s.active)}><Icon name="history" size={18} />Recent</NavLink>
       </div>
 
-      <div className={s.labelRow} data-row>
+      <div className={cx(s.labelRow, s.section)} data-row>
         <h2 className={s.label}>Your teams</h2>
         <button type="button" className={s.rowBtn} aria-label="New team" title="New team" onClick={() => setNewTeam(true)}><Icon name="plus" /></button>
       </div>
@@ -89,6 +89,7 @@ export default function Sidebar({ onSearch }: { onSearch: () => void }) {
 
       <div className={s.foot}>
         <TrashPicker teams={teams.data ?? []} priv={priv} />
+        <AccountMenu name={name} userId={me.data?.id} />
       </div>
     </nav>
   )
@@ -114,11 +115,11 @@ function TrashPicker({ teams, priv }: { teams: MyTeam[]; priv?: MySpace }) {
     ...(priv ? [{ key: priv.id, label: 'Private', to: `/s/${priv.id}/trash` }] : []),
   ]
   if (places.length === 0) return null
-  if (places.length === 1) return <Link to={places[0].to} className={s.navLink}><Icon name="trash" />Trash</Link>
+  if (places.length === 1) return <Link to={places[0].to} className={s.navLink}><Icon name="trash" size={18} />Trash</Link>
   return (
     <div ref={box} className={s.trash} onKeyDown={(e) => { if (e.key === 'Escape' && open) { e.stopPropagation(); setOpen(false); btn.current?.focus() } }}>
       <button ref={btn} type="button" className={cx(s.navLink, s.navBtn)} aria-haspopup="menu" aria-expanded={open} onClick={() => setOpen(!open)}>
-        <Icon name="trash" />Trash
+        <Icon name="trash" size={18} />Trash
       </button>
       {open && (
         <div className={s.menu} role="menu" aria-label="Open the trash of">
@@ -150,17 +151,40 @@ function AccountMenu({ name, userId }: { name: string; userId?: string }) {
       <button ref={btn} type="button" className={s.account} aria-label="Account menu" aria-haspopup="menu" aria-expanded={open} onClick={() => setOpen(!open)}>
         <span className={s.avatar} aria-hidden="true">{initialsOf(name)}</span>
         <span className={s.name}>{name || 'Account'}</span>
-        <Icon name="chevron-down" />
+        <Icon name="chevron-down" className={s.accountChev} />
       </button>
       {open && (
-        <div className={s.menu} role="menu" aria-label="Account">
+        <div className={cx(s.menu, s.accountMenu)} role="menu" aria-label="Account">
           <Link to="/profile" role="menuitem" className={s.menuItem}><Icon name="user" />Profile</Link>
+          <div role="separator" className={s.divider} />
+          <ThemeItems />
           <div role="separator" className={s.divider} />
           <button type="button" role="menuitem" className={s.menuItem} disabled={!userId} onClick={() => { setOpen(false); if (userId) void logOut(userId) }}>
             <Icon name="logout" />Log out
           </button>
         </div>
       )}
+    </div>
+  )
+}
+
+const THEMES: { choice: ThemeChoice; label: string; icon: 'sun' | 'moon' | 'monitor' }[] = [
+  { choice: 'light', label: 'Light', icon: 'sun' },
+  { choice: 'dark', label: 'Dark', icon: 'moon' },
+  { choice: 'system', label: 'System', icon: 'monitor' },
+]
+
+/** Light / Dark / System in the account menu (DESIGN.md section 0, Themes). The menu stays open so the change is visible. */
+function ThemeItems() {
+  const { choice, setChoice } = useTheme()
+  return (
+    <div role="group" aria-label="Theme">
+      <p className={s.menuLabel} aria-hidden="true">Theme</p>
+      {THEMES.map((t) => (
+        <button key={t.choice} type="button" role="menuitemradio" aria-checked={choice === t.choice} className={s.menuItem} onClick={() => setChoice(t.choice)}>
+          <Icon name={t.icon} />{t.label}{choice === t.choice && <Icon name="check" className={s.menuCheck} />}
+        </button>
+      ))}
     </div>
   )
 }
@@ -217,7 +241,7 @@ function TeamActions({ team, label }: { team: MyTeam; label: string }) {
         else if (moveMenuFocus(e.key, box.current)) e.preventDefault()
       }}>
       <button ref={btn} type="button" className={s.rowBtn} aria-label={`More actions for ${label}`} aria-haspopup="menu" aria-expanded={open} onClick={() => setOpen(!open)}>
-        <Icon name="more" />
+        <Icon name="more" size={14} />
       </button>
       {open && (
         <div className={s.menu} role="menu" aria-label={`${label} actions`}>
@@ -248,6 +272,7 @@ function SpaceSection({ space, activeId }: { space: MySpace; activeId?: string }
         {renaming
           ? <SpaceNameInput spaceId={space.id} name={space.name} className={s.renameInput} errorClass={s.renameError} onDone={() => setRenaming(false)} />
           : <>
+              <Icon name="folder" className={s.folder} />
               <Link to={`/s/${space.id}`} className={s.groupLink} title={space.name}>{space.name}</Link>
               <SpaceActions space={space} onRename={() => setRenaming(true)} />
             </>}
@@ -280,9 +305,9 @@ function SpaceActions({ space, onRename }: { space: MySpace; onRename?: () => vo
         if (e.key === 'Escape') { e.stopPropagation(); setOpen(false); btn.current?.focus() }
         else if (moveMenuFocus(e.key, box.current)) e.preventDefault()
       }}>
-      {canEditSpace(space) && <NewMenu spaceId={space.id} label={`New in ${space.name}`} className={s.rowBtn}><Icon name="plus" /></NewMenu>}
+      {canEditSpace(space) && <NewMenu spaceId={space.id} label={`New in ${space.name}`} className={s.rowBtn}><Icon name="plus" size={14} /></NewMenu>}
       <button ref={btn} type="button" className={s.rowBtn} aria-label={`More actions for ${space.name}`} aria-haspopup="menu" aria-expanded={open} onClick={() => setOpen(!open)}>
-        <Icon name="more" />
+        <Icon name="more" size={14} />
       </button>
       {open && (
         <div className={s.menu} role="menu" aria-label={`${space.name} actions`} onClick={() => setOpen(false)}>

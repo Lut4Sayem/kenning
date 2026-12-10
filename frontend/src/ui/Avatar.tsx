@@ -7,7 +7,7 @@ import s from './Avatar.module.css'
  */
 export default function Avatar({ name, size = 24, me, color, className }: { name: string | null; size?: number; me?: boolean; color?: string; className?: string }) {
   const tint = tintOf(name || '?')
-  const look = color ? { background: color, color: '#fff' } : me ? {} : { background: `var(--tint-${tint}-bg)`, color: `var(--tint-${tint}-fg)` }
+  const look = color ? { background: color, color: 'var(--on-color)' } : me ? {} : { background: `var(--tint-${tint}-bg)`, color: `var(--tint-${tint}-fg)` }
   return (
     <span
       className={`${s.avatar} ${me ? s.me : ''} ${className ?? ''}`}

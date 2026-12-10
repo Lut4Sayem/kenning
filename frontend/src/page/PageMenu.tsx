@@ -168,7 +168,7 @@ export default function PageMenu({ node, unsaved, personal, label = 'Page action
   return (
     <div className={className ? `${m.root} ${className}` : m.root} ref={root} onKeyDown={onKeyDown}>
       <button ref={button} type="button" className={buttonClass} tabIndex={tabIndex} aria-label={label} aria-haspopup="menu" aria-expanded={open} onClick={() => setOpen((o) => !o)}>
-        <Icon name="more" />
+        <Icon name="more" size={18} />
       </button>
       {open && (
         <div className={m.list} role="menu" aria-label={label}>

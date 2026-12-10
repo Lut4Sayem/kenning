@@ -1,17 +1,17 @@
-/* Toasts: bottom-right, level 3, radius 8 (DESIGN.md sections 5, 6, 10). The host is always mounted (aria-live). */
-.host { position: fixed; right: 16px; bottom: 16px; z-index: 200; display: flex; flex-direction: column; align-items: flex-end; gap: 8px; max-width: calc(100vw - 32px); pointer-events: none; }
+/* Toasts: bottom-right, hairline border, deep shadow, 4px radius (Stitch 14). The host is always mounted (aria-live). */
+.host { position: fixed; right: 16px; bottom: 16px; z-index: 200; display: flex; flex-direction: column; align-items: flex-end; gap: var(--space-2); max-width: calc(100vw - 32px); pointer-events: none; }
 .toast {
-  display: flex; align-items: center; gap: 10px; width: 360px; max-width: 100%; min-height: 44px; padding: 8px 8px 8px 14px;
-  border-radius: var(--r-row); background: var(--canvas); color: var(--ink); box-shadow: var(--shadow-3);
-  font-size: 13.5px; line-height: 1.4; pointer-events: auto; animation: in var(--dur) var(--ease-out);
+  display: flex; align-items: center; gap: var(--space-2); width: 360px; max-width: 100%; min-height: 44px; padding: var(--space-2) var(--space-2) var(--space-2) var(--space-4);
+  border: 1px solid var(--line); border-radius: var(--r-row); background: var(--surface-muted); color: var(--ink); box-shadow: var(--shadow-3);
+  font: var(--type-body-md); pointer-events: auto; animation: in var(--dur) var(--ease-out);
 }
-.error { color: var(--error-text); }
+.error { border-color: var(--danger-line); color: var(--error-text); }
 .error .text { color: var(--ink); }
 .text { flex: 1; min-width: 0; overflow-wrap: anywhere; }
-.action { flex: none; height: 28px; padding: 0 10px; border: 0; border-radius: var(--r-row); background: transparent; color: var(--link); font: inherit; font-weight: 500; cursor: pointer; }
-@media (min-width: 640px) { .action:hover { background: var(--hover); } }
-.close { flex: none; display: grid; place-items: center; width: 28px; height: 28px; border: 0; border-radius: var(--r-row); background: transparent; color: var(--ink-muted); cursor: pointer; }
-@media (min-width: 640px) { .close:hover { background: var(--hover); color: var(--ink); } }
+.action { flex: none; height: 28px; padding: 0 var(--space-2); border: 0; border-radius: var(--r-row); background: transparent; color: var(--link); font: var(--type-label-md); letter-spacing: var(--ls-label-md); cursor: pointer; transition: background-color var(--dur-fast) var(--ease-state); }
+@media (min-width: 640px) { .action:hover { background: var(--surface-high); } }
+.close { flex: none; display: grid; place-items: center; width: 28px; height: 28px; border: 0; border-radius: var(--r-row); background: transparent; color: var(--ink-muted); cursor: pointer; transition: background-color var(--dur-fast) var(--ease-state); }
+@media (min-width: 640px) { .close:hover { background: var(--surface-high); color: var(--ink); } }
 @media (max-width: 639.98px) { .close { width: 40px; height: 40px; } .action { height: 40px; } }
 @keyframes in { from { opacity: 0; transform: translateY(8px); } }
 @media (prefers-reduced-motion: reduce) { @keyframes in { from { opacity: 0; } } }

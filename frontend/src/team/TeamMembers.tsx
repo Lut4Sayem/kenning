@@ -60,7 +60,7 @@ export default function TeamMembers() {
                 const self = m.userId === meId
                 return (
                   <li key={m.userId} className={s.row}>
-                    <Avatar name={m.fullName} size={28} me={self} />
+                    <Avatar name={m.fullName} size={36} me={self} />
                     <span className={s.who}>
                       <span className={s.name}>{m.fullName}{self && ' (you)'}</span>
                       <span className={s.email}>{m.email}</span>

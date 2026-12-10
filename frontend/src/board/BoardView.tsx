@@ -240,7 +240,7 @@ function LiveBoard({ node, opened, user, notice: saveNotice, onDismiss, onReload
   return (
     <div data-bleed className={s.board} data-board data-ready={synced ? 'true' : 'false'} data-live={live ?? undefined}>
       <TopBar>
-        <button type="button" className={ps.iconBtn} aria-label="Back" title="Back" onClick={goBack}><Icon name="arrow-right" className={s.back} /></button>
+        <button type="button" className={`${ps.iconBtn} ${s.back}`} aria-label="Back" title="Back" onClick={goBack}><Icon name="arrow-left" size={18} /></button>
         <Breadcrumbs
           team={space?.teamId && space.teamName ? { id: space.teamId, name: space.teamName } : null}
           spaceName={space?.name}
@@ -252,13 +252,13 @@ function LiveBoard({ node, opened, user, notice: saveNotice, onDismiss, onReload
           <span ref={setHead} />
           {node.access === 'VIEW' && <ReadOnlyTag label="View only" />}
           <button type="button" className={ps.iconBtn} aria-label="Version history" title="Version history" aria-pressed={detailsOpen}
-            onClick={() => { setViewing(null); setDetailsOpen(!detailsOpen) }}><Icon name="history" /></button>
+            onClick={() => { setViewing(null); setDetailsOpen(!detailsOpen) }}><Icon name="history" size={18} /></button>
           {editable && (phone
             ? <UndoMenu onUndo={() => undo?.undo()} onRedo={() => undo?.redo()} />
             : (
               <>
-                <button type="button" className={ps.iconBtn} aria-label="Undo" title="Undo (Ctrl+Z)" onClick={() => undo?.undo()}><Icon name="undo" /></button>
-                <button type="button" className={ps.iconBtn} aria-label="Redo" title="Redo (Ctrl+Shift+Z)" onClick={() => undo?.redo()}><Icon name="redo" /></button>
+                <button type="button" className={ps.iconBtn} aria-label="Undo" title="Undo (Ctrl+Z)" onClick={() => undo?.undo()}><Icon name="undo" size={18} /></button>
+                <button type="button" className={ps.iconBtn} aria-label="Redo" title="Redo (Ctrl+Shift+Z)" onClick={() => undo?.redo()}><Icon name="redo" size={18} /></button>
               </>
             ))}
           {node.access === 'EDIT' && <PageMenu node={node} unsaved={unsaved} label="Board actions" />}
@@ -316,7 +316,7 @@ function UndoMenu({ onUndo, onRedo }: { onUndo: () => void; onRedo: () => void }
   const pick = (f: () => void) => () => { setOpen(false); f() }
   return (
     <span className={s.more}>
-      <button type="button" className={ps.iconBtn} aria-label="More board tools" aria-haspopup="menu" aria-expanded={open} onClick={() => setOpen((o) => !o)}><Icon name="more" /></button>
+      <button type="button" className={ps.iconBtn} aria-label="More board tools" aria-haspopup="menu" aria-expanded={open} onClick={() => setOpen((o) => !o)}><Icon name="more" size={18} /></button>
       {open && (
         <div className={s.moreList} role="menu" aria-label="More board tools">
           <button type="button" role="menuitem" onClick={pick(onUndo)}>Undo</button>

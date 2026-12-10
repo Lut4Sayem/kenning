@@ -202,7 +202,7 @@ function Row({ node, depth, activeId, expanded, onToggle, onNew, canEdit, person
       <div
         ref={(el) => { drag.setNodeRef(el); into.setNodeRef(el); rowEl.current = el }}
         className={cx(s.row, into.isOver && s.over, node.id === activeId && s.active)}
-        style={{ paddingLeft: depth * 12 }} data-row
+        style={{ paddingLeft: depth * 16 }} data-row
         role="treeitem" aria-label={board ? `${title}, board` : title} data-id={node.id} tabIndex={tab} aria-level={depth + 1} aria-expanded={node.children.length ? open : undefined}
         aria-selected={node.id === activeId} onFocus={() => onFocusRow(node.id)}
         onTouchStart={canEdit ? (e) => { if (!inDialog(e)) (onTouchStart as React.TouchEventHandler)(e) } : undefined} onContextMenu={openRowMenu}
@@ -211,9 +211,8 @@ function Row({ node, depth, activeId, expanded, onToggle, onNew, canEdit, person
           onClick={() => onToggle(node.id)} disabled={node.children.length === 0}>
           <Icon name="chevron-right" className={cx(s.chev, open && s.open)} />
         </button>
-        {board
-          ? <span className={s.kind} style={{ color: dotColour(node.color) }} aria-hidden="true"><Icon name="presentation" size={12} /></span>
-          : <span className={s.dot} style={{ background: dotColour(node.color) }} aria-hidden="true" />}
+        {/* The page's colour tints its icon (Stitch rows carry an icon, not a dot) */}
+        <span className={s.kind} style={{ color: dotColour(node.color) }} aria-hidden="true"><Icon name={board ? 'presentation' : 'file'} /></span>
         {renaming ? (
           <NameInput label={`Rename ${title}`} name={node.title} save={saveTitle} className={side.renameInput} errorClass={side.renameError} onDone={doneRenaming} />
         ) : (
@@ -223,10 +222,10 @@ function Row({ node, depth, activeId, expanded, onToggle, onNew, canEdit, person
         )}
         {canEdit && (
           <>
-            {!board && <button type="button" tabIndex={tab} className={s.btn} aria-label={`New sub-page under ${title}`} onClick={() => onNew(node.id)}><Icon name="plus" /></button>}
+            {!board && <button type="button" tabIndex={tab} className={s.btn} aria-label={`New sub-page under ${title}`} onClick={() => onNew(node.id)}><Icon name="plus" size={14} /></button>}
             <RowMenu id={node.id} title={title} personal={personal} tabIndex={tab} onRename={() => setRenaming(true)} />
             <button type="button" className={cx(s.btn, s.grip)} aria-label={`Drag to move ${title}`} title="Drag to move"
-              {...gripListeners} {...drag.attributes} tabIndex={tab}><Icon name="grip" /></button>
+              {...gripListeners} {...drag.attributes} tabIndex={tab}><Icon name="grip" size={14} /></button>
           </>
         )}
       </div>
@@ -238,7 +237,7 @@ function Row({ node, depth, activeId, expanded, onToggle, onNew, canEdit, person
           ))}
         </ul>
       )}
-      <div ref={after.setNodeRef} className={cx(s.gap, after.isOver && s.over)} style={{ marginLeft: depth * 12 }} />
+      <div ref={after.setNodeRef} className={cx(s.gap, after.isOver && s.over)} style={{ marginLeft: depth * 16 }} />
     </li>
   )
 }
@@ -254,7 +253,7 @@ function RowMenu({ id, title, personal, tabIndex, onRename }: { id: string; titl
   return (
     <button type="button" tabIndex={tabIndex} className={s.btn} aria-label={label} aria-haspopup="menu" aria-expanded={false}
       title={isError ? 'Could not load the page menu. Click to try again.' : undefined} onClick={() => (isError ? void refetch() : setWanted(true))}>
-      <Icon name="more" />
+      <Icon name="more" size={14} />
     </button>
   )
 }
