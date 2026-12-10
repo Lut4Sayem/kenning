@@ -12,7 +12,8 @@
     "typecheck": "tsc -b --noEmit",
     "test": "vitest",
     "e2e": "playwright test",
-    "e2e:perf": "node scripts/e2e-perf.mjs"
+    "e2e:perf": "node scripts/e2e-perf.mjs",
+    "shots": "node scripts/readme-shots.mjs"
   },
   "dependencies": {
     "@blocknote/core": "0.57.0",
