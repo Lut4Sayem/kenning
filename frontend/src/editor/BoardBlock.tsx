@@ -1,10 +1,11 @@
 // Nothing from src/board here: a page with a board block must never load the Excalidraw chunk.
 import { createReactBlockSpec } from '@blocknote/react'
-import { useQuery } from '@tanstack/react-query'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { ApiError } from '../api/client'
-import { getNode } from '../api/nodes'
+import { getNode, updateNode } from '../api/nodes'
+import { NameInput } from '../tree/SpaceName'
 
 const PROBLEM: Record<number, string> = { 403: "You don't have access to this board.", 404: 'This board was deleted.' }
 
@@ -15,6 +16,8 @@ export type PageReturnState = { scrollTop?: number }
 export function BoardCard({ boardId }: { boardId: string }) {
   const node = useQuery({ queryKey: ['node', boardId], queryFn: () => getNode(boardId), retry: false, enabled: !!boardId })
   const [noPreview, setNoPreview] = useState(false)
+  const [renaming, setRenaming] = useState(false)
+  const qc = useQueryClient()
   const navigate = useNavigate()
   const location = useLocation()
 
@@ -29,6 +32,13 @@ export function BoardCard({ boardId }: { boardId: string }) {
     navigate(`/b/${boardId}`, { state: { from: location.pathname } })
   }
   const title = node.data?.title ?? ''
+  const label = title || (node.isPending ? '' : 'Untitled board')
+  // Same rules as the sidebar's Rename: the server renames the board, and the pages that embed it follow.
+  const rename = async (v: string) => {
+    const updated = await updateNode(boardId, { title: v.trim() })
+    qc.setQueryData(['node', boardId], updated)
+    await qc.invalidateQueries({ queryKey: ['tree', updated.spaceId] })
+  }
   return (
     <div className="kf-board-block" contentEditable={false}>
       {noPreview ? (
@@ -37,7 +47,13 @@ export function BoardCard({ boardId }: { boardId: string }) {
         <img className="kf-board-preview" src={`/api/nodes/${boardId}/preview`} alt={title ? `Preview of ${title}` : ''} onError={() => setNoPreview(true)} />
       )}
       <div className="kf-board-bar">
-        <strong className="kf-board-title">{title || (node.isPending ? '' : 'Untitled board')}</strong>
+        {renaming ? (
+          <NameInput label="Board name" name={title} save={rename} className="kf-board-rename" errorClass="kf-board-error" onDone={() => setRenaming(false)} />
+        ) : node.data?.access === 'EDIT' ? (
+          <button type="button" className="kf-board-title" title="Rename board" onClick={() => setRenaming(true)}>{label}</button>
+        ) : (
+          <strong className="kf-board-title">{label}</strong>
+        )}
         <button type="button" onClick={open}>
           Open
         </button>
