@@ -25,6 +25,8 @@ public class SeoController {
         return "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n"
                 + "<urlset xmlns=\"http://www.sitemaps.org/schemas/sitemap/0.9\">\n"
                 + "  <url><loc>" + base + "/</loc></url>\n"
+                + "  <url><loc>" + base + "/privacy</loc></url>\n"
+                + "  <url><loc>" + base + "/terms</loc></url>\n"
                 + "</urlset>\n";
     }
 }

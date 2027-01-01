@@ -77,6 +77,7 @@ public class SecurityConfig {
                         .requestMatchers(
                                 "/",
                                 "/landing.html", "/landing.css", "/kenning-mark-cobalt.svg", "/og-image.png", // public landing page
+                                "/privacy", "/privacy.html", "/terms", "/terms.html", // linked from Google's sign-in screen
                                 "/robots.txt", "/sitemap.xml",
                                 "/assets/**",
                                 "/app", "/app/**", // React app shell; its data calls go through the protected /api/**
