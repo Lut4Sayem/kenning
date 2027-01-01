@@ -36,7 +36,7 @@ sudo systemctl daemon-reload && sudo systemctl enable --now kf-update.timer
 
 ## Google sign-in (optional)
 Without these two values the "Continue with Google" button stays hidden.
-1. In [Google Cloud Console](https://console.cloud.google.com/auth/overview), make a project and set up the Google Auth Platform: app name Kenning, audience External. Then publish the app, or only listed test users can sign in. The app asks only for name and email.
+1. In [Google Cloud Console](https://console.cloud.google.com/auth/overview), make a project and set up the Google Auth Platform: app name Kenning, audience External. On the Branding page fill in the home page (`/`), privacy policy (`/privacy`) and terms (`/terms`) links on the site's address. Then publish the app, or only listed test users can sign in. The app asks only for name and email.
 2. Clients > Create client > Web application, with these authorised redirect URIs:
    - `https://knowledgeforge-lrs.eastasia.cloudapp.azure.com/login/oauth2/code/google`
    - `http://localhost:8080/login/oauth2/code/google` (local runs)

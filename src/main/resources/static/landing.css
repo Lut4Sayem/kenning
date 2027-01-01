@@ -175,6 +175,15 @@ mark { padding: 0 4px; border-radius: var(--r-sm); background: var(--accent-soft
 .stack b { font: 600 16px/22px var(--font-title); }
 .stack span:last-child { font: 400 12px/18px var(--font-sans); color: var(--ink-label); }
 
+/* Privacy and terms: one readable column */
+.legal { max-width: 720px; padding-top: 48px; padding-bottom: 64px; font: 400 16px/26px var(--font-sans); color: var(--ink-label); }
+.legal h1, .legal h2, .legal strong { color: var(--ink); }
+.legal h2 { margin: 32px 0 8px; font: 700 20px/28px var(--font-title); letter-spacing: -0.01em; }
+.legal .muted { margin: 8px 0 24px; }
+.legal p + p { margin-top: 16px; }
+.legal ul { margin: 0; padding-left: 20px; }
+.legal li + li { margin-top: 8px; }
+
 /* Footer */
 .foot { border-top: 1px solid var(--line); background: var(--surface-dim); color: var(--ink-label); }
 .footRow { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding-top: 24px; padding-bottom: 24px; }
@@ -204,7 +213,7 @@ mark { padding: 0 4px; border-radius: var(--r-sm); background: var(--accent-soft
   .footRow { flex-direction: column; }
 }
 @media (max-width: 420px) {
-  .wrap { padding: 0 16px; }
+  .wrap { padding-left: 16px; padding-right: 16px; }
   .topActions .demo { display: none !important; }
   .ctas .btn { width: 100%; }
 }

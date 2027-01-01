@@ -40,6 +40,14 @@ class LandingPageTest {
     }
 
     @Test
+    void privacyAndTermsOpenWithoutALogin() throws Exception {
+        for (String page : new String[]{"privacy", "terms"}) {
+            mvc.perform(get("/" + page)).andExpect(status().isOk()).andExpect(forwardedUrl("/" + page + ".html"));
+            mvc.perform(get("/" + page + ".html")).andExpect(status().isOk()).andExpect(content().string(containsString("<h1>")));
+        }
+    }
+
+    @Test
     void robotsAndSitemapUseThePublicUrl() throws Exception {
         mvc.perform(get("/robots.txt")).andExpect(status().isOk())
                 .andExpect(content().string(containsString("Sitemap: https://kenning.example/sitemap.xml")))

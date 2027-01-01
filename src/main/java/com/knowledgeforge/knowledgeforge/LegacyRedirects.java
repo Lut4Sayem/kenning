@@ -20,6 +20,16 @@ public class LegacyRedirects {
         return "forward:/landing.html";
     }
 
+    @GetMapping("/privacy")
+    public String privacy() {
+        return "forward:/privacy.html";
+    }
+
+    @GetMapping("/terms")
+    public String terms() {
+        return "forward:/terms.html";
+    }
+
     @GetMapping("/dashboard.html")
     public ResponseEntity<Void> dashboard() {
         return found("/app/");
