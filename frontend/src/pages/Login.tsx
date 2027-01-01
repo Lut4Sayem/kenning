@@ -1,7 +1,7 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { ApiError, api } from '../api/client'
-import { AuthLayout, Field, FormError, PasswordField, SubmitButton } from './AuthLayout'
+import { AuthLayout, Field, FormError, GoogleButton, PasswordField, SubmitButton } from './AuthLayout'
 import s from './AuthLayout.module.css'
 import { TeamBlock } from './Join'
 import { safeNext } from './safeNext'
@@ -18,7 +18,8 @@ export default function Login() {
   const [email, setEmail] = useState(demo ? demoEmail! : '')
   const [password, setPassword] = useState(demo ? demoPassword! : '')
   const [errors, setErrors] = useState<{ email?: string; password?: string }>({})
-  const [formError, setFormError] = useState('')
+  const google = params.get('google') // set by the server when it sends a Google sign-in back here
+  const [formError, setFormError] = useState(google === 'error' ? 'Google sign-in didn’t work. Try again, or log in with your password.' : '')
   const [busy, setBusy] = useState(false)
 
   // Already logged in (bookmarked login page): skip the form.
@@ -60,11 +61,13 @@ export default function Login() {
     >
       <form onSubmit={submit} noValidate>
         <FormError message={formError} />
+        {google === 'link' && <p className={s.demoNote} role="note">You already have a Kenning account with this email. Log in with its password once to connect Google.</p>}
         {demo && <p className={s.demoNote} role="note">Demo account: the fields are filled in, just log in.</p>}
         <Field id="email" label="Email" icon="mail" type="email" autoComplete="email" placeholder="you@example.com" value={email} error={errors.email} onChange={(e) => setEmail(e.target.value)} />
         <PasswordField id="password" label="Password" autoComplete="current-password" placeholder="Your password" value={password} error={errors.password} onChange={setPassword} />
         <SubmitButton busy={busy} label="Log in" busyLabel="Logging in…" />
       </form>
+      {google !== 'link' && <GoogleButton next={next} />}
     </AuthLayout>
   )
 }

@@ -23,7 +23,7 @@ public class CustomUserDetailsService implements UserDetailsService {
         return org.springframework.security.core.userdetails.User
                 .builder()
                 .username(user.getEmail())
-                .password(user.getPasswordHash())
+                .password(user.getPasswordHash() == null ? "" : user.getPasswordHash()) // Google-only account: no password ever matches
                 .roles("USER")
                 .build();
     }

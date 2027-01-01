@@ -1,6 +1,9 @@
 package com.knowledgeforge.knowledgeforge;
 
+import com.knowledgeforge.knowledgeforge.auth.GoogleAccountService;
+import com.knowledgeforge.knowledgeforge.auth.GoogleLogin;
 import jakarta.servlet.http.HttpServletResponse;
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.authentication.AuthenticationManager;
@@ -8,7 +11,9 @@ import org.springframework.security.config.annotation.authentication.configurati
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.security.oauth2.client.registration.ClientRegistrationRepository;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.csrf.CookieCsrfTokenRepository;
 import org.springframework.security.web.csrf.CsrfTokenRequestAttributeHandler;
@@ -36,8 +41,19 @@ public class SecurityConfig {
     @Bean
     public SecurityFilterChain securityFilterChain(
             HttpSecurity http,
-            SecurityContextRepository securityContextRepository
+            SecurityContextRepository securityContextRepository,
+            ObjectProvider<ClientRegistrationRepository> googleClients,
+            ObjectProvider<GoogleAccountService> googleAccounts,
+            ObjectProvider<UserDetailsService> userDetails
     ) throws Exception {
+
+        // "Continue with Google" only when its client id and secret are configured (GoogleLogin)
+        if (googleClients.getIfAvailable() != null) {
+            http.oauth2Login(oauth -> oauth
+                    .loginPage("/app/login") // ours; otherwise Spring would serve its own page at /login
+                    .successHandler(GoogleLogin.onSuccess(googleAccounts.getObject(), userDetails.getObject(), securityContextRepository))
+                    .failureHandler(GoogleLogin.onFailure()));
+        }
 
         // Plain (non-XOR) handler + null attribute name = token cookie is written on every response,
         // so JS can read XSRF-TOKEN and echo it in X-XSRF-TOKEN.
@@ -67,6 +83,8 @@ public class SecurityConfig {
                                 "/favicon.ico",
                                 "/api/auth/register",
                                 "/api/auth/login",
+                                "/api/auth/providers", "/api/auth/google", // Google sign-in: which buttons to show, and its start
+                                "/oauth2/authorization/google", "/login/oauth2/code/google", // Google's redirect and callback (GoogleLogin)
                                 "/login", "/register", "/login.html", "/register.html", "/dashboard.html", "/team.html", "/space.html", "/document.html", "/join.html", "/search.html", "/profile.html", // redirected to /app by LegacyRedirects
                                 "/actuator/health", // uptime monitor; details are off (application.properties)
                                 "/error", // so real errors (e.g. 500) aren't masked as 401 on public endpoints

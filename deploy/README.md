@@ -34,6 +34,16 @@ sudo systemctl daemon-reload && sudo systemctl enable --now kf-update.timer
 - `KF_PUBLIC_URL` : optional, the public address used in `robots.txt` and `sitemap.xml`; defaults to `https://knowledgeforge-lrs.eastasia.cloudapp.azure.com`.
 - Copy the new `docker-compose.yml`, `Caddyfile` and `update.sh` when they change (the collab service and route came with live editing).
 
+## Google sign-in (optional)
+Without these two values the "Continue with Google" button stays hidden.
+1. In [Google Cloud Console](https://console.cloud.google.com/auth/overview), make a project and set up the Google Auth Platform: app name Kenning, audience External. Then publish the app, or only listed test users can sign in. The app asks only for name and email.
+2. Clients > Create client > Web application, with these authorised redirect URIs:
+   - `https://knowledgeforge-lrs.eastasia.cloudapp.azure.com/login/oauth2/code/google`
+   - `http://localhost:8080/login/oauth2/code/google` (local runs)
+3. Put `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` in `~/kf/.env`, then `cd ~/kf && docker compose up -d app`.
+
+Someone whose email already has a password account logs in with that password once to connect Google: registering does not verify emails, so the address alone is not proof.
+
 ## Backup secrets (GitHub > repo > Settings > Secrets and variables > Actions)
 - `BACKUP_MONGODB_URI` : URI of the new database with a user that can authenticate (the `kfapp` user works; a separate `read` user on `knowledgeforge_v1` is cleaner). Update it whenever that password changes.
 - `AGE_PUBLIC_KEY` : `age-keygen -o kf-backup.key` locally; paste the `age1...` public key. Keep the key file offline.

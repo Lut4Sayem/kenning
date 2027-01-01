@@ -52,6 +52,35 @@ describe('Login', () => {
   })
 })
 
+describe('Google sign-in', () => {
+  const withGoogle = (google: boolean) => apiMock.mockImplementation((path: string) => path === '/api/me' ? Promise.reject(new ApiError(401, 'Unauthorized'))
+    : Promise.resolve(path === '/api/auth/providers' ? { google } : null))
+
+  it('googleButtonShowsWhenSetUpAndKeepsNext', async () => {
+    withGoogle(true)
+    for (const page of [<Login />, <Register />]) {
+      render(<MemoryRouter initialEntries={['/x?next=/app/p/1']}>{page}</MemoryRouter>)
+      expect((await screen.findByRole('link', { name: 'Continue with Google' })).getAttribute('href')).toBe('/api/auth/google?next=%2Fapp%2Fp%2F1')
+      cleanup()
+    }
+  })
+
+  it('googleButtonStaysHiddenWhenNotSetUp', async () => {
+    withGoogle(false)
+    render(<MemoryRouter><Login /></MemoryRouter>)
+    await waitFor(() => expect(apiMock).toHaveBeenCalledWith('/api/auth/providers', expect.anything()))
+    expect(screen.queryByRole('link', { name: 'Continue with Google' })).toBeNull()
+  })
+
+  it('loginExplainsALinkOrAFailure', () => {
+    render(<MemoryRouter initialEntries={['/login?google=link']}><Login /></MemoryRouter>)
+    expect(screen.getByRole('note').textContent).toMatch(/password once to connect Google/)
+    cleanup()
+    render(<MemoryRouter initialEntries={['/login?google=error']}><Login /></MemoryRouter>)
+    expect(screen.getByRole('alert').textContent).toMatch(/Google sign-in didn’t work/)
+  })
+})
+
 describe('invite links while logged out (QA-04)', () => {
   const next = '?next=' + encodeURIComponent('/app/join/abc')
   beforeEach(() => {

@@ -1,7 +1,7 @@
 import { useEffect, useState, type FormEvent, type ReactNode } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { ApiError, api } from '../api/client'
-import { AuthLayout, Field, FormError, PasswordField, SubmitButton } from './AuthLayout'
+import { AuthLayout, Field, FormError, GoogleButton, PasswordField, SubmitButton } from './AuthLayout'
 import { DEFAULT_NEXT, safeNext } from './safeNext'
 import { toast } from '../ui/Toast'
 import { TeamBlock } from './Join'
@@ -75,6 +75,7 @@ export default function Register() {
         <PasswordField id="confirmPassword" label="Confirm password" autoComplete="new-password" placeholder="Type it again" value={confirm} error={errors.confirm} onChange={setConfirm} />
         <SubmitButton busy={busy} label="Create account" busyLabel="Creating account…" />
       </form>
+      <GoogleButton next={safeNext(rawNext)} />
     </AuthLayout>
   )
 }

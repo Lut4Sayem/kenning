@@ -135,6 +135,7 @@ For the frontend alone with hot reload, run `cd frontend && npm install && npm r
 | `KF_AUTH_RATE_LIMIT_PER_MINUTE` | app | `10` | Failed logins per minute per IP and email |
 | `KF_PUBLIC_URL` | app | the live site | Base URL in `robots.txt` and `sitemap.xml` |
 | `KF_TRUSTED_PROXIES` | app | Docker's private range | Proxies allowed to set the client IP |
+| `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | app | (empty = no Google button) | Google sign-in. Setup steps in [deploy/README.md](deploy/README.md) |
 | `AI_BASE_URL`, `AI_MODEL`, `AI_API_KEY` | app | (empty = AI off) | OpenAI-compatible chat API. All three turn the assistant on |
 | `AI_USER_DAILY_LIMIT` | app | `10` | AI requests per user per day |
 | `AI_SITE_DAILY_TOKENS` | app | `180000` | Token budget per day for the whole site |
@@ -190,7 +191,6 @@ VM setup, secrets, backups and the optional demo account are covered in [`deploy
 
 ## Roadmap
 
-- Sign in with Google.
 - v2 ideas: an inbox for mentions and replies, sharing a page by link, page templates, invites by email, and more whiteboard tools such as frames and connectors.
 
 ## License
