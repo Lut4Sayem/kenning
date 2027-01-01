@@ -22,6 +22,7 @@ It was formerly called KnowledgeForge and started as a CSE391 course project.
 - Bangla + English search: full-text search covers page titles, page text and board text, and the Ctrl+K palette searches as you type.
 - Version history: versions are saved automatically, you can name one, and you can restore any of them.
 - AI assistant (optional): it can summarise a page or answer a question from one space's pages, with sources.
+- Google sign-in (optional): people can use their Google account or an email and password.
 - Light and dark themes: pick light or dark, or follow the system setting.
 
 | | |
@@ -55,7 +56,7 @@ Version history is built from the same saves: a version closes after 5 minutes w
 
 | Part | Technology |
 |---|---|
-| Backend | Java 17, Spring Boot 4.1, Spring Security (session login, CSRF, BCrypt), Spring Data MongoDB |
+| Backend | Java 17, Spring Boot 4.1, Spring Security (session login, Google OAuth2, CSRF, BCrypt), Spring Data MongoDB |
 | Frontend | React 18, TypeScript, Vite, BlockNote (block editor), Excalidraw 0.18 (whiteboard), served by Spring Boot under `/app` |
 | Live editing | Yjs, Hocuspocus server and provider (Node 20+), in `collab/` |
 | Database | MongoDB Atlas (database `knowledgeforge_v1`), Atlas Search for full-text search |
@@ -173,6 +174,7 @@ VM setup, secrets, backups and the optional demo account are covered in [`deploy
 - Every page, space and team endpoint checks team membership. A logged-in user outside the team gets 403 or 404, and tag, search and recent lists show nothing of that team's pages (`NonMemberApiIT`).
 - Writes need a CSRF token. Passwords are hashed with BCrypt, and the session cookie is `SameSite=Lax`.
 - Failed logins are limited to 10 per minute per IP and email, so a class on one network can still all sign in; successful logins never count. Registration is limited to 10 per minute per IP.
+- Google sign-in asks only for name and email. If that email already has a password account, its password is needed once before Google is connected, because registering doesn't verify emails.
 - Live editing uses short-lived tickets from Spring. The collaboration server refuses WebSockets from other origins, caps connections per page and per user, and limits message bursts.
 - Page text is rendered as text, and search snippets are escaped on the server and again in the browser. Bookmark links allow only `http(s)`. Uploads are always served as downloads with `nosniff`, and board previews are sanitised SVG.
 - With the AI assistant on, page text is sent to an external provider (Groq today, through an OpenAI-compatible API). Without an API key the AI buttons are hidden.
