@@ -24,7 +24,7 @@ export default defineConfig({
   server: {
     port: 5173,
     // /collab: the collaboration service (collab/, `npm run dev`), WebSockets included
-    proxy: { '/api': spring, '/logout': spring, '/collab': { target: 'ws://localhost:1234', ws: true } },
+    proxy: { '/api': spring, '/logout': spring, '/oauth2': spring, '/collab': { target: 'ws://localhost:1234', ws: true } },
   },
   test: { environment: 'jsdom', exclude: ['e2e/**', 'node_modules/**'] },
 })

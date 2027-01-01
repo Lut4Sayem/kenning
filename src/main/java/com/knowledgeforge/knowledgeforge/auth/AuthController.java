@@ -2,7 +2,11 @@ package com.knowledgeforge.knowledgeforge.auth;
 
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
+import org.springframework.security.oauth2.client.registration.ClientRegistrationRepository;
+import org.springframework.web.server.ResponseStatusException;
 import org.springframework.security.core.AuthenticationException;
 import org.springframework.web.bind.annotation.*;
 
@@ -15,6 +19,28 @@ public class AuthController {
 
     @Autowired
     private AuthRateLimiter rateLimiter;
+
+    @Autowired
+    private ObjectProvider<ClientRegistrationRepository> googleClients;
+
+    @Autowired
+    private GoogleAccountService googleAccounts;
+
+    public record Providers(boolean google) {}
+
+    /** Which sign-in buttons the login page shows. */
+    @GetMapping("/providers")
+    public Providers providers() {
+        return new Providers(googleClients.getIfAvailable() != null);
+    }
+
+    /** Starts "Continue with Google", remembering where to land afterwards (e.g. an invite link). */
+    @GetMapping("/google")
+    public void google(@RequestParam(required = false) String next, HttpServletRequest request, HttpServletResponse response) throws java.io.IOException {
+        if (googleClients.getIfAvailable() == null) throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Google sign-in is not set up");
+        request.getSession(true).setAttribute(GoogleLogin.NEXT, GoogleLogin.safeNext(next));
+        response.sendRedirect("/oauth2/authorization/google");
+    }
 
     @PostMapping("/register")
     public UserResponse register(@RequestBody RegisterRequest request, HttpServletRequest httpRequest, HttpServletResponse httpResponse) {
@@ -36,7 +62,13 @@ public class AuthController {
         String ip = httpRequest.getRemoteAddr();
         rateLimiter.assertLoginAllowed(ip, request.getEmail());
         try {
-            return authService.login(request, httpRequest, httpResponse);
+            UserResponse user = authService.login(request, httpRequest, httpResponse);
+            // the password just proved this account is the same person's as the waiting Google one
+            if (httpRequest.getSession().getAttribute(GoogleLogin.PENDING) instanceof GoogleAccountService.Pending pending) {
+                httpRequest.getSession().removeAttribute(GoogleLogin.PENDING);
+                googleAccounts.linkAfterPassword(pending, user.getEmail());
+            }
+            return user;
         } catch (AuthenticationException e) {
             rateLimiter.recordLoginFailure(ip, request.getEmail());
             throw e;

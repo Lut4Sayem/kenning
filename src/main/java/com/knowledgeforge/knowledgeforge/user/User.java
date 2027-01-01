@@ -13,7 +13,11 @@ public class User {
 
     private String fullName;
     private String email;
-    private String passwordHash;
+    private String passwordHash; // null for an account made with Google sign-in
+
+    /** Google's stable account id ("sub"), set once the account has signed in with Google. */
+    @org.springframework.data.mongodb.core.index.Indexed(unique = true, sparse = true)
+    private String googleSub;
 
     // NEW
     private String profilePicture; // URL shown as the avatar: an uploaded picture's /api URL, or an old external link
@@ -69,6 +73,9 @@ public class User {
 
     public String getPasswordHash() { return passwordHash; }
     public void setPasswordHash(String passwordHash) { this.passwordHash = passwordHash; }
+
+    public String getGoogleSub() { return googleSub; }
+    public void setGoogleSub(String googleSub) { this.googleSub = googleSub; }
 
     public String getProfilePicture() { return profilePicture; }
     public void setProfilePicture(String profilePicture) { this.profilePicture = profilePicture; }
