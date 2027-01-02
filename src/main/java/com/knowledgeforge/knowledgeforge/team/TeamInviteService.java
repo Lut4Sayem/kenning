@@ -38,11 +38,12 @@ public class TeamInviteService {
     }
 
     public InviteLinkDTO createTeamInvite(String teamId){
-        String userId = requireAdmin(teamId);
+        User user = requireAdmin(teamId);
+        user.refuseGuest("Inviting people");
         TeamInvite teamInvite = new TeamInvite();
         teamInvite.setTeamId(teamId);
         teamInvite.setCreatedAt(new Date());
-        teamInvite.setCreatedBy(userId);
+        teamInvite.setCreatedBy(user.getId());
         teamInvite.setInviteCode(UUID.randomUUID().toString());
         // One atomic upsert on the unique teamId: the old code is gone the moment the new one exists.
         TeamInvite saved = mongo.findAndReplace(Query.query(Criteria.where("teamId").is(teamId)), teamInvite,
@@ -60,8 +61,8 @@ public class TeamInviteService {
         return new InviteLinkDTO(i.getInviteCode(), i.getCreatedAt(), by);
     }
 
-    /** Returns the caller's user id. */
-    private String requireAdmin(String teamId) {
+    /** Returns the caller. */
+    private User requireAdmin(String teamId) {
         String email= SecurityContextHolder.getContext().getAuthentication().getName();
         User user = userRepository.findByEmail(email)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED, "User not found"));
@@ -70,6 +71,6 @@ public class TeamInviteService {
         if(!(Objects.equals(member.getRole(), "ADMIN"))){
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Only admins can manage the invite link");
         }
-        return user.getId();
+        return user;
     }
 }

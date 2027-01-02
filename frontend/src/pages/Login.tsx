@@ -1,7 +1,7 @@
-import { useEffect, useState, type FormEvent } from 'react'
+import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { ApiError, api } from '../api/client'
-import { AuthLayout, Field, FormError, GoogleButton, PasswordField, SubmitButton } from './AuthLayout'
+import { AuthLayout, Field, FormError, OtherWays, PasswordField, SubmitButton } from './AuthLayout'
 import s from './AuthLayout.module.css'
 import { TeamBlock } from './Join'
 import { safeNext } from './safeNext'
@@ -11,21 +11,35 @@ export default function Login() {
   const [params] = useSearchParams()
   const next = safeNext(params.get('next'))
   const invite = useInviteFor(next)
-  // ?demo=1 from the landing page: pre-fill the public demo account, when this build has one
-  const demoEmail = import.meta.env.VITE_DEMO_EMAIL as string | undefined
-  const demoPassword = import.meta.env.VITE_DEMO_PASSWORD as string | undefined
-  const demo = params.get('demo') === '1' && !!demoEmail && !!demoPassword
-  const [email, setEmail] = useState(demo ? demoEmail! : '')
-  const [password, setPassword] = useState(demo ? demoPassword! : '')
+  const wantsDemo = params.get('demo') === '1' // the landing page's "Try the live demo": opens it straight away
+  const [email, setEmail] = useState('')
+  const [password, setPassword] = useState('')
   const [errors, setErrors] = useState<{ email?: string; password?: string }>({})
   const google = params.get('google') // set by the server when it sends a Google sign-in back here
   const [formError, setFormError] = useState(google === 'error' ? 'Google sign-in didn’t work. Try again, or log in with your password.' : '')
   const [busy, setBusy] = useState(false)
 
+  const [demoBusy, setDemoBusy] = useState(wantsDemo)
+  const demoStarted = useRef(false)
+  const startDemo = useCallback(async () => {
+    if (demoStarted.current) return // one guest per click, also when React runs the effect below twice in development
+    demoStarted.current = true
+    setDemoBusy(true)
+    setFormError('')
+    try {
+      const { path } = await api<{ path: string }>('/api/auth/demo', { method: 'POST', redirectOn401: false })
+      window.location.assign(path)
+    } catch (err) {
+      setFormError(err instanceof ApiError ? "Couldn’t open the demo: " + err.message : "Can’t reach the server. Check your connection and try again.")
+      setDemoBusy(false)
+      demoStarted.current = false
+    }
+  }, [])
+
   // Already logged in (bookmarked login page): skip the form.
   useEffect(() => {
-    api('/api/me', { redirectOn401: false }).then(() => window.location.assign(next), () => {})
-  }, [next])
+    api('/api/me', { redirectOn401: false }).then(() => window.location.assign(next), () => { if (wantsDemo) void startDemo() })
+  }, [next, wantsDemo, startDemo])
 
   async function submit(e: FormEvent) {
     e.preventDefault()
@@ -62,12 +76,12 @@ export default function Login() {
       <form onSubmit={submit} noValidate>
         <FormError message={formError} />
         {google === 'link' && <p className={s.demoNote} role="note">You already have a Kenning account with this email. Log in with its password once to connect Google.</p>}
-        {demo && <p className={s.demoNote} role="note">Demo account: the fields are filled in, just log in.</p>}
+        {wantsDemo && demoBusy && <p className={s.demoNote} role="status">Opening your demo workspace…</p>}
         <Field id="email" label="Email" icon="mail" type="email" autoComplete="email" placeholder="you@example.com" value={email} error={errors.email} onChange={(e) => setEmail(e.target.value)} />
         <PasswordField id="password" label="Password" autoComplete="current-password" placeholder="Your password" value={password} error={errors.password} onChange={setPassword} />
         <SubmitButton busy={busy} label="Log in" busyLabel="Logging in…" />
       </form>
-      {google !== 'link' && <GoogleButton next={next} />}
+      <OtherWays next={next} google={google !== 'link'} onDemo={invite ? undefined : () => void startDemo()} busy={demoBusy} />
     </AuthLayout>
   )
 }

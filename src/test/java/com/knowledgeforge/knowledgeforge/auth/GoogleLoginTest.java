@@ -46,6 +46,7 @@ class GoogleLoginTest {
     @MockitoBean AuthService authService;
     @MockitoBean AuthRateLimiter rateLimiter;
     @MockitoBean GoogleAccountService accounts;
+    @MockitoBean com.knowledgeforge.knowledgeforge.demo.DemoService demo;
     @MockitoBean UserDetailsService userDetails;
 
     @Autowired MockMvc mvc;

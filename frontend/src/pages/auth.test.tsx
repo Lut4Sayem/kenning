@@ -108,21 +108,26 @@ describe('invite links while logged out (QA-04)', () => {
   })
 })
 
-describe('Login demo (?demo=1)', () => {
-  afterEach(() => vi.unstubAllEnvs())
-  it('prefillsTheDemoAccountAndSaysSo', () => {
-    vi.stubEnv('VITE_DEMO_EMAIL', 'demo@kenning.test')
-    vi.stubEnv('VITE_DEMO_PASSWORD', 'demo-pass')
+describe('Live demo', () => {
+  const server = (demo: () => Promise<unknown>) => apiMock.mockImplementation((path: string) => path === '/api/me' ? Promise.reject(new ApiError(401, 'Unauthorized'))
+    : path === '/api/auth/demo' ? demo() : Promise.resolve(path === '/api/auth/providers' ? { google: false, demo: true } : null))
+  const starts = () => apiMock.mock.calls.filter(([path]) => path === '/api/auth/demo').length
+
+  it('theLandingLinkOpensItStraightAway', async () => {
+    server(() => Promise.resolve({ path: '/app/p/1' }))
     render(<MemoryRouter initialEntries={['/login?demo=1']}><Login /></MemoryRouter>)
-    expect((screen.getByLabelText('Email') as HTMLInputElement).value).toBe('demo@kenning.test')
-    expect((screen.getByLabelText('Password') as HTMLInputElement).value).toBe('demo-pass')
-    expect(screen.getByText(/Demo account/)).toBeTruthy()
+    await waitFor(() => expect(assign).toHaveBeenCalledWith('/app/p/1'))
+    expect(starts()).toBe(1)
   })
-  it('staysEmptyWithoutADemoAccount', () => {
-    vi.stubEnv('VITE_DEMO_EMAIL', '')
-    render(<MemoryRouter initialEntries={['/login?demo=1']}><Login /></MemoryRouter>)
-    expect((screen.getByLabelText('Email') as HTMLInputElement).value).toBe('')
-    expect(screen.queryByText(/Demo account/)).toBeNull()
+
+  it('thePlainLoginOnlyOffersIt', async () => {
+    server(() => Promise.reject(new ApiError(503, 'The demo is full right now.')))
+    render(<MemoryRouter><Login /></MemoryRouter>)
+    const button = await screen.findByRole('button', { name: /Try the demo/ })
+    expect(starts()).toBe(0)
+    await userEvent.click(button)
+    expect((await screen.findByRole('alert')).textContent).toMatch(/demo is full/)
+    expect((button as HTMLButtonElement).disabled).toBe(false) // can try again
   })
 })
 

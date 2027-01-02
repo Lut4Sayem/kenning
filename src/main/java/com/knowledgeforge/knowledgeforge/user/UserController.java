@@ -68,6 +68,7 @@ public class UserController {
         body.put("email", user.getEmail());
         body.put("fullName", user.getFullName());
         body.put("profilePicture", user.getProfilePicture());
+        body.put("demo", user.getDemoExpiresAt() != null);
         return body;
     }
 

@@ -49,12 +49,10 @@ Someone whose email already has a password account logs in with that password on
 - `AGE_PUBLIC_KEY` : `age-keygen -o kf-backup.key` locally; paste the `age1...` public key. Keep the key file offline.
 Restore: `age -d -i kf-backup.key kf-DATE.archive.age > kf.archive`, then `mongorestore --uri=... --gzip --archive=kf.archive`.
 
-## Demo account (optional)
-The landing page's "Try the live demo" links open `/app/login?demo=1`, which fills in a shared demo login. Both values are build-time and end up in the public JavaScript bundle, so use an account made only for the demo.
-1. Register the account in the app (for example `demo@<your domain>` with a long random password) and give it a team with a few sample pages and a board.
-2. In GitHub > repo > Settings > Secrets and variables > Actions, add the variable `VITE_DEMO_EMAIL` and the secret `VITE_DEMO_PASSWORD`. `deploy.yml` passes both to the image build as build args.
-3. The next push to `main` builds with them: Vite pre-fills the login, and Maven (profile `demo`, active when `VITE_DEMO_EMAIL` is set) writes `<meta name="kenning-demo" content="on">` into `landing.html` so the demo links show. Without them the links stay hidden.
-Local build with a demo: `VITE_DEMO_EMAIL=... VITE_DEMO_PASSWORD=... ./mvnw package`.
+## Live demo
+"Try the live demo" opens `/app/login?demo=1`, which makes the visitor a guest account with a sample team of their own. Nothing to set up. Guests and everything they made are deleted 24 hours later, by a job that runs every hour, and at most 200 guests exist at a time.
+- Turn it off: `KF_DEMO=false` in `~/kf/.env`, then `cd ~/kf && docker compose up -d app`. The demo links disappear too.
+- Change the sample pages: edit `frontend/e2e/demo-content.spec.ts` and run it against the local app (the command is at the top of the file). It writes `src/main/resources/demo/pages.json`.
 
 ## Uptime monitor
 Create a free HTTPS monitor (for example UptimeRobot, 5-minute interval) on

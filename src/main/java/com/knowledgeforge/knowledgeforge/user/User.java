@@ -26,6 +26,10 @@ public class User {
     private Date createdAt;
     private Date updatedAt;
 
+    /** Set only on a demo guest (DemoService): when the account and everything in it is deleted. */
+    @org.springframework.data.mongodb.core.index.Indexed(sparse = true)
+    private Date demoExpiresAt;
+
     /** Last opened pages, newest last, max 20. Written with $push/$slice by NodeService; mapped here so save() keeps it. */
     private java.util.List<RecentNode> recentNodes = new java.util.ArrayList<>();
 
@@ -91,4 +95,15 @@ public class User {
 
     public Date getUpdatedAt() { return updatedAt; }
     public void setUpdatedAt(Date updatedAt) { this.updatedAt = updatedAt; }
+
+    public Date getDemoExpiresAt() { return demoExpiresAt; }
+    public void setDemoExpiresAt(Date demoExpiresAt) { this.demoExpiresAt = demoExpiresAt; }
+
+    /** 403 for a demo guest; {@code what} starts the sentence, e.g. "Inviting people". */
+    public void refuseGuest(String what) {
+        if (demoExpiresAt != null) {
+            throw new org.springframework.web.server.ResponseStatusException(org.springframework.http.HttpStatus.FORBIDDEN,
+                    what + " is off in the demo. Create a free account to use it.");
+        }
+    }
 }

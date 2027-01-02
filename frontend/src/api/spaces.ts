@@ -21,6 +21,7 @@ export interface Me {
   fullName: string | null // accounts made before names were required can have none (QA-50)
   email: string
   profilePicture?: string | null
+  demo?: boolean // a guest from "Try the live demo": deleted after 24 hours
 }
 
 /** Viewers can read a team space but not add, move or edit pages in it; the private space is always the owner's (QA-37). */

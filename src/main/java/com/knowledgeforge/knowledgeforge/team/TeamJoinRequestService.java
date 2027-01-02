@@ -49,6 +49,7 @@ public class TeamJoinRequestService {
         String email = SecurityContextHolder.getContext().getAuthentication().getName();
         User user = userRepository.findByEmail(email)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED, "User not found"));
+        user.refuseGuest("Joining a team");
         String userId= user.getId();
         boolean exists= teamMemberRepository.existsByTeamIdAndUserId(teamId, userId);
         if(exists){
