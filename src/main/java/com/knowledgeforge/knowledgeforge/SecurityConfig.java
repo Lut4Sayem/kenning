@@ -65,7 +65,7 @@ public class SecurityConfig {
                         .csrfTokenRepository(CookieCsrfTokenRepository.withHttpOnlyFalse())
                         .csrfTokenRequestHandler(csrfHandler)
                         // login/register have no session token yet; /internal/** has no session at all (X-Collab-Secret instead)
-                        .ignoringRequestMatchers("/api/auth/login", "/api/auth/register", "/internal/**"))
+                        .ignoringRequestMatchers("/api/auth/login", "/api/auth/register", "/api/auth/demo", "/internal/**"))
                 .securityContext(context -> context
                         .securityContextRepository(securityContextRepository)
                         .requireExplicitSave(true)
@@ -84,6 +84,7 @@ public class SecurityConfig {
                                 "/favicon.ico",
                                 "/api/auth/register",
                                 "/api/auth/login",
+                                "/api/auth/demo",
                                 "/api/auth/providers", "/api/auth/google", // Google sign-in: which buttons to show, and its start
                                 "/oauth2/authorization/google", "/login/oauth2/code/google", // Google's redirect and callback (GoogleLogin)
                                 "/login", "/register", "/login.html", "/register.html", "/dashboard.html", "/team.html", "/space.html", "/document.html", "/join.html", "/search.html", "/profile.html", // redirected to /app by LegacyRedirects

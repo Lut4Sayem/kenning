@@ -129,6 +129,11 @@ public class TeamService {
         if (confirmName == null || !confirmName.equals(team.getName())) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Type the team name exactly to confirm");
         }
+        purgeTeam(teamId);
+    }
+
+    /** The delete itself, with no permission check: for deleteTeam and the demo clean-up. */
+    public void purgeTeam(String teamId) {
         for (Space space : spaceRepository.findByTeamId(teamId)) {
             trash.purgeSpace(space.getId());
             spaceRepository.delete(space);

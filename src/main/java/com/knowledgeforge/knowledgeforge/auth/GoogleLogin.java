@@ -59,17 +59,21 @@ public class GoogleLogin {
                 response.sendRedirect("/app/login?google=error");
                 return;
             }
-            UserDetails details = userDetails.loadUserByUsername(user.getEmail());
-            SecurityContext context = SecurityContextHolder.createEmptyContext();
-            context.setAuthentication(UsernamePasswordAuthenticationToken.authenticated(details, null, details.getAuthorities()));
-            SecurityContextHolder.setContext(context);
-            repo.saveContext(context, request, response);
+            signIn(userDetails.loadUserByUsername(user.getEmail()), repo, request, response);
             response.sendRedirect(takeNext(request));
         };
     }
 
     public static AuthenticationFailureHandler onFailure() {
         return (request, response, e) -> response.sendRedirect("/app/login?google=error");
+    }
+
+    /** The same session a password login makes, for a user who was proven another way (Google, a new demo guest). */
+    static void signIn(UserDetails details, SecurityContextRepository repo, HttpServletRequest request, HttpServletResponse response) {
+        SecurityContext context = SecurityContextHolder.createEmptyContext();
+        context.setAuthentication(UsernamePasswordAuthenticationToken.authenticated(details, null, details.getAuthorities()));
+        SecurityContextHolder.setContext(context);
+        repo.saveContext(context, request, response);
     }
 
     /** Spring saved the raw Google login before calling us; without a Kenning account it must not stay in the session. */

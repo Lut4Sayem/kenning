@@ -140,6 +140,12 @@ export default function Shell() {
           )}
         </div>
         <div ref={panelRef} className={s.panel}>
+          {me.data?.demo && (
+            <p className={s.demo} role="note">
+              <span>This is your own demo workspace. It is deleted after 24 hours.</span>
+              <button type="button" onClick={() => void import('../editor/logout').then((m) => m.logOut(me.data.id, undefined, '/app/register'))}>Create an account</button>
+            </p>
+          )}
           <header className={s.topbar}>
             {narrow && (
               <button

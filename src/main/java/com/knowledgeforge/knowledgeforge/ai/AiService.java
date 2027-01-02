@@ -112,6 +112,7 @@ public class AiService {
         }
 
         User user = access.currentUser();
+        user.refuseGuest("The AI assistant"); // the daily token budget is for real accounts
         checkLimits(user.getId());
 
         boolean trimmed = content.length() > SUMMARY_MAX_CHARS;
@@ -144,6 +145,7 @@ public class AiService {
         Space space = spaceRepository.findById(spaceId)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Space not found"));
         User user = access.currentUser();
+        user.refuseGuest("The AI assistant"); // the daily token budget is for real accounts
         // The pages this user may read (403 if not in the space). Viewers are allowed. Restricted pages are left out,
         // so neither the answer nor its cache entry can show them to someone else.
         // shortcut: loads every active node of the space; fine at student scale, page it if a space grows past ~10k pages.

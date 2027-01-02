@@ -20,6 +20,8 @@ class GoogleLoginOffTest {
     @MockitoBean AuthService authService;
     @MockitoBean AuthRateLimiter rateLimiter;
     @MockitoBean GoogleAccountService accounts;
+    @MockitoBean org.springframework.security.core.userdetails.UserDetailsService userDetails;
+    @MockitoBean com.knowledgeforge.knowledgeforge.demo.DemoService demo;
 
     @Autowired MockMvc mvc;
 

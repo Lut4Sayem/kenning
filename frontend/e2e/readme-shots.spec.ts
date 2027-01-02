@@ -1,6 +1,7 @@
 import { mkdirSync, writeFileSync } from 'node:fs'
 import { expect, test, type Browser, type Page } from '@playwright/test'
 import { board, post } from './boards'
+import { editable, write } from './writing'
 
 // README screenshots, not a test: run on purpose with `npm run shots` (skipped by the default run, grepInvert @shots).
 // Needs the local app + collaboration service, like the other e2e specs. Writes WebP files to Docs/screenshots/.
@@ -50,24 +51,6 @@ async function save(page: Page, file: string) {
   await scratch.close()
   mkdirSync(OUT, { recursive: true })
   writeFileSync(`${OUT}/${file}`, Buffer.from(webp, 'base64'))
-}
-
-const editable = (page: Page) => page.locator('.bn-editor[contenteditable="true"]')
-
-/** Types lines into the editor; BlockNote turns "# ", "- ", "[] ", "> " and "```" into blocks. */
-async function write(page: Page, lines: string[]) {
-  await editable(page).click()
-  for (const line of lines) {
-    if (line === '') await page.keyboard.press('Enter')
-    else {
-      // type the markdown prefix (it triggers the block), insert the rest at once: one live update per line,
-      // so fast typing never trips the collaboration service's per-connection message limit
-      const prefix = /^(#{1,3} |- |\[\] |> )/.exec(line)?.[0] ?? ''
-      if (prefix) await page.keyboard.type(prefix, { delay: 30 })
-      await page.keyboard.insertText(line.slice(prefix.length))
-    }
-    await page.waitForTimeout(150)
-  }
 }
 
 test('README screenshots @shots', async ({ browser }) => {

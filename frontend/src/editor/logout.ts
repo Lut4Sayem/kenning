@@ -72,8 +72,8 @@ export async function sendAllPending(userId: string, { skipLive = false } = {}):
 }
 
 /** false = the user chose to stay logged in. */
-/** `next` = a same-origin path to return to after the next login (the join link, for "Not you?"). */
-export async function logOut(userId: string, next?: string): Promise<boolean> {
+/** `next` = a same-origin path to return to after the next login (the join link, for "Not you?"). `to` = the page shown after logging out. */
+export async function logOut(userId: string, next?: string, to = '/app/login'): Promise<boolean> {
   const unsent = await sendAllPending(userId)
   if (unsent > 0) {
     const leave = await confirmDialog({
@@ -91,6 +91,6 @@ export async function logOut(userId: string, next?: string): Promise<boolean> {
   } catch {
     // go to the login page anyway
   }
-  location.replace('/app/login' + (next ? '?next=' + encodeURIComponent(next) : ''))
+  location.replace(to + (next ? '?next=' + encodeURIComponent(next) : ''))
   return true
 }

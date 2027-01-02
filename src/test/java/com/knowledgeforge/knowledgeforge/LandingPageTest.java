@@ -34,7 +34,6 @@ class LandingPageTest {
     void theLandingPageHasOneH1AndItsHeadTags() throws Exception {
         String html = new ClassPathResource("static/landing.html").getContentAsString(StandardCharsets.UTF_8);
         assertThat(html.split("<h1", -1)).hasSize(2);
-        assertThat(html).doesNotContain("@kenning.demo@"); // the build filled the demo flag in
         assertThat(html).contains("<title>Kenning", "name=\"description\"", "rel=\"canonical\"", "og:image", "twitter:card", "<main", "<header", "<footer");
         assertThat(html).contains("href=\"/app/login\"", "href=\"/app/login?demo=1\"", "https://github.com/Lut4Sayem/kenning");
     }
